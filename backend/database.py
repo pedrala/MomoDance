@@ -53,6 +53,13 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE orders ADD COLUMN guest_token VARCHAR(64)")
                 )
+            if "kakao_tid" not in order_cols:
+                conn.execute(
+                    text("ALTER TABLE orders ADD COLUMN kakao_tid VARCHAR(64)")
+                )
+            # refresh after possible ALTER
+            order_rows = conn.execute(text("PRAGMA table_info(orders)")).fetchall()
+            order_cols = {row[1]: row for row in order_rows}
             user_id_col = order_cols.get("user_id")
             # SQLite: rebuild when user_id is NOT NULL so guest orders can omit it
             if user_id_col is not None and int(user_id_col[3]) == 1:
@@ -74,6 +81,7 @@ def ensure_schema() -> None:
                             total_price INTEGER NOT NULL,
                             payment_method VARCHAR(40),
                             payment_ref VARCHAR(64),
+                            kakao_tid VARCHAR(64),
                             paid_at DATETIME,
                             created_at DATETIME NOT NULL,
                             FOREIGN KEY(user_id) REFERENCES users (id)
@@ -87,12 +95,14 @@ def ensure_schema() -> None:
                         INSERT INTO orders_guest_mig (
                             id, user_id, guest_email, guest_token, status,
                             recipient_name, phone, address, address_detail, memo,
-                            total_price, payment_method, payment_ref, paid_at, created_at
+                            total_price, payment_method, payment_ref, kakao_tid,
+                            paid_at, created_at
                         )
                         SELECT
                             id, user_id, guest_email, guest_token, status,
                             recipient_name, phone, address, address_detail, memo,
-                            total_price, payment_method, payment_ref, paid_at, created_at
+                            total_price, payment_method, payment_ref, kakao_tid,
+                            paid_at, created_at
                         FROM orders
                         """
                     )

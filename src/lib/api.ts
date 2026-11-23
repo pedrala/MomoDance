@@ -3,6 +3,8 @@ import type {
   AuthResponse,
   Cart,
   GuestOrderCreateInput,
+  KakaoPayReadyInput,
+  KakaoPayReadyResult,
   Order,
   OrderCreateInput,
   PayInput,
@@ -272,6 +274,62 @@ export function payOrder(orderId: number, input: PayInput): Promise<Order> {
       body: JSON.stringify(input),
     },
     true,
+  );
+}
+
+export function readyKakaoPay(
+  orderId: number,
+  input: KakaoPayReadyInput,
+): Promise<KakaoPayReadyResult> {
+  return apiFetch<KakaoPayReadyResult>(
+    `/api/orders/${orderId}/kakaopay/ready`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function readyGuestKakaoPay(
+  orderId: number,
+  token: string,
+  input: KakaoPayReadyInput,
+): Promise<KakaoPayReadyResult> {
+  return apiFetch<KakaoPayReadyResult>(
+    `/api/orders/guest/${orderId}/kakaopay/ready?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function approveKakaoPay(
+  orderId: number,
+  pgToken: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/kakaopay/approve`,
+    {
+      method: "POST",
+      body: JSON.stringify({ pg_token: pgToken }),
+    },
+    true,
+  );
+}
+
+export function approveGuestKakaoPay(
+  orderId: number,
+  token: string,
+  pgToken: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}/kakaopay/approve?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ pg_token: pgToken }),
+    },
   );
 }
 

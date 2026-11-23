@@ -227,10 +227,27 @@ class GuestOrderLookup(BaseModel):
 
 
 class PayRequest(BaseModel):
-    method: str = Field(description="card | transfer")
+    method: str = Field(description="card | transfer | kakaopay")
     card_number: str | None = Field(default=None, max_length=32)
     card_expiry: str | None = Field(default=None, max_length=7)
     card_cvc: str | None = Field(default=None, max_length=4)
+
+
+class KakaoPayReadyRequest(BaseModel):
+    approval_url: str = Field(min_length=8, max_length=500)
+    cancel_url: str = Field(min_length=8, max_length=500)
+    fail_url: str = Field(min_length=8, max_length=500)
+
+
+class KakaoPayReadyOut(BaseModel):
+    mode: str
+    tid: str
+    redirect_url: str
+    order_id: int
+
+
+class KakaoPayApproveRequest(BaseModel):
+    pg_token: str = Field(min_length=1, max_length=200)
 
 
 class SizeRecommendOut(BaseModel):

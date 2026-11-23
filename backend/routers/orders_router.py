@@ -7,10 +7,14 @@ from sqlalchemy.orm import Session, joinedload
 from auth import get_current_user
 from data.products import get_by_id
 from database import get_db
+import kakaopay
 from models import CartItem, Order, OrderItem, User
 from schemas import (
     GuestOrderCreate,
     GuestOrderLookup,
+    KakaoPayApproveRequest,
+    KakaoPayReadyOut,
+    KakaoPayReadyRequest,
     OrderCreate,
     OrderItemOut,
     OrderOut,
@@ -116,13 +120,17 @@ def _build_order_items_from_lines(
     return order_items, total_price
 
 
-def _apply_payment(order: Order, body: PayRequest, user: User | None) -> None:
+def _assert_payable(order: Order) -> None:
     if order.status == "paid":
         raise HTTPException(status_code=400, detail="이미 결제된 주문입니다.")
     if order.status == "cancelled":
         raise HTTPException(status_code=400, detail="취소된 주문입니다.")
     if order.status != "pending_payment":
         raise HTTPException(status_code=400, detail="결제할 수 없는 주문 상태입니다.")
+
+
+def _apply_payment(order: Order, body: PayRequest, user: User | None) -> None:
+    _assert_payable(order)
 
     method = body.method.strip().lower()
     if method not in {"card", "transfer"}:
@@ -152,6 +160,70 @@ def _apply_payment(order: Order, body: PayRequest, user: User | None) -> None:
     order.status = "paid"
     order.payment_method = method
     order.payment_ref = f"DEMO-{secrets.token_hex(4).upper()}"
+    order.paid_at = datetime.utcnow()
+
+
+async def _kakaopay_ready(order: Order, body: KakaoPayReadyRequest) -> KakaoPayReadyOut:
+    _assert_payable(order)
+    quantity = sum(item.quantity for item in order.items) or 1
+    partner = kakaopay.partner_user_id(
+        user_id=order.user_id,
+        guest_token=order.guest_token,
+        order_id=order.id,
+    )
+    try:
+        result = await kakaopay.ready(
+            order_id=order.id,
+            partner_user_id=partner,
+            item_name=kakaopay.item_name_for_order(order),
+            quantity=quantity,
+            total_amount=order.total_price,
+            approval_url=body.approval_url.strip(),
+            cancel_url=body.cancel_url.strip(),
+            fail_url=body.fail_url.strip(),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    order.kakao_tid = result["tid"]
+    order.payment_method = "kakaopay"
+    return KakaoPayReadyOut(
+        mode=result["mode"],
+        tid=result["tid"],
+        redirect_url=result["redirect_url"],
+        order_id=order.id,
+    )
+
+
+async def _kakaopay_approve(
+    order: Order,
+    body: KakaoPayApproveRequest,
+) -> None:
+    _assert_payable(order)
+    if not order.kakao_tid:
+        raise HTTPException(
+            status_code=400,
+            detail="카카오페이 결제가 시작되지 않았습니다. 다시 시도해 주세요.",
+        )
+    partner = kakaopay.partner_user_id(
+        user_id=order.user_id,
+        guest_token=order.guest_token,
+        order_id=order.id,
+    )
+    try:
+        result = await kakaopay.approve(
+            tid=order.kakao_tid,
+            order_id=order.id,
+            partner_user_id=partner,
+            pg_token=body.pg_token.strip(),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+
+    aid = str(result.get("aid") or f"KPAY-{order.id}")[:64]
+    order.status = "paid"
+    order.payment_method = "kakaopay"
+    order.payment_ref = aid
     order.paid_at = datetime.utcnow()
 
 
@@ -296,6 +368,33 @@ def pay_guest_order(
     return _serialize_order(order)
 
 
+@router.post("/guest/{order_id}/kakaopay/ready", response_model=KakaoPayReadyOut)
+async def kakaopay_ready_guest(
+    order_id: int,
+    body: KakaoPayReadyRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> KakaoPayReadyOut:
+    order = _get_guest_order(db, order_id, token)
+    result = await _kakaopay_ready(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/guest/{order_id}/kakaopay/approve", response_model=OrderOut)
+async def kakaopay_approve_guest(
+    order_id: int,
+    body: KakaoPayApproveRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_guest_order(db, order_id, token)
+    await _kakaopay_approve(order, body)
+    db.commit()
+    order = _get_guest_order(db, order_id, token)
+    return _serialize_order(order)
+
+
 @router.get("", response_model=list[OrderOut])
 def list_orders(
     user: User = Depends(get_current_user),
@@ -329,6 +428,33 @@ def pay_order(
 ) -> OrderOut:
     order = _get_user_order(db, user, order_id)
     _apply_payment(order, body, user=user)
+    db.commit()
+    order = _get_user_order(db, user, order_id)
+    return _serialize_order(order)
+
+
+@router.post("/{order_id}/kakaopay/ready", response_model=KakaoPayReadyOut)
+async def kakaopay_ready(
+    order_id: int,
+    body: KakaoPayReadyRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> KakaoPayReadyOut:
+    order = _get_user_order(db, user, order_id)
+    result = await _kakaopay_ready(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/{order_id}/kakaopay/approve", response_model=OrderOut)
+async def kakaopay_approve(
+    order_id: int,
+    body: KakaoPayApproveRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_user_order(db, user, order_id)
+    await _kakaopay_approve(order, body)
     db.commit()
     order = _get_user_order(db, user, order_id)
     return _serialize_order(order)

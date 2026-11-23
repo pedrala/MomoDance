@@ -103,7 +103,9 @@ export default function OrderDetail({ orderId }: Props) {
       ? t("methodCard")
       : order.payment_method === "transfer"
         ? t("methodTransfer")
-        : order.payment_method;
+        : order.payment_method === "kakaopay"
+          ? t("methodKakaoPay")
+          : order.payment_method;
 
   return (
     <div>

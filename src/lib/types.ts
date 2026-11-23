@@ -110,8 +110,21 @@ export type GuestOrderCreateInput = OrderCreateInput & {
 };
 
 export type PayInput = {
-  method: "card" | "transfer";
+  method: "card" | "transfer" | "kakaopay";
   card_number?: string;
   card_expiry?: string;
   card_cvc?: string;
+};
+
+export type KakaoPayReadyInput = {
+  approval_url: string;
+  cancel_url: string;
+  fail_url: string;
+};
+
+export type KakaoPayReadyResult = {
+  mode: "live" | "demo" | string;
+  tid: string;
+  redirect_url: string;
+  order_id: number;
 };

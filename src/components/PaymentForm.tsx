@@ -11,6 +11,8 @@ import {
   getOrder,
   payGuestOrder,
   payOrder,
+  readyGuestKakaoPay,
+  readyKakaoPay,
 } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
@@ -28,7 +30,9 @@ export default function PaymentForm({ orderId }: Props) {
   const searchParams = useSearchParams();
   const { user, loading, refreshUser } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
-  const [method, setMethod] = useState<"card" | "transfer">("card");
+  const [method, setMethod] = useState<"card" | "transfer" | "kakaopay">(
+    "kakaopay",
+  );
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
@@ -157,11 +161,43 @@ export default function PaymentForm({ orderId }: Props) {
     );
   }
 
+  function kakaoReturnUrls() {
+    const origin = window.location.origin;
+    const localePrefix =
+      typeof window !== "undefined"
+        ? window.location.pathname.match(/^\/(en|ja|zh)(?=\/|$)/)?.[0] || ""
+        : "";
+    const guestQ = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}`
+      : "";
+    const base = `${origin}${localePrefix}/orders/${orderId}`;
+    const approval = `${base}/pay/kakao${guestQ}`;
+    const cancel = `${base}/pay${guestQ}`;
+    const failGuest = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}&kakao=fail`
+      : "?kakao=fail";
+    return {
+      approval_url: approval,
+      cancel_url: cancel,
+      fail_url: `${base}/pay/kakao${failGuest}`,
+    };
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
+      if (method === "kakaopay") {
+        const urls = kakaoReturnUrls();
+        const ready =
+          isGuestCheckout && guestToken
+            ? await readyGuestKakaoPay(orderId, guestToken, urls)
+            : await readyKakaoPay(orderId, urls);
+        window.location.href = ready.redirect_url;
+        return;
+      }
+
       const payload = {
         method,
         card_number: method === "card" ? cardNumber : undefined,
@@ -181,7 +217,6 @@ export default function PaymentForm({ orderId }: Props) {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
-    } finally {
       setBusy(false);
     }
   }
@@ -210,6 +245,7 @@ export default function PaymentForm({ orderId }: Props) {
             <div className="mt-2 flex flex-wrap gap-2">
               {(
                 [
+                  ["kakaopay", t("kakaopay")],
                   ["card", t("card")],
                   ["transfer", t("transfer")],
                 ] as const
@@ -220,7 +256,9 @@ export default function PaymentForm({ orderId }: Props) {
                   onClick={() => setMethod(value)}
                   className={`rounded-md px-4 py-2 text-sm font-semibold transition ${
                     method === value
-                      ? "bg-studio-charcoal text-white"
+                      ? value === "kakaopay"
+                        ? "bg-[#FEE500] text-studio-charcoal"
+                        : "bg-studio-charcoal text-white"
                       : "bg-studio-mist text-studio-slate"
                   }`}
                 >
@@ -229,6 +267,12 @@ export default function PaymentForm({ orderId }: Props) {
               ))}
             </div>
           </div>
+
+          {method === "kakaopay" && (
+            <div className="rounded-md border border-[#FEE500]/80 bg-[#FEE500]/20 p-5 text-sm text-studio-slate">
+              {t("kakaoHint")}
+            </div>
+          )}
 
           {method === "card" && (
             <div className="space-y-4 rounded-md border border-studio-lavender/60 bg-white p-5">
@@ -315,11 +359,19 @@ export default function PaymentForm({ orderId }: Props) {
             <button
               type="submit"
               disabled={busy}
-              className="mt-4 w-full rounded-md bg-pink-soft px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60"
+              className={`mt-4 w-full rounded-md px-4 py-3 text-sm font-semibold text-studio-charcoal transition disabled:opacity-60 ${
+                method === "kakaopay"
+                  ? "bg-[#FEE500] hover:brightness-95"
+                  : "bg-pink-soft hover:bg-pink-deep"
+              }`}
             >
               {busy
                 ? t("processing")
-                : t("payAmount", { price: formatPrice(order.total_price) })}
+                : method === "kakaopay"
+                  ? t("kakaoPayAmount", {
+                      price: formatPrice(order.total_price),
+                    })
+                  : t("payAmount", { price: formatPrice(order.total_price) })}
             </button>
           </div>
         </aside>
