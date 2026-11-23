@@ -23,6 +23,37 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class FindIdRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(min_length=9, max_length=30)
+
+
+class FoundAccountOut(BaseModel):
+    email_masked: str
+    auth_provider: str
+
+
+class FindIdResponse(BaseModel):
+    accounts: list[FoundAccountOut]
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+    name: str | None = Field(default=None, max_length=100)
+
+
+class ForgotPasswordResponse(BaseModel):
+    message: str
+    # Demo only: real mail delivery would omit these
+    reset_token: str | None = None
+    auth_provider: str | None = None
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10)
+    password: str = Field(min_length=6, max_length=128)
+
+
 def _empty_to_none(value: str | None) -> str | None:
     if value is None:
         return None
@@ -34,6 +65,7 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
     name: str
+    auth_provider: str = "email"
     usual_size: str | None = None
     phone: str | None = None
     address: str | None = None
@@ -42,6 +74,18 @@ class UserOut(BaseModel):
     card_expiry: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class OAuthDemoRequest(BaseModel):
+    provider: str
+    state: str
+    redirect: str | None = None
+
+
+class AuthProviderOut(BaseModel):
+    id: str
+    mode: str
+    start_url: str
 
 
 class UserProfileUpdate(BaseModel):

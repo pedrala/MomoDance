@@ -91,6 +91,19 @@ export default function ProfileForm() {
           />
         </label>
 
+        <p className="text-xs text-studio-slate">
+          {t("loginMethod")}:{" "}
+          <span className="font-medium text-studio-charcoal">
+            {user.auth_provider === "google"
+              ? "Google"
+              : user.auth_provider === "apple"
+                ? "Apple"
+                : user.auth_provider === "kakao"
+                  ? "Kakao"
+                  : t("email")}
+          </span>
+        </p>
+
         <label className="block text-sm">
           <span className="font-medium text-studio-charcoal">{t("name")}</span>
           <input

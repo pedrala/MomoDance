@@ -19,7 +19,10 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(100))
-    hashed_password: Mapped[str] = mapped_column(String(255))
+    hashed_password: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # email | google | apple | kakao
+    auth_provider: Mapped[str] = mapped_column(String(20), default="email")
+    provider_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     # 평소 옷 사이즈 (댄스 여유핏 추천의 기준)
     usual_size: Mapped[str | None] = mapped_column(String(10), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(30), nullable=True)

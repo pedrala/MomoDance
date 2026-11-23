@@ -13,6 +13,7 @@ import {
   getMe,
   getToken,
   login as apiLogin,
+  oauthStartUrl,
   setToken,
   signup as apiSignup,
   updateMe as apiUpdateMe,
@@ -32,6 +33,8 @@ type AuthContextValue = {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (input: SignupInput) => Promise<void>;
+  startSocialLogin: (provider: string, callbackUrl: string) => void;
+  loginWithToken: (token: string) => Promise<void>;
   logout: () => void;
   refreshCart: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -135,6 +138,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshCart],
   );
 
+  const loginWithToken = useCallback(
+    async (token: string) => {
+      setToken(token);
+      const me = await getMe();
+      setUser(me);
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const startSocialLogin = useCallback(
+    (provider: string, callbackUrl: string) => {
+      // Always go through OAuth start: real provider or consent simulation
+      window.location.href = oauthStartUrl(provider, callbackUrl);
+    },
+    [],
+  );
+
   const updateProfile = useCallback(
     async (input: {
       name?: string;
@@ -171,6 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       login,
       signup,
+      startSocialLogin,
+      loginWithToken,
       logout,
       refreshCart,
       refreshUser,
@@ -183,6 +206,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       login,
       signup,
+      startSocialLogin,
+      loginWithToken,
       logout,
       refreshCart,
       refreshUser,

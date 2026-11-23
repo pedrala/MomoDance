@@ -1,4 +1,5 @@
 import type {
+  AuthProvider,
   AuthResponse,
   Cart,
   Order,
@@ -8,7 +9,7 @@ import type {
   User,
 } from "./types";
 
-const API_BASE =
+export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
 
 const TOKEN_KEY = "momostation_token";
@@ -88,6 +89,60 @@ export function login(input: {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export function findId(input: {
+  name: string;
+  phone: string;
+}): Promise<{
+  accounts: { email_masked: string; auth_provider: string }[];
+}> {
+  return apiFetch("/api/auth/find-id", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function forgotPassword(input: {
+  email: string;
+  name?: string;
+}): Promise<{
+  message: string;
+  reset_token: string | null;
+  auth_provider: string | null;
+}> {
+  return apiFetch("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function resetPassword(input: {
+  token: string;
+  password: string;
+}): Promise<{ message: string }> {
+  return apiFetch("/api/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function getAuthProviders(): Promise<AuthProvider[]> {
+  return apiFetch<AuthProvider[]>("/api/auth/providers");
+}
+
+export function oauthDemoLogin(
+  provider: string,
+  state: string,
+): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/auth/oauth/demo", {
+    method: "POST",
+    body: JSON.stringify({ provider, state }),
+  });
+}
+
+export function oauthStartUrl(provider: string, redirect: string): string {
+  return `${API_BASE}/api/auth/oauth/${encodeURIComponent(provider)}/start?${new URLSearchParams({ redirect }).toString()}`;
 }
 
 export function getMe(): Promise<User> {

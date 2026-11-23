@@ -20,12 +20,19 @@ export type User = {
   id: number;
   email: string;
   name: string;
+  auth_provider?: string;
   usual_size: string | null;
   phone: string | null;
   address: string | null;
   address_detail: string | null;
   card_number: string | null;
   card_expiry: string | null;
+};
+
+export type AuthProvider = {
+  id: "google" | "apple" | "kakao" | string;
+  mode: "oauth" | "demo" | string;
+  start_url: string;
 };
 
 export type AuthResponse = {

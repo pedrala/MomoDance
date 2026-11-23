@@ -29,10 +29,18 @@ def ensure_schema() -> None:
             "address_detail": "VARCHAR(255)",
             "card_number": "VARCHAR(32)",
             "card_expiry": "VARCHAR(7)",
+            "auth_provider": "VARCHAR(20) DEFAULT 'email'",
+            "provider_id": "VARCHAR(128)",
         }
         for name, col_type in alterations.items():
             if name not in columns:
                 conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {col_type}"))
+        conn.execute(
+            text(
+                "UPDATE users SET auth_provider = 'email' "
+                "WHERE auth_provider IS NULL OR auth_provider = ''"
+            )
+        )
 
 
 def get_db():
