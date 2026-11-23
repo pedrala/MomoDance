@@ -38,7 +38,10 @@ def health() -> dict[str, str]:
 
 @app.get("/api/products")
 def list_products(
-    category: str | None = Query(default=None, description="상의|하의|세트|잡화"),
+    category: str | None = Query(
+        default=None,
+        description="상의|하의|세트|잡화|오버핏|트레이닝룩",
+    ),
 ) -> list[dict]:
     products = get_all()
     if category:

@@ -45,7 +45,9 @@
       "상의": "Tops",
       "하의": "Bottoms",
       "세트": "Sets",
-      "잡화": "Accessories"
+      "잡화": "Accessories",
+      "오버핏": "Oversized",
+      "트레이닝룩": "Training look"
     },
     "items": {
       "1": {
@@ -103,6 +105,48 @@
         "size_tip": "One size",
         "description": "Studio-ready hairband and crew socks with solid sweat absorption in MomoStation pink and black.",
         "fabric": "Cotton · Polyester"
+      },
+      "9": {
+        "name": "Box oversized sweat",
+        "summary": "Roomy shoulders and sleeves for class",
+        "size_tip": "Box fit — size up one",
+        "description": "A box-silhouette sweat for street dance class. Dropped shoulders and deep armholes keep sleeves from clinging on isolations. Light enough for the studio.",
+        "fabric": "Cotton 70% · Polyester 30%"
+      },
+      "10": {
+        "name": "Drop-shoulder long sleeve",
+        "summary": "Long sleeves with ease through the arms",
+        "size_tip": "Drop shoulder — size up one",
+        "description": "An oversized long sleeve with soft drop shoulders. Generous sleeves stay comfortable on waves and rolls; cotton blend breathes well over shorts or wide pants.",
+        "fabric": "Cotton 80% · Polyester 20%"
+      },
+      "11": {
+        "name": "Loose cargo pants",
+        "summary": "Oversized cargo silhouette with move room",
+        "size_tip": "Loose fit — usual +1",
+        "description": "Oversized cargos with thigh and hem ease. Light fabric for turns and steps; side pockets stay decorative and light. Pair with box sweats or drop-shoulder tees.",
+        "fabric": "Cotton 55% · Nylon 45%"
+      },
+      "12": {
+        "name": "Light track jacket",
+        "summary": "Warm-up and cool-down track jacket",
+        "size_tip": "Track ease — size up OK",
+        "description": "A light track jacket for before and after class. Thin like a windbreaker, easy to wear in studio, with sleeve stripes for a training look. Pair with matching track pants.",
+        "fabric": "Polyester 100%"
+      },
+      "13": {
+        "name": "Sideline track pants",
+        "summary": "Track pants that move with your steps",
+        "size_tip": "Banded track — usual or +1",
+        "description": "Waist and hem bands for fit control. Side lines lengthen the silhouette; stretch handles squats and floor work. Match with the same-tone track jacket.",
+        "fabric": "Polyester 90% · Spandex 10%"
+      },
+      "14": {
+        "name": "Warm-up training set",
+        "summary": "Jacket + pants — training look done",
+        "size_tip": "Size up one for the set",
+        "description": "Matched light track jacket and sideline pants. Ready for warm-ups, cool-downs, and travel between classes—both pieces in dance ease.",
+        "fabric": "Polyester · span blend"
       }
     },
     "autoSizeHint": "Based on usual {usual}, recommended: {recommended}"
@@ -114,10 +158,14 @@
     "하의": "Bottoms",
     "세트": "Sets",
     "잡화": "Accessories",
+    "오버핏": "Oversized",
+    "트레이닝룩": "Training look",
     "상의Desc": "Crops · tanks · hoodies",
     "하의Desc": "Joggers · wides · shorts",
     "세트Desc": "Class outfits",
-    "잡화Desc": "Socks · bands · bags"
+    "잡화Desc": "Socks · bands · bags",
+    "오버핏Desc": "Box · drop shoulder · loose",
+    "트레이닝룩Desc": "Track jackets · pants · sets"
   },
   "sizeGuide": {
     "title": "Pick your dance size",
