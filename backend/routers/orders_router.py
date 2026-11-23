@@ -1,19 +1,25 @@
 import secrets
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
 
 from auth import get_current_user
 from data.products import get_by_id
 from database import get_db
 from models import CartItem, Order, OrderItem, User
-from schemas import OrderCreate, OrderItemOut, OrderOut, PayRequest
+from schemas import (
+    GuestOrderCreate,
+    OrderCreate,
+    OrderItemOut,
+    OrderOut,
+    PayRequest,
+)
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
-def _serialize_order(order: Order) -> OrderOut:
+def _serialize_order(order: Order, *, include_guest_token: bool = False) -> OrderOut:
     items = [
         OrderItemOut(
             id=item.id,
@@ -28,6 +34,7 @@ def _serialize_order(order: Order) -> OrderOut:
         )
         for item in order.items
     ]
+    is_guest = order.user_id is None
     return OrderOut(
         id=order.id,
         status=order.status,
@@ -42,6 +49,9 @@ def _serialize_order(order: Order) -> OrderOut:
         paid_at=order.paid_at.isoformat() if order.paid_at else None,
         created_at=order.created_at.isoformat(),
         items=items,
+        is_guest=is_guest,
+        guest_email=order.guest_email if is_guest else None,
+        guest_token=order.guest_token if include_guest_token and is_guest else None,
     )
 
 
@@ -57,6 +67,93 @@ def _get_user_order(db: Session, user: User, order_id: int) -> Order:
     return order
 
 
+def _get_guest_order(db: Session, order_id: int, token: str) -> Order:
+    order = (
+        db.query(Order)
+        .options(joinedload(Order.items))
+        .filter(
+            Order.id == order_id,
+            Order.user_id.is_(None),
+            Order.guest_token == token,
+        )
+        .first()
+    )
+    if not order:
+        raise HTTPException(status_code=404, detail="주문을 찾을 수 없습니다.")
+    return order
+
+
+def _build_order_items_from_lines(
+    lines: list[tuple[int, str, str, int]],
+) -> tuple[list[OrderItem], int]:
+    order_items: list[OrderItem] = []
+    total_price = 0
+    for product_id, size, color, quantity in lines:
+        product = get_by_id(product_id)
+        if not product:
+            raise HTTPException(
+                status_code=400,
+                detail=f"상품 ID {product_id}를 찾을 수 없습니다.",
+            )
+        if size not in product["sizes"]:
+            raise HTTPException(status_code=400, detail="선택할 수 없는 사이즈입니다.")
+        if color not in product["colors"]:
+            raise HTTPException(status_code=400, detail="선택할 수 없는 컬러입니다.")
+        line_total = product["price"] * quantity
+        total_price += line_total
+        order_items.append(
+            OrderItem(
+                product_id=product["id"],
+                name=product["name"],
+                image=product["image"],
+                price=product["price"],
+                size=size,
+                color=color,
+                quantity=quantity,
+            )
+        )
+    return order_items, total_price
+
+
+def _apply_payment(order: Order, body: PayRequest, user: User | None) -> None:
+    if order.status == "paid":
+        raise HTTPException(status_code=400, detail="이미 결제된 주문입니다.")
+    if order.status == "cancelled":
+        raise HTTPException(status_code=400, detail="취소된 주문입니다.")
+    if order.status != "pending_payment":
+        raise HTTPException(status_code=400, detail="결제할 수 없는 주문 상태입니다.")
+
+    method = body.method.strip().lower()
+    if method not in {"card", "transfer"}:
+        raise HTTPException(status_code=400, detail="지원하지 않는 결제 수단입니다.")
+
+    if method == "card":
+        digits = "".join(ch for ch in (body.card_number or "") if ch.isdigit())
+        if len(digits) < 12:
+            raise HTTPException(
+                status_code=400,
+                detail="카드 번호를 확인해 주세요. (데모: 12자리 이상)",
+            )
+        if digits.endswith("0000"):
+            raise HTTPException(
+                status_code=402,
+                detail="결제에 실패했습니다. (데모: 0000으로 끝나는 카드는 실패)",
+            )
+        if not body.card_expiry or not body.card_cvc:
+            raise HTTPException(
+                status_code=400,
+                detail="유효기간과 CVC를 입력해 주세요.",
+            )
+        if user is not None:
+            user.card_number = digits
+            user.card_expiry = body.card_expiry.strip()
+
+    order.status = "paid"
+    order.payment_method = method
+    order.payment_ref = f"DEMO-{secrets.token_hex(4).upper()}"
+    order.paid_at = datetime.utcnow()
+
+
 @router.post("", response_model=OrderOut)
 def create_order(
     body: OrderCreate,
@@ -70,7 +167,6 @@ def create_order(
             detail="장바구니가 비어 있습니다.",
         )
 
-    # 프로필에 평소 사이즈가 없으면 구매 시 필수 입력 후 저장
     if not user.usual_size:
         if not body.usual_size:
             raise HTTPException(
@@ -79,37 +175,16 @@ def create_order(
             )
         user.usual_size = body.usual_size
     elif body.usual_size:
-        # 구매 시 변경하면 프로필도 갱신
         user.usual_size = body.usual_size
 
-    # 배송 정보는 다음 구매를 위해 프로필에 저장
     user.phone = body.phone.strip()
     user.address = body.address.strip()
     user.address_detail = body.address_detail.strip() or None
 
-    order_items: list[OrderItem] = []
-    total_price = 0
-
-    for cart_item in cart_items:
-        product = get_by_id(cart_item.product_id)
-        if not product:
-            raise HTTPException(
-                status_code=400,
-                detail=f"상품 ID {cart_item.product_id}를 찾을 수 없습니다.",
-            )
-        line_total = product["price"] * cart_item.quantity
-        total_price += line_total
-        order_items.append(
-            OrderItem(
-                product_id=product["id"],
-                name=product["name"],
-                image=product["image"],
-                price=product["price"],
-                size=cart_item.size,
-                color=cart_item.color,
-                quantity=cart_item.quantity,
-            )
-        )
+    lines = [
+        (item.product_id, item.size, item.color, item.quantity) for item in cart_items
+    ]
+    order_items, total_price = _build_order_items_from_lines(lines)
 
     order = Order(
         user_id=user.id,
@@ -127,6 +202,72 @@ def create_order(
     db.commit()
 
     order = _get_user_order(db, user, order.id)
+    return _serialize_order(order)
+
+
+@router.post("/guest", response_model=OrderOut)
+def create_guest_order(
+    body: GuestOrderCreate,
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    if not body.usual_size:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="평소 옷 사이즈를 입력해 주세요.",
+        )
+
+    lines = [
+        (item.product_id, item.size, item.color, item.quantity) for item in body.items
+    ]
+    order_items, total_price = _build_order_items_from_lines(lines)
+    token = secrets.token_urlsafe(24)
+
+    order = Order(
+        user_id=None,
+        guest_email=str(body.guest_email).lower().strip(),
+        guest_token=token,
+        status="pending_payment",
+        recipient_name=body.recipient_name.strip(),
+        phone=body.phone.strip(),
+        address=body.address.strip(),
+        address_detail=body.address_detail.strip(),
+        memo=body.memo.strip(),
+        total_price=total_price,
+        items=order_items,
+    )
+    db.add(order)
+    db.commit()
+
+    order = (
+        db.query(Order)
+        .options(joinedload(Order.items))
+        .filter(Order.id == order.id)
+        .first()
+    )
+    assert order is not None
+    return _serialize_order(order, include_guest_token=True)
+
+
+@router.get("/guest/{order_id}", response_model=OrderOut)
+def get_guest_order(
+    order_id: int,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    return _serialize_order(_get_guest_order(db, order_id, token))
+
+
+@router.post("/guest/{order_id}/pay", response_model=OrderOut)
+def pay_guest_order(
+    order_id: int,
+    body: PayRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_guest_order(db, order_id, token)
+    _apply_payment(order, body, user=None)
+    db.commit()
+    order = _get_guest_order(db, order_id, token)
     return _serialize_order(order)
 
 
@@ -162,46 +303,8 @@ def pay_order(
     db: Session = Depends(get_db),
 ) -> OrderOut:
     order = _get_user_order(db, user, order_id)
-
-    if order.status == "paid":
-        raise HTTPException(status_code=400, detail="이미 결제된 주문입니다.")
-    if order.status == "cancelled":
-        raise HTTPException(status_code=400, detail="취소된 주문입니다.")
-    if order.status != "pending_payment":
-        raise HTTPException(status_code=400, detail="결제할 수 없는 주문 상태입니다.")
-
-    method = body.method.strip().lower()
-    if method not in {"card", "transfer"}:
-        raise HTTPException(status_code=400, detail="지원하지 않는 결제 수단입니다.")
-
-    # Demo payment gateway (local). Card ending with 0000 fails on purpose.
-    if method == "card":
-        digits = "".join(ch for ch in (body.card_number or "") if ch.isdigit())
-        if len(digits) < 12:
-            raise HTTPException(
-                status_code=400,
-                detail="카드 번호를 확인해 주세요. (데모: 12자리 이상)",
-            )
-        if digits.endswith("0000"):
-            raise HTTPException(
-                status_code=402,
-                detail="결제에 실패했습니다. (데모: 0000으로 끝나는 카드는 실패)",
-            )
-        if not body.card_expiry or not body.card_cvc:
-            raise HTTPException(
-                status_code=400,
-                detail="유효기간과 CVC를 입력해 주세요.",
-            )
-        # 데모: 다음 결제 자동 입력을 위해 번호/유효기간만 저장 (CVC 제외)
-        user.card_number = digits
-        user.card_expiry = body.card_expiry.strip()
-
-    order.status = "paid"
-    order.payment_method = method
-    order.payment_ref = f"DEMO-{secrets.token_hex(4).upper()}"
-    order.paid_at = datetime.utcnow()
+    _apply_payment(order, body, user=user)
     db.commit()
-
     order = _get_user_order(db, user, order_id)
     return _serialize_order(order)
 

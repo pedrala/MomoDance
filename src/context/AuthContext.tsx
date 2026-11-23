@@ -9,15 +9,26 @@ import {
   useState,
 } from "react";
 import {
+  addCartItem,
   getCart,
   getMe,
   getToken,
   login as apiLogin,
   oauthStartUrl,
+  removeCartItem,
   setToken,
   signup as apiSignup,
+  updateCartItem,
   updateMe as apiUpdateMe,
 } from "@/lib/api";
+import {
+  addGuestCartItem,
+  clearGuestCart,
+  readGuestCart,
+  removeGuestCartItem,
+  updateGuestCartItem,
+  type GuestCartLineInput,
+} from "@/lib/guestCart";
 import type { Cart, User } from "@/lib/types";
 
 type SignupInput = {
@@ -38,6 +49,10 @@ type AuthContextValue = {
   logout: () => void;
   refreshCart: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  addCartLine: (input: GuestCartLineInput) => Promise<void>;
+  updateCartLine: (itemId: number, quantity: number) => Promise<void>;
+  removeCartLine: (itemId: number) => Promise<void>;
+  clearLocalGuestCart: () => void;
   updateUsualSize: (usualSize: string) => Promise<void>;
   updateProfile: (input: {
     name?: string;
@@ -54,6 +69,20 @@ const emptyCart: Cart = { items: [], total_quantity: 0, total_price: 0 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+async function mergeGuestCartIntoAccount() {
+  const guest = readGuestCart();
+  if (!guest.items.length) return;
+  for (const item of guest.items) {
+    await addCartItem({
+      product_id: item.product_id,
+      size: item.size,
+      color: item.color,
+      quantity: item.quantity,
+    });
+  }
+  clearGuestCart();
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [cart, setCart] = useState<Cart | null>(null);
@@ -61,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCart = useCallback(async () => {
     if (!getToken()) {
-      setCart(null);
+      setCart(readGuestCart());
       return;
     }
     try {
@@ -89,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) {
         if (!cancelled) {
           setUser(null);
-          setCart(null);
+          setCart(readGuestCart());
           setLoading(false);
         }
         return;
@@ -99,13 +128,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const me = await getMe();
         if (cancelled) return;
         setUser(me);
+        try {
+          await mergeGuestCartIntoAccount();
+        } catch {
+          /* keep server cart if merge fails */
+        }
         const nextCart = await getCart();
         if (!cancelled) setCart(nextCart);
       } catch {
         setToken(null);
         if (!cancelled) {
           setUser(null);
-          setCart(null);
+          setCart(readGuestCart());
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -123,6 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await apiLogin({ email, password });
       setToken(res.access_token);
       setUser(res.user);
+      await mergeGuestCartIntoAccount();
       await refreshCart();
     },
     [refreshCart],
@@ -133,6 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await apiSignup(input);
       setToken(res.access_token);
       setUser(res.user);
+      await mergeGuestCartIntoAccount();
       await refreshCart();
     },
     [refreshCart],
@@ -143,6 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setToken(token);
       const me = await getMe();
       setUser(me);
+      await mergeGuestCartIntoAccount();
       await refreshCart();
     },
     [refreshCart],
@@ -150,7 +187,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const startSocialLogin = useCallback(
     (provider: string, callbackUrl: string) => {
-      // Always go through OAuth start: real provider or consent simulation
       window.location.href = oauthStartUrl(provider, callbackUrl);
     },
     [],
@@ -179,10 +215,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [updateProfile],
   );
 
+  const addCartLine = useCallback(
+    async (input: GuestCartLineInput) => {
+      if (!getToken()) {
+        setCart(addGuestCartItem(input));
+        return;
+      }
+      await addCartItem({
+        product_id: input.product_id,
+        size: input.size,
+        color: input.color,
+        quantity: input.quantity,
+      });
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const updateCartLine = useCallback(
+    async (itemId: number, quantity: number) => {
+      if (!getToken()) {
+        setCart(updateGuestCartItem(itemId, quantity));
+        return;
+      }
+      await updateCartItem(itemId, quantity);
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const removeCartLine = useCallback(
+    async (itemId: number) => {
+      if (!getToken()) {
+        setCart(removeGuestCartItem(itemId));
+        return;
+      }
+      await removeCartItem(itemId);
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const clearLocalGuestCart = useCallback(() => {
+    setCart(clearGuestCart());
+  }, []);
+
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
-    setCart(null);
+    setCart(readGuestCart());
   }, []);
 
   const value = useMemo(
@@ -197,6 +278,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logout,
       refreshCart,
       refreshUser,
+      addCartLine,
+      updateCartLine,
+      removeCartLine,
+      clearLocalGuestCart,
       updateUsualSize,
       updateProfile,
     }),
@@ -211,6 +296,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       logout,
       refreshCart,
       refreshUser,
+      addCartLine,
+      updateCartLine,
+      removeCartLine,
+      clearLocalGuestCart,
       updateUsualSize,
       updateProfile,
     ],

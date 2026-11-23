@@ -4,8 +4,9 @@ import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { createOrder, formatPrice } from "@/lib/api";
+import { createGuestOrder, createOrder, formatPrice } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { saveGuestOrderToken } from "@/lib/guestCart";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 
@@ -13,7 +14,9 @@ export default function CheckoutForm() {
   const t = useTranslations("checkout");
   const tp = useTranslations("products");
   const router = useRouter();
-  const { user, cart, loading, refreshCart, refreshUser } = useAuth();
+  const { user, cart, loading, refreshCart, refreshUser, clearLocalGuestCart } =
+    useAuth();
+  const [guestEmail, setGuestEmail] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -23,10 +26,6 @@ export default function CheckoutForm() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const prefilled = useRef(false);
-
-  useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
 
   useEffect(() => {
     if (!user || prefilled.current) return;
@@ -43,7 +42,7 @@ export default function CheckoutForm() {
     return tp.has(key) ? tp(key) : fallback;
   }
 
-  if (loading || !user) {
+  if (loading) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
   }
 
@@ -64,7 +63,8 @@ export default function CheckoutForm() {
     );
   }
 
-  const needsUsualSize = !user.usual_size;
+  const isGuest = !user;
+  const needsUsualSize = isGuest || !user.usual_size;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -74,20 +74,49 @@ export default function CheckoutForm() {
       setError(t("usualSizeRequired"));
       return;
     }
+    if (isGuest && !guestEmail.trim()) {
+      setError(t("guestEmailRequired"));
+      return;
+    }
 
     setSubmitting(true);
     try {
-      const order = await createOrder({
-        recipient_name: recipientName,
-        phone,
-        address,
-        address_detail: addressDetail,
-        memo,
-        usual_size: usualSize,
-      });
-      await refreshCart();
-      await refreshUser();
-      router.push(`/orders/${order.id}/pay`);
+      if (isGuest) {
+        const order = await createGuestOrder({
+          guest_email: guestEmail.trim(),
+          recipient_name: recipientName,
+          phone,
+          address,
+          address_detail: addressDetail,
+          memo,
+          usual_size: usualSize,
+          items: cart.items.map((item) => ({
+            product_id: item.product_id,
+            size: item.size,
+            color: item.color,
+            quantity: item.quantity,
+          })),
+        });
+        if (order.guest_token) {
+          saveGuestOrderToken(order.id, order.guest_token);
+        }
+        clearLocalGuestCart();
+        router.push(
+          `/orders/${order.id}/pay?guest=${encodeURIComponent(order.guest_token || "")}`,
+        );
+      } else {
+        const order = await createOrder({
+          recipient_name: recipientName,
+          phone,
+          address,
+          address_detail: addressDetail,
+          memo,
+          usual_size: usualSize,
+        });
+        await refreshCart();
+        await refreshUser();
+        router.push(`/orders/${order.id}/pay`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -100,7 +129,20 @@ export default function CheckoutForm() {
       <h1 className="font-display text-3xl font-bold text-studio-charcoal md:text-4xl">
         {t("title")}
       </h1>
-      <p className="mt-2 text-sm text-studio-slate">{t("sub")}</p>
+      <p className="mt-2 text-sm text-studio-slate">
+        {isGuest ? t("guestSub") : t("sub")}
+      </p>
+      {isGuest && (
+        <p className="mt-2 text-xs text-studio-slate">
+          {t("guestLoginHint")}{" "}
+          <Link
+            href="/login"
+            className="font-semibold text-studio-charcoal underline-offset-2 hover:underline"
+          >
+            {t("loginLink")}
+          </Link>
+        </p>
+      )}
 
       <form
         onSubmit={onSubmit}
@@ -115,7 +157,9 @@ export default function CheckoutForm() {
               ) : null}
             </p>
             <p className="mt-1 text-xs text-studio-slate">
-              {needsUsualSize ? t("usualSizeRequiredHint") : t("usualSizeSavedHint")}
+              {needsUsualSize
+                ? t("usualSizeRequiredHint")
+                : t("usualSizeSavedHint")}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {USUAL_SIZES.map((size) => (
@@ -134,6 +178,26 @@ export default function CheckoutForm() {
               ))}
             </div>
           </div>
+
+          {isGuest && (
+            <label className="block text-sm">
+              <span className="font-medium text-studio-charcoal">
+                {t("guestEmail")}
+                <span className="ml-1 text-pink-deep">*</span>
+              </span>
+              <input
+                required
+                type="email"
+                value={guestEmail}
+                onChange={(e) => setGuestEmail(e.target.value)}
+                placeholder="you@email.com"
+                className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
+              />
+              <span className="mt-1 block text-xs text-studio-slate">
+                {t("guestEmailHint")}
+              </span>
+            </label>
+          )}
 
           <label className="block text-sm">
             <span className="font-medium text-studio-charcoal">

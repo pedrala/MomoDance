@@ -190,6 +190,35 @@ class OrderOut(BaseModel):
     paid_at: str | None
     created_at: str
     items: list[OrderItemOut]
+    is_guest: bool = False
+    guest_email: str | None = None
+    guest_token: str | None = None
+
+
+class GuestOrderItemIn(BaseModel):
+    product_id: int
+    size: str = Field(min_length=1, max_length=20)
+    color: str = Field(min_length=1, max_length=40)
+    quantity: int = Field(ge=1, le=20)
+
+
+class GuestOrderCreate(BaseModel):
+    guest_email: EmailStr
+    recipient_name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(min_length=9, max_length=30)
+    address: str = Field(min_length=3, max_length=255)
+    address_detail: str = Field(default="", max_length=255)
+    memo: str = Field(default="", max_length=500)
+    usual_size: str | None = None
+    items: list[GuestOrderItemIn] = Field(min_length=1)
+
+    @field_validator("usual_size")
+    @classmethod
+    def validate_usual_size(cls, value: str | None) -> str | None:
+        try:
+            return normalize_usual_size(value)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
 
 
 class PayRequest(BaseModel):

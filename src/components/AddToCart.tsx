@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/routing";
-import { addCartItem } from "@/lib/api";
+import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { recommendProductSize } from "@/lib/size";
 import type { Product } from "@/lib/types";
@@ -14,8 +13,7 @@ type Props = {
 
 export default function AddToCart({ product }: Props) {
   const t = useTranslations("products");
-  const router = useRouter();
-  const { user, refreshCart } = useAuth();
+  const { user, addCartLine } = useAuth();
   const recommended = useMemo(
     () =>
       recommendProductSize(user?.usual_size, {
@@ -44,23 +42,20 @@ export default function AddToCart({ product }: Props) {
   async function handleAdd() {
     setError("");
     setMessage("");
-
-    if (!user) {
-      router.push(`/login`);
-      return;
-    }
     if (!canSubmit) return;
 
     setPending(true);
     try {
-      await addCartItem({
+      await addCartLine({
         product_id: product.id,
+        name: product.name,
+        image: product.image,
+        price: product.price,
         size,
         color,
         quantity,
       });
-      await refreshCart();
-      setMessage(t("added"));
+      setMessage(user ? t("added") : t("addedGuest"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -148,11 +143,7 @@ export default function AddToCart({ product }: Props) {
           disabled={pending || !canSubmit}
           className="rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60"
         >
-          {pending
-            ? t("adding")
-            : user
-              ? t("addToCart")
-              : t("loginToAdd")}
+          {pending ? t("adding") : t("addToCart")}
         </button>
         <a
           href="/#size"

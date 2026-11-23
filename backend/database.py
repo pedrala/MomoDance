@@ -42,6 +42,74 @@ def ensure_schema() -> None:
             )
         )
 
+        order_rows = conn.execute(text("PRAGMA table_info(orders)")).fetchall()
+        if order_rows:
+            order_cols = {row[1]: row for row in order_rows}
+            if "guest_email" not in order_cols:
+                conn.execute(
+                    text("ALTER TABLE orders ADD COLUMN guest_email VARCHAR(255)")
+                )
+            if "guest_token" not in order_cols:
+                conn.execute(
+                    text("ALTER TABLE orders ADD COLUMN guest_token VARCHAR(64)")
+                )
+            user_id_col = order_cols.get("user_id")
+            # SQLite: rebuild when user_id is NOT NULL so guest orders can omit it
+            if user_id_col is not None and int(user_id_col[3]) == 1:
+                conn.execute(text("PRAGMA foreign_keys=OFF"))
+                conn.execute(
+                    text(
+                        """
+                        CREATE TABLE orders_guest_mig (
+                            id INTEGER NOT NULL PRIMARY KEY,
+                            user_id INTEGER,
+                            guest_email VARCHAR(255),
+                            guest_token VARCHAR(64),
+                            status VARCHAR(32) NOT NULL,
+                            recipient_name VARCHAR(100) NOT NULL,
+                            phone VARCHAR(30) NOT NULL,
+                            address VARCHAR(255) NOT NULL,
+                            address_detail VARCHAR(255) NOT NULL,
+                            memo TEXT NOT NULL,
+                            total_price INTEGER NOT NULL,
+                            payment_method VARCHAR(40),
+                            payment_ref VARCHAR(64),
+                            paid_at DATETIME,
+                            created_at DATETIME NOT NULL,
+                            FOREIGN KEY(user_id) REFERENCES users (id)
+                        )
+                        """
+                    )
+                )
+                conn.execute(
+                    text(
+                        """
+                        INSERT INTO orders_guest_mig (
+                            id, user_id, guest_email, guest_token, status,
+                            recipient_name, phone, address, address_detail, memo,
+                            total_price, payment_method, payment_ref, paid_at, created_at
+                        )
+                        SELECT
+                            id, user_id, guest_email, guest_token, status,
+                            recipient_name, phone, address, address_detail, memo,
+                            total_price, payment_method, payment_ref, paid_at, created_at
+                        FROM orders
+                        """
+                    )
+                )
+                conn.execute(text("DROP TABLE orders"))
+                conn.execute(text("ALTER TABLE orders_guest_mig RENAME TO orders"))
+                conn.execute(
+                    text("CREATE INDEX IF NOT EXISTS ix_orders_user_id ON orders (user_id)")
+                )
+                conn.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_orders_guest_token "
+                        "ON orders (guest_token)"
+                    )
+                )
+                conn.execute(text("PRAGMA foreign_keys=ON"))
+
 
 def get_db():
     db = SessionLocal()

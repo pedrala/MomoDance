@@ -36,6 +36,7 @@
     "loginToAdd": "登录后加入",
     "adding": "加入中…",
     "added": "已加入购物车。",
+    "addedGuest": "已加入游客购物车。",
     "viewCart": "查看购物车",
     "sizeGuide": "尺码指南",
     "categories": {
@@ -220,11 +221,15 @@
   "cart": {
     "title": "购物车",
     "subtitle": "{name} 的课堂穿搭袋",
+    "guestSubtitle": "游客购物车",
+    "guestHint": "登录后可保存购物车和订单记录。",
+    "loginLink": "登录",
     "loading": "正在加载购物车…",
     "empty": "购物车还是空的。",
     "shop": "去看商品",
     "totalCount": "共 {count} 件",
     "checkout": "下单 / 支付",
+    "guestCheckout": "游客下单",
     "remove": "删除",
     "qtyFail": "数量修改失败",
     "removeFail": "删除失败"
@@ -232,6 +237,12 @@
   "checkout": {
     "title": "下单 / 配送",
     "sub": "填写收货地址后进入支付。",
+    "guestSub": "以游客身份下单，请填写邮箱和收货信息。",
+    "guestLoginHint": "想用会员下单？",
+    "loginLink": "登录",
+    "guestEmail": "订单邮箱",
+    "guestEmailHint": "用于订单确认。（演示：不会发送真实邮件）",
+    "guestEmailRequired": "请输入邮箱。",
     "loading": "正在准备订单…",
     "empty": "购物车是空的。",
     "recipient": "收件人",
@@ -256,6 +267,8 @@
   "payment": {
     "title": "支付",
     "sub": "订单 #{id} · 演示支付（不会真实扣款）",
+    "home": "回首页",
+    "guestPayHint": "游客支付。仅在此浏览器可查看订单详情。",
     "loading": "正在加载支付…",
     "orderLoading": "正在加载订单…",
     "alreadyPaidTitle": "订单已支付",

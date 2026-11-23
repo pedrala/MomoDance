@@ -2,6 +2,7 @@ import type {
   AuthProvider,
   AuthResponse,
   Cart,
+  GuestOrderCreateInput,
   Order,
   OrderCreateInput,
   PayInput,
@@ -218,12 +219,39 @@ export function createOrder(input: OrderCreateInput): Promise<Order> {
   );
 }
 
+export function createGuestOrder(input: GuestOrderCreateInput): Promise<Order> {
+  return apiFetch<Order>("/api/orders/guest", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export function getOrders(): Promise<Order[]> {
   return apiFetch<Order[]>("/api/orders", {}, true);
 }
 
 export function getOrder(orderId: number): Promise<Order> {
   return apiFetch<Order>(`/api/orders/${orderId}`, {}, true);
+}
+
+export function getGuestOrder(orderId: number, token: string): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}?${new URLSearchParams({ token }).toString()}`,
+  );
+}
+
+export function payGuestOrder(
+  orderId: number,
+  token: string,
+  input: PayInput,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}/pay?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
 }
 
 export function payOrder(orderId: number, input: PayInput): Promise<Order> {

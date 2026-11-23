@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { cancelOrder, formatPrice, getOrder } from "@/lib/api";
+import { cancelOrder, formatPrice, getGuestOrder, getOrder } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
 import type { Order } from "@/lib/types";
 
 type Props = {
@@ -19,10 +20,21 @@ export default function OrderDetail({ orderId }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const justPaid = searchParams.get("paid") === "1";
+  const guestFromQuery = searchParams.get("guest");
   const { user, loading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [guestToken, setGuestToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (guestFromQuery) {
+      saveGuestOrderToken(orderId, guestFromQuery);
+      setGuestToken(guestFromQuery);
+      return;
+    }
+    setGuestToken(getGuestOrderToken(orderId));
+  }, [guestFromQuery, orderId]);
 
   function statusLabel(status: string) {
     if (status === "pending_payment") return t("statusPending");
@@ -37,15 +49,19 @@ export default function OrderDetail({ orderId }: Props) {
   }
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
+    if (!loading && !user && !guestToken) router.replace("/login");
+  }, [loading, user, guestToken, router]);
 
   useEffect(() => {
-    if (!user) return;
+    if (loading) return;
+    if (!user && !guestToken) return;
     let cancelled = false;
     (async () => {
       try {
-        const next = await getOrder(orderId);
+        const next =
+          user && !guestToken
+            ? await getOrder(orderId)
+            : await getGuestOrder(orderId, guestToken!);
         if (!cancelled) setOrder(next);
       } catch (err) {
         if (!cancelled) {
@@ -56,9 +72,10 @@ export default function OrderDetail({ orderId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [user, orderId]);
+  }, [user, guestToken, orderId, loading]);
 
   async function onCancel() {
+    if (!user) return;
     setBusy(true);
     setError("");
     try {
@@ -70,7 +87,7 @@ export default function OrderDetail({ orderId }: Props) {
     }
   }
 
-  if (loading || !user) {
+  if (loading || (!user && !guestToken)) {
     return <p className="text-sm text-studio-slate">{t("detailLoading")}</p>;
   }
   if (error && !order) return <p className="text-sm">{error}</p>;
@@ -184,19 +201,25 @@ export default function OrderDetail({ orderId }: Props) {
             {order.status === "pending_payment" && (
               <>
                 <Link
-                  href={`/orders/${order.id}/pay`}
+                  href={
+                    guestToken
+                      ? `/orders/${order.id}/pay?guest=${encodeURIComponent(guestToken)}`
+                      : `/orders/${order.id}/pay`
+                  }
                   className="rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold"
                 >
                   {t("continuePay")}
                 </Link>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onCancel}
-                  className="rounded-md border border-studio-charcoal/20 px-5 py-3 text-sm font-semibold disabled:opacity-60"
-                >
-                  {t("cancel")}
-                </button>
+                {user && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={onCancel}
+                    className="rounded-md border border-studio-charcoal/20 px-5 py-3 text-sm font-semibold disabled:opacity-60"
+                  >
+                    {t("cancel")}
+                  </button>
+                )}
               </>
             )}
             <Link

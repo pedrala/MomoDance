@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { formatPrice, removeCartItem, updateCartItem } from "@/lib/api";
+import { formatPrice } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { Cart } from "@/lib/types";
 
@@ -12,7 +12,7 @@ export default function CartView() {
   const t = useTranslations("cart");
   const tp = useTranslations("products");
   const router = useRouter();
-  const { user, cart, loading, refreshCart } = useAuth();
+  const { user, cart, loading, updateCartLine, removeCartLine } = useAuth();
   const [localCart, setLocalCart] = useState<Cart | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -21,13 +21,7 @@ export default function CartView() {
     setLocalCart(cart);
   }, [cart]);
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.replace("/login");
-    }
-  }, [loading, user, router]);
-
-  if (loading || !user) {
+  if (loading) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
   }
 
@@ -42,9 +36,7 @@ export default function CartView() {
     setError("");
     setBusyId(itemId);
     try {
-      const next = await updateCartItem(itemId, quantity);
-      setLocalCart(next);
-      await refreshCart();
+      await updateCartLine(itemId, quantity);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("qtyFail"));
     } finally {
@@ -56,9 +48,7 @@ export default function CartView() {
     setError("");
     setBusyId(itemId);
     try {
-      const next = await removeCartItem(itemId);
-      setLocalCart(next);
-      await refreshCart();
+      await removeCartLine(itemId);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("removeFail"));
     } finally {
@@ -72,8 +62,18 @@ export default function CartView() {
         {t("title")}
       </h1>
       <p className="mt-2 text-sm text-studio-slate">
-        {t("subtitle", { name: user.name })}
+        {user
+          ? t("subtitle", { name: user.name })
+          : t("guestSubtitle")}
       </p>
+      {!user && (
+        <p className="mt-2 text-xs text-studio-slate">
+          {t("guestHint")}{" "}
+          <Link href="/login" className="font-semibold text-studio-charcoal underline-offset-2 hover:underline">
+            {t("loginLink")}
+          </Link>
+        </p>
+      )}
 
       {error && (
         <p className="mt-4 rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
@@ -169,7 +169,7 @@ export default function CartView() {
               onClick={() => router.push("/checkout")}
               className="mt-5 w-full rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black"
             >
-              {t("checkout")}
+              {user ? t("checkout") : t("guestCheckout")}
             </button>
           </aside>
         </div>

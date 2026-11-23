@@ -1,11 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { formatPrice, getOrder, payOrder } from "@/lib/api";
+import {
+  formatPrice,
+  getGuestOrder,
+  getOrder,
+  payGuestOrder,
+  payOrder,
+} from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
 import type { Order } from "@/lib/types";
 
 type Props = {
@@ -17,6 +25,7 @@ export default function PaymentForm({ orderId }: Props) {
   const to = useTranslations("orders");
   const tp = useTranslations("products");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading, refreshUser } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [method, setMethod] = useState<"card" | "transfer">("card");
@@ -27,6 +36,17 @@ export default function PaymentForm({ orderId }: Props) {
   const [busy, setBusy] = useState(false);
   const [bootError, setBootError] = useState("");
   const [cardPrefillDone, setCardPrefillDone] = useState(false);
+
+  const guestToken = useMemo(() => {
+    const fromQuery = searchParams.get("guest");
+    if (fromQuery) {
+      saveGuestOrderToken(orderId, fromQuery);
+      return fromQuery;
+    }
+    return getGuestOrderToken(orderId);
+  }, [searchParams, orderId]);
+
+  const isGuestCheckout = Boolean(guestToken) && !user;
 
   function statusLabel(status: string) {
     if (status === "pending_payment") return to("statusPending");
@@ -41,23 +61,37 @@ export default function PaymentForm({ orderId }: Props) {
   }
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
+    if (!loading && !user && !guestToken) {
+      router.replace("/login");
+    }
+  }, [loading, user, guestToken, router]);
 
   useEffect(() => {
-    if (!user || cardPrefillDone) return;
-    setCardNumber(user.card_number || "4111111111111111");
-    setCardExpiry(user.card_expiry || "12/30");
-    setCardCvc(user.card_number ? "" : "123");
+    if (cardPrefillDone) return;
+    if (user) {
+      setCardNumber(user.card_number || "4111111111111111");
+      setCardExpiry(user.card_expiry || "12/30");
+      setCardCvc(user.card_number ? "" : "123");
+    } else if (guestToken) {
+      setCardNumber("4111111111111111");
+      setCardExpiry("12/30");
+      setCardCvc("123");
+    } else {
+      return;
+    }
     setCardPrefillDone(true);
-  }, [user, cardPrefillDone]);
+  }, [user, guestToken, cardPrefillDone]);
 
   useEffect(() => {
-    if (!user) return;
+    if (loading) return;
+    if (!user && !guestToken) return;
     let cancelled = false;
     (async () => {
       try {
-        const next = await getOrder(orderId);
+        const next =
+          user && !guestToken
+            ? await getOrder(orderId)
+            : await getGuestOrder(orderId, guestToken!);
         if (!cancelled) setOrder(next);
       } catch (err) {
         if (!cancelled) {
@@ -68,9 +102,9 @@ export default function PaymentForm({ orderId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [user, orderId]);
+  }, [user, guestToken, orderId, loading]);
 
-  if (loading || !user) {
+  if (loading || (!user && !guestToken)) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
   }
   if (bootError) return <p className="text-sm">{bootError}</p>;
@@ -91,7 +125,11 @@ export default function PaymentForm({ orderId }: Props) {
           })}
         </p>
         <Link
-          href={`/orders/${order.id}`}
+          href={
+            guestToken
+              ? `/orders/${order.id}?paid=1&guest=${encodeURIComponent(guestToken)}`
+              : `/orders/${order.id}`
+          }
           className="mt-6 inline-block rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold"
         >
           {t("viewOrder")}
@@ -109,8 +147,8 @@ export default function PaymentForm({ orderId }: Props) {
         <p className="mt-3 text-sm text-studio-slate">
           {t("status", { status: statusLabel(order.status) })}
         </p>
-        <Link href="/orders" className="mt-6 inline-block text-sm underline">
-          {t("orderList")}
+        <Link href={user ? "/orders" : "/"} className="mt-6 inline-block text-sm underline">
+          {user ? t("orderList") : t("home")}
         </Link>
       </div>
     );
@@ -121,15 +159,23 @@ export default function PaymentForm({ orderId }: Props) {
     setError("");
     setBusy(true);
     try {
-      const paid = await payOrder(orderId, {
+      const payload = {
         method,
         card_number: method === "card" ? cardNumber : undefined,
         card_expiry: method === "card" ? cardExpiry : undefined,
         card_cvc: method === "card" ? cardCvc : undefined,
-      });
+      };
+      const paid =
+        isGuestCheckout && guestToken
+          ? await payGuestOrder(orderId, guestToken, payload)
+          : await payOrder(orderId, payload);
       setOrder(paid);
-      await refreshUser();
-      router.push(`/orders/${paid.id}?paid=1`);
+      if (user) await refreshUser();
+      router.push(
+        guestToken
+          ? `/orders/${paid.id}?paid=1&guest=${encodeURIComponent(guestToken)}`
+          : `/orders/${paid.id}?paid=1`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -145,6 +191,9 @@ export default function PaymentForm({ orderId }: Props) {
       <p className="mt-2 text-sm text-studio-slate">
         {t("sub", { id: order.id })}
       </p>
+      {isGuestCheckout && (
+        <p className="mt-2 text-xs text-studio-slate">{t("guestPayHint")}</p>
+      )}
 
       <form
         onSubmit={onSubmit}
@@ -180,7 +229,7 @@ export default function PaymentForm({ orderId }: Props) {
 
           {method === "card" && (
             <div className="space-y-4 rounded-md border border-studio-lavender/60 bg-white p-5">
-              {user.card_number ? (
+              {user?.card_number ? (
                 <p className="text-xs text-pink-deep">{t("savedCardHint")}</p>
               ) : null}
               <label className="block text-sm">

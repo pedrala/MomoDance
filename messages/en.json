@@ -36,6 +36,7 @@
     "loginToAdd": "Log in to add",
     "adding": "Adding…",
     "added": "Added to cart.",
+    "addedGuest": "Added to guest cart.",
     "viewCart": "View cart",
     "sizeGuide": "Size guide",
     "categories": {
@@ -220,11 +221,15 @@
   "cart": {
     "title": "Cart",
     "subtitle": "{name}'s class-look bag",
+    "guestSubtitle": "Guest cart",
+    "guestHint": "Log in to save your cart and order history.",
+    "loginLink": "Log in",
     "loading": "Loading cart…",
     "empty": "Your cart is empty.",
     "shop": "Browse products",
     "totalCount": "{count} items",
     "checkout": "Checkout",
+    "guestCheckout": "Guest checkout",
     "remove": "Remove",
     "qtyFail": "Couldn’t update quantity",
     "removeFail": "Couldn’t remove item"
@@ -232,6 +237,12 @@
   "checkout": {
     "title": "Shipping",
     "sub": "Enter your address to continue to payment.",
+    "guestSub": "Checking out as a guest. Enter email and shipping details.",
+    "guestLoginHint": "Prefer a member checkout?",
+    "loginLink": "Log in",
+    "guestEmail": "Order email",
+    "guestEmailHint": "For order confirmation. (Demo: no email is sent.)",
+    "guestEmailRequired": "Please enter your email.",
     "loading": "Preparing checkout…",
     "empty": "Your cart is empty.",
     "recipient": "Recipient",
@@ -256,6 +267,8 @@
   "payment": {
     "title": "Payment",
     "sub": "Order #{id} · Demo payment (no real charge)",
+    "home": "Home",
+    "guestPayHint": "Guest checkout—order details stay available in this browser.",
     "loading": "Loading payment…",
     "orderLoading": "Loading order…",
     "alreadyPaidTitle": "Already paid",

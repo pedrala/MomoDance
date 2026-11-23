@@ -85,6 +85,9 @@ export type Order = {
   paid_at: string | null;
   created_at: string;
   items: OrderItem[];
+  is_guest?: boolean;
+  guest_email?: string | null;
+  guest_token?: string | null;
 };
 
 export type OrderCreateInput = {
@@ -94,6 +97,16 @@ export type OrderCreateInput = {
   address_detail?: string;
   memo?: string;
   usual_size?: string | null;
+};
+
+export type GuestOrderCreateInput = OrderCreateInput & {
+  guest_email: string;
+  items: {
+    product_id: number;
+    size: string;
+    color: string;
+    quantity: number;
+  }[];
 };
 
 export type PayInput = {

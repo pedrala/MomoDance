@@ -36,6 +36,7 @@
     "loginToAdd": "로그인 후 담기",
     "adding": "담는 중…",
     "added": "장바구니에 담았어요.",
+    "addedGuest": "비회원 장바구니에 담았어요.",
     "viewCart": "장바구니 보기",
     "sizeGuide": "사이즈 가이드",
     "categories": {
@@ -220,11 +221,15 @@
   "cart": {
     "title": "장바구니",
     "subtitle": "{name}님의 수업룩 바구니",
+    "guestSubtitle": "비회원 장바구니",
+    "guestHint": "로그인하면 장바구니와 주문 내역을 저장할 수 있어요.",
+    "loginLink": "로그인",
     "loading": "장바구니를 불러오는 중…",
     "empty": "아직 담은 상품이 없어요.",
     "shop": "상품 보러 가기",
     "totalCount": "총 {count}개",
     "checkout": "주문 / 결제하기",
+    "guestCheckout": "비회원 주문하기",
     "remove": "삭제",
     "qtyFail": "수량 변경 실패",
     "removeFail": "삭제 실패"
@@ -232,6 +237,12 @@
   "checkout": {
     "title": "주문 / 배송",
     "sub": "배송지를 입력하면 결제 단계로 넘어가요.",
+    "guestSub": "비회원으로 주문합니다. 이메일과 배송지를 입력해 주세요.",
+    "guestLoginHint": "회원으로 주문하려면",
+    "loginLink": "로그인",
+    "guestEmail": "주문 알림 이메일",
+    "guestEmailHint": "주문 확인용입니다. (데모: 실제 메일은 발송되지 않습니다.)",
+    "guestEmailRequired": "이메일을 입력해 주세요.",
     "loading": "주문 정보를 준비하는 중…",
     "empty": "장바구니가 비어 있어요.",
     "recipient": "받는 분",
@@ -255,6 +266,8 @@
   },
   "payment": {
     "title": "결제",
+    "home": "홈으로",
+    "guestPayHint": "비회원 결제입니다. 이 브라우저에서만 주문 상세를 확인할 수 있어요.",
     "sub": "주문 #{id} · 데모 결제 (실제 카드 청구 없음)",
     "loading": "결제 정보를 불러오는 중…",
     "orderLoading": "주문 로딩 중…",

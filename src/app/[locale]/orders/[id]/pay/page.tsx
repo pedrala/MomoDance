@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,6 +11,7 @@ type Props = {
 export default async function OrderPayPage({ params }: Props) {
   setRequestLocale(params.locale);
   const t = await getTranslations("orders");
+  const tPay = await getTranslations("payment");
   const orderId = Number(params.id);
 
   return (
@@ -20,7 +22,13 @@ export default async function OrderPayPage({ params }: Props) {
           {Number.isNaN(orderId) ? (
             <p className="text-sm">{t("invalid")}</p>
           ) : (
-            <PaymentForm orderId={orderId} />
+            <Suspense
+              fallback={
+                <p className="text-sm text-studio-slate">{tPay("loading")}</p>
+              }
+            >
+              <PaymentForm orderId={orderId} />
+            </Suspense>
           )}
         </div>
       </section>
