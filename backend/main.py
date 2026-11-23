@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from data.products import get_all, get_by_id, get_by_slug
 from database import Base, engine, ensure_schema
-from routers import auth_router, cart_router, orders_router
+from routers import auth_router, cart_router, orders_router, wishlist_router
 
 Base.metadata.create_all(bind=engine)
 ensure_schema()
@@ -11,7 +11,7 @@ ensure_schema()
 app = FastAPI(
     title="MomoStation API",
     description="스트릿·방송댄스 연습실룩 API (AI 사이즈 추천 확장용)",
-    version="0.4.0",
+    version="0.5.0",
 )
 
 app.add_middleware(
@@ -27,6 +27,7 @@ app.add_middleware(
 
 app.include_router(auth_router.router)
 app.include_router(cart_router.router)
+app.include_router(wishlist_router.router)
 app.include_router(orders_router.router)
 
 

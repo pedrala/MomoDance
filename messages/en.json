@@ -11,6 +11,7 @@
     "orderLookup": "Track order",
     "profile": "Profile",
     "cart": "Cart",
+    "wishlist": "Wishlist",
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
@@ -354,6 +355,19 @@
     "statusPaid": "Paid",
     "statusCancelled": "Cancelled",
     "lookupLink": "Guest order lookup"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "subtitle": "{name}'s wishlist · {count} items",
+    "loading": "Loading wishlist…",
+    "empty": "No saved items yet. Tap the heart on a product.",
+    "shop": "Browse products",
+    "add": "Add to wishlist",
+    "remove": "Remove from wishlist",
+    "removing": "Removing…",
+    "removeFail": "Couldn’t remove item.",
+    "loginRequired": "Please log in to save items to your wishlist.",
+    "toggleFail": "Couldn’t update wishlist."
   },
   "orderLookup": {
     "title": "Guest order lookup",

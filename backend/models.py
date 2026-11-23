@@ -37,6 +37,10 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+    wishlist_items: Mapped[list["WishlistItem"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
     orders: Mapped[list["Order"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
@@ -63,6 +67,20 @@ class CartItem(Base):
     quantity: Mapped[int] = mapped_column(Integer, default=1)
 
     user: Mapped["User"] = relationship(back_populates="cart_items")
+
+
+class WishlistItem(Base):
+    __tablename__ = "wishlist_items"
+    __table_args__ = (
+        UniqueConstraint("user_id", "product_id", name="uq_wishlist_product"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(Integer, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship(back_populates="wishlist_items")
 
 
 class Order(Base):

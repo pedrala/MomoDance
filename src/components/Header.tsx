@@ -8,8 +8,9 @@ import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header() {
   const t = useTranslations("nav");
-  const { user, cart, loading, logout } = useAuth();
+  const { user, cart, wishlist, loading, logout } = useAuth();
   const cartCount = cart?.total_quantity ?? 0;
+  const wishCount = wishlist?.total_count ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -17,6 +18,7 @@ export default function Header() {
     { href: "/#products" as const, label: t("products") },
     { href: "/#shop" as const, label: t("categories") },
     { href: "/#size" as const, label: t("size") },
+    { href: "/wishlist" as const, label: t("wishlist") },
   ];
 
   useEffect(() => {
@@ -71,6 +73,13 @@ export default function Header() {
             </Link>
           )}
           <Link
+            href="/wishlist"
+            className="rounded-md px-2 py-2 text-xs font-semibold text-studio-charcoal transition hover:text-pink-deep sm:text-sm"
+          >
+            {t("wishlist")}
+            {!loading && user && wishCount > 0 ? ` (${wishCount})` : ""}
+          </Link>
+          <Link
             href="/cart"
             className="rounded-md border border-studio-charcoal/15 bg-white/70 px-3 py-2 text-xs font-semibold text-studio-charcoal backdrop-blur-sm transition hover:border-studio-charcoal/30 sm:text-sm"
           >
@@ -105,6 +114,14 @@ export default function Header() {
                     className="block px-4 py-2.5 text-sm text-studio-charcoal transition hover:bg-studio-mist"
                   >
                     {t("profile")}
+                  </Link>
+                  <Link
+                    href="/wishlist"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-4 py-2.5 text-sm text-studio-charcoal transition hover:bg-studio-mist"
+                  >
+                    {t("wishlist")}
                   </Link>
                   <Link
                     href="/orders"

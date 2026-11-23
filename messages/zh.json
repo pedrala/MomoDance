@@ -11,6 +11,7 @@
     "orderLookup": "订单查询",
     "profile": "个人资料",
     "cart": "购物车",
+    "wishlist": "心愿单",
     "login": "登录",
     "signup": "注册",
     "logout": "退出",
@@ -354,6 +355,19 @@
     "statusPaid": "已支付",
     "statusCancelled": "已取消",
     "lookupLink": "游客订单查询"
+  },
+  "wishlist": {
+    "title": "心愿单",
+    "subtitle": "{name} 的心愿单 · {count} 件",
+    "loading": "正在加载心愿单…",
+    "empty": "还没有收藏的商品，点商品页的心形即可添加。",
+    "shop": "去看商品",
+    "add": "加入心愿单",
+    "remove": "从心愿单移除",
+    "removing": "移除中…",
+    "removeFail": "移除失败。",
+    "loginRequired": "登录后才能收藏商品。",
+    "toggleFail": "更新心愿单失败。"
   },
   "orderLookup": {
     "title": "游客订单查询",

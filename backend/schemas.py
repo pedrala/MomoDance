@@ -151,6 +151,31 @@ class CartOut(BaseModel):
     total_price: int
 
 
+class WishlistItemCreate(BaseModel):
+    product_id: int = Field(ge=1)
+
+
+class WishlistItemOut(BaseModel):
+    id: int
+    product_id: int
+    name: str
+    image: str
+    price: int
+    category: str
+    summary: str
+
+
+class WishlistOut(BaseModel):
+    items: list[WishlistItemOut]
+    total_count: int
+    product_ids: list[int]
+
+
+class WishlistToggleOut(BaseModel):
+    wished: bool
+    wishlist: WishlistOut
+
+
 class OrderCreate(BaseModel):
     recipient_name: str = Field(min_length=1, max_length=100)
     phone: str = Field(min_length=9, max_length=30)

@@ -13,11 +13,14 @@ import {
   getCart,
   getMe,
   getToken,
+  getWishlist,
   login as apiLogin,
   oauthStartUrl,
   removeCartItem,
+  removeWishlistItem,
   setToken,
   signup as apiSignup,
+  toggleWishlistItem,
   updateCartItem,
   updateMe as apiUpdateMe,
 } from "@/lib/api";
@@ -29,7 +32,7 @@ import {
   updateGuestCartItem,
   type GuestCartLineInput,
 } from "@/lib/guestCart";
-import type { Cart, User } from "@/lib/types";
+import type { Cart, User, Wishlist } from "@/lib/types";
 
 type SignupInput = {
   name: string;
@@ -41,6 +44,7 @@ type SignupInput = {
 type AuthContextValue = {
   user: User | null;
   cart: Cart | null;
+  wishlist: Wishlist | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (input: SignupInput) => Promise<void>;
@@ -48,11 +52,14 @@ type AuthContextValue = {
   loginWithToken: (token: string) => Promise<void>;
   logout: () => void;
   refreshCart: () => Promise<void>;
+  refreshWishlist: () => Promise<void>;
   refreshUser: () => Promise<void>;
   addCartLine: (input: GuestCartLineInput) => Promise<void>;
   updateCartLine: (itemId: number, quantity: number) => Promise<void>;
   removeCartLine: (itemId: number) => Promise<void>;
   clearLocalGuestCart: () => void;
+  toggleWishlist: (productId: number) => Promise<boolean>;
+  removeFromWishlist: (productId: number) => Promise<void>;
   updateUsualSize: (usualSize: string) => Promise<void>;
   updateProfile: (input: {
     name?: string;
@@ -66,6 +73,7 @@ type AuthContextValue = {
 };
 
 const emptyCart: Cart = { items: [], total_quantity: 0, total_price: 0 };
+const emptyWishlist: Wishlist = { items: [], total_count: 0, product_ids: [] };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -86,6 +94,7 @@ async function mergeGuestCartIntoAccount() {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [cart, setCart] = useState<Cart | null>(null);
+  const [wishlist, setWishlist] = useState<Wishlist | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refreshCart = useCallback(async () => {
@@ -98,6 +107,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setCart(next);
     } catch {
       setCart(emptyCart);
+    }
+  }, []);
+
+  const refreshWishlist = useCallback(async () => {
+    if (!getToken()) {
+      setWishlist(emptyWishlist);
+      return;
+    }
+    try {
+      const next = await getWishlist();
+      setWishlist(next);
+    } catch {
+      setWishlist(emptyWishlist);
     }
   }, []);
 
@@ -119,6 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!cancelled) {
           setUser(null);
           setCart(readGuestCart());
+          setWishlist(emptyWishlist);
           setLoading(false);
         }
         return;
@@ -133,13 +156,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } catch {
           /* keep server cart if merge fails */
         }
-        const nextCart = await getCart();
-        if (!cancelled) setCart(nextCart);
+        const [nextCart, nextWishlist] = await Promise.all([
+          getCart(),
+          getWishlist(),
+        ]);
+        if (!cancelled) {
+          setCart(nextCart);
+          setWishlist(nextWishlist);
+        }
       } catch {
         setToken(null);
         if (!cancelled) {
           setUser(null);
           setCart(readGuestCart());
+          setWishlist(emptyWishlist);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -158,9 +188,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setToken(res.access_token);
       setUser(res.user);
       await mergeGuestCartIntoAccount();
-      await refreshCart();
+      await Promise.all([refreshCart(), refreshWishlist()]);
     },
-    [refreshCart],
+    [refreshCart, refreshWishlist],
   );
 
   const signup = useCallback(
@@ -169,9 +199,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setToken(res.access_token);
       setUser(res.user);
       await mergeGuestCartIntoAccount();
-      await refreshCart();
+      await Promise.all([refreshCart(), refreshWishlist()]);
     },
-    [refreshCart],
+    [refreshCart, refreshWishlist],
   );
 
   const loginWithToken = useCallback(
@@ -180,9 +210,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const me = await getMe();
       setUser(me);
       await mergeGuestCartIntoAccount();
-      await refreshCart();
+      await Promise.all([refreshCart(), refreshWishlist()]);
     },
-    [refreshCart],
+    [refreshCart, refreshWishlist],
   );
 
   const startSocialLogin = useCallback(
@@ -260,16 +290,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCart(clearGuestCart());
   }, []);
 
+  const toggleWishlist = useCallback(async (productId: number) => {
+    const res = await toggleWishlistItem(productId);
+    setWishlist(res.wishlist);
+    return res.wished;
+  }, []);
+
+  const removeFromWishlist = useCallback(async (productId: number) => {
+    const next = await removeWishlistItem(productId);
+    setWishlist(next);
+  }, []);
+
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
     setCart(readGuestCart());
+    setWishlist(emptyWishlist);
   }, []);
 
   const value = useMemo(
     () => ({
       user,
       cart,
+      wishlist,
       loading,
       login,
       signup,
@@ -277,17 +320,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loginWithToken,
       logout,
       refreshCart,
+      refreshWishlist,
       refreshUser,
       addCartLine,
       updateCartLine,
       removeCartLine,
       clearLocalGuestCart,
+      toggleWishlist,
+      removeFromWishlist,
       updateUsualSize,
       updateProfile,
     }),
     [
       user,
       cart,
+      wishlist,
       loading,
       login,
       signup,
@@ -295,11 +342,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loginWithToken,
       logout,
       refreshCart,
+      refreshWishlist,
       refreshUser,
       addCartLine,
       updateCartLine,
       removeCartLine,
       clearLocalGuestCart,
+      toggleWishlist,
+      removeFromWishlist,
       updateUsualSize,
       updateProfile,
     ],

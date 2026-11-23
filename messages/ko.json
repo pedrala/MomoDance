@@ -11,6 +11,7 @@
     "orderLookup": "주문조회",
     "profile": "프로필",
     "cart": "장바구니",
+    "wishlist": "관심상품",
     "login": "로그인",
     "signup": "회원가입",
     "logout": "로그아웃",
@@ -354,6 +355,19 @@
     "statusPaid": "결제 완료",
     "statusCancelled": "취소됨",
     "lookupLink": "비회원 주문조회"
+  },
+  "wishlist": {
+    "title": "관심상품",
+    "subtitle": "{name}님의 관심상품 · {count}개",
+    "loading": "관심상품을 불러오는 중…",
+    "empty": "아직 하트를 누른 상품이 없어요.",
+    "shop": "상품 보러 가기",
+    "add": "관심상품 추가",
+    "remove": "관심상품에서 삭제",
+    "removing": "삭제 중…",
+    "removeFail": "삭제에 실패했습니다.",
+    "loginRequired": "관심상품은 로그인 후 이용할 수 있어요.",
+    "toggleFail": "관심상품 변경에 실패했습니다."
   },
   "orderLookup": {
     "title": "비회원 주문조회",

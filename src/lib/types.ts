@@ -59,6 +59,22 @@ export type Cart = {
   total_price: number;
 };
 
+export type WishlistItem = {
+  id: number;
+  product_id: number;
+  name: string;
+  image: string;
+  price: number;
+  category: string;
+  summary: string;
+};
+
+export type Wishlist = {
+  items: WishlistItem[];
+  total_count: number;
+  product_ids: number[];
+};
+
 export type OrderItem = {
   id: number;
   product_id: number;

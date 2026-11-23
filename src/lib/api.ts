@@ -10,6 +10,7 @@ import type {
   PayInput,
   Product,
   User,
+  Wishlist,
 } from "./types";
 
 export const API_BASE =
@@ -219,6 +220,31 @@ export function updateCartItem(itemId: number, quantity: number): Promise<Cart> 
 export function removeCartItem(itemId: number): Promise<Cart> {
   return apiFetch<Cart>(
     `/api/cart/items/${itemId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function getWishlist(): Promise<Wishlist> {
+  return apiFetch<Wishlist>("/api/wishlist", {}, true);
+}
+
+export function toggleWishlistItem(
+  productId: number,
+): Promise<{ wished: boolean; wishlist: Wishlist }> {
+  return apiFetch<{ wished: boolean; wishlist: Wishlist }>(
+    "/api/wishlist/toggle",
+    {
+      method: "POST",
+      body: JSON.stringify({ product_id: productId }),
+    },
+    true,
+  );
+}
+
+export function removeWishlistItem(productId: number): Promise<Wishlist> {
+  return apiFetch<Wishlist>(
+    `/api/wishlist/items/${productId}`,
     { method: "DELETE" },
     true,
   );
