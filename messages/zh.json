@@ -435,7 +435,24 @@
     "login": "登录"
   },
   "footer": {
-    "tagline": "为了在课堂上跳得更好而买的衣服。"
+    "tagline": "为了在课堂上跳得更好而买的衣服。",
+    "company": "商号",
+    "companyValue": "MomoStation",
+    "ceo": "代表",
+    "ceoValue": "吴建",
+    "bizNo": "事业者登录号",
+    "bizNoValue": "153-17-42234",
+    "mailOrder": "通信销售业申报",
+    "mailOrderValue": "2026-首尔-0153号",
+    "privacy": "个人信息保护负责人",
+    "privacyValue": "吴建",
+    "address": "营业所在地",
+    "addressValue": "京畿道高阳市正州路62 4层 MomoStation",
+    "partnerEmail": "合作邮箱",
+    "partnerEmailValue": "pedralation@gmail.com",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "allRights": "ALL RIGHTS RESERVED"
   },
   "common": {
     "loading": "…"

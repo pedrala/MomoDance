@@ -1,18 +1,96 @@
 import { getTranslations } from "next-intl/server";
 
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
+      <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 1.75A3.75 3.75 0 0 0 3.75 7.5v9A3.75 3.75 0 0 0 7.5 20.25h9A3.75 3.75 0 0 0 20.25 16.5v-9A3.75 3.75 0 0 0 16.5 3.75h-9z" />
+      <path d="M12 7.25A4.75 4.75 0 1 1 7.25 12 4.75 4.75 0 0 1 12 7.25zm0 1.5A3.25 3.25 0 1 0 15.25 12 3.25 3.25 0 0 0 12 8.75z" />
+      <circle cx="17.35" cy="6.65" r="1.05" />
+    </svg>
+  );
+}
+
+function TikTokIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current">
+      <path d="M14.2 3h2.05c.18 1.55 1.05 2.95 2.35 3.85.85.58 1.85.9 2.9.95v2.15a6.9 6.9 0 0 1-3.85-1.2v6.55A6.3 6.3 0 1 1 11.2 8.95v2.25a4.05 4.05 0 1 0 3 3.9V3z" />
+    </svg>
+  );
+}
+
 export default async function Footer() {
   const t = await getTranslations("footer");
 
+  const rows = [
+    { label: t("company"), value: t("companyValue") },
+    { label: t("ceo"), value: t("ceoValue") },
+    { label: t("bizNo"), value: t("bizNoValue") },
+    { label: t("mailOrder"), value: t("mailOrderValue") },
+    { label: t("privacy"), value: t("privacyValue") },
+    { label: t("address"), value: t("addressValue") },
+    { label: t("partnerEmail"), value: t("partnerEmailValue") },
+  ];
+
   return (
     <footer className="bg-studio-slate px-5 py-12 text-white/80 md:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-display text-xl font-bold text-white">MomoStation</p>
-          <p className="mt-2 max-w-sm text-sm text-white/70">{t("tagline")}</p>
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="font-display text-xl font-bold text-white">
+              MomoStation
+            </p>
+            <p className="mt-2 max-w-sm text-sm text-white/70">{t("tagline")}</p>
+          </div>
+
+          <div className="sm:text-right">
+            <p className="text-xs tracking-wide text-white/50">
+              <span>© {new Date().getFullYear()} MomoStation</span>
+              <span className="ml-2 uppercase">{t("allRights")}</span>
+            </p>
+            <div className="mt-3 flex gap-3 sm:justify-end">
+              <a
+                href="https://www.instagram.com/momostation.demo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("instagram")}
+                className="text-white/80 transition hover:text-white"
+              >
+                <InstagramIcon />
+              </a>
+              <a
+                href="https://www.tiktok.com/@momostation.demo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("tiktok")}
+                className="text-white/80 transition hover:text-white"
+              >
+                <TikTokIcon />
+              </a>
+            </div>
+          </div>
         </div>
-        <p className="text-xs text-white/50">
-          © {new Date().getFullYear()} MomoStation
-        </p>
+
+        <dl className="mt-8 grid gap-x-8 gap-y-2 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/70 sm:grid-cols-2">
+          {rows.map((row) => (
+            <div key={row.label} className="flex flex-wrap gap-x-2">
+              <dt className="shrink-0 font-semibold text-white/90">
+                {row.label}
+              </dt>
+              <dd className="min-w-0">
+                {row.label === t("partnerEmail") ? (
+                  <a
+                    href={`mailto:${row.value}`}
+                    className="underline-offset-2 hover:text-white hover:underline"
+                  >
+                    {row.value}
+                  </a>
+                ) : (
+                  row.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </footer>
   );

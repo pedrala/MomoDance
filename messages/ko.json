@@ -435,7 +435,24 @@
     "login": "로그인"
   },
   "footer": {
-    "tagline": "수업에서 잘 추려고 사는 옷."
+    "tagline": "수업에서 잘 추려고 사는 옷.",
+    "company": "상호",
+    "companyValue": "모모스테이션",
+    "ceo": "대표",
+    "ceoValue": "오건",
+    "bizNo": "사업자등록번호",
+    "bizNoValue": "153-17-42234",
+    "mailOrder": "통신판매업신고",
+    "mailOrderValue": "2026-서울-0153호",
+    "privacy": "개인정보보호 책임자",
+    "privacyValue": "오건",
+    "address": "사업장 소재지",
+    "addressValue": "경기도 고양시 정주로 62 4층 모모스테이션",
+    "partnerEmail": "제휴메일",
+    "partnerEmailValue": "pedralation@gmail.com",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "allRights": "ALL RIGHTS RESERVED"
   },
   "common": {
     "loading": "…"

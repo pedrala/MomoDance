@@ -435,7 +435,24 @@
     "login": "Log in"
   },
   "footer": {
-    "tagline": "Clothes you buy to dance better in class."
+    "tagline": "Clothes you buy to dance better in class.",
+    "company": "Business name",
+    "companyValue": "MomoStation",
+    "ceo": "CEO",
+    "ceoValue": "Oh Geon",
+    "bizNo": "Business registration no.",
+    "bizNoValue": "153-17-42234",
+    "mailOrder": "Mail-order sales report",
+    "mailOrderValue": "2026-Seoul-0153",
+    "privacy": "Privacy officer",
+    "privacyValue": "Oh Geon",
+    "address": "Business address",
+    "addressValue": "4F MomoStation, 62 Jeongju-ro, Goyang-si, Gyeonggi-do",
+    "partnerEmail": "Partnership email",
+    "partnerEmailValue": "pedralation@gmail.com",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "allRights": "ALL RIGHTS RESERVED"
   },
   "common": {
     "loading": "…"
