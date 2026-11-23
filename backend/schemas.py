@@ -1,10 +1,21 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from size_utils import ALLOWED_SIZES, normalize_usual_size
 
 
 class SignupRequest(BaseModel):
     email: EmailStr
     name: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=6, max_length=128)
+    usual_size: str | None = None
+
+    @field_validator("usual_size")
+    @classmethod
+    def validate_usual_size(cls, value: str | None) -> str | None:
+        try:
+            return normalize_usual_size(value)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
 
 
 class LoginRequest(BaseModel):
@@ -16,8 +27,22 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
     name: str
+    usual_size: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class UserProfileUpdate(BaseModel):
+    usual_size: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+
+    @field_validator("usual_size")
+    @classmethod
+    def validate_usual_size(cls, value: str | None) -> str | None:
+        try:
+            return normalize_usual_size(value)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
 
 
 class TokenResponse(BaseModel):
@@ -61,6 +86,16 @@ class OrderCreate(BaseModel):
     address: str = Field(min_length=3, max_length=255)
     address_detail: str = Field(default="", max_length=255)
     memo: str = Field(default="", max_length=500)
+    # 프로필에 없을 때 구매 시 입력 → 저장
+    usual_size: str | None = None
+
+    @field_validator("usual_size")
+    @classmethod
+    def validate_usual_size(cls, value: str | None) -> str | None:
+        try:
+            return normalize_usual_size(value)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
 
 
 class OrderItemOut(BaseModel):
@@ -96,3 +131,9 @@ class PayRequest(BaseModel):
     card_number: str | None = Field(default=None, max_length=32)
     card_expiry: str | None = Field(default=None, max_length=7)
     card_cvc: str | None = Field(default=None, max_length=4)
+
+
+class SizeRecommendOut(BaseModel):
+    usual_size: str | None
+    recommended_size: str | None
+    allowed_sizes: list[str] = list(ALLOWED_SIZES)

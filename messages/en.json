@@ -100,7 +100,8 @@
         "description": "Studio-ready hairband and crew socks with solid sweat absorption in MomoStation pink and black.",
         "fabric": "Cotton · Polyester"
       }
-    }
+    },
+    "autoSizeHint": "Based on usual {usual}, recommended: {recommended}"
   },
   "shop": {
     "title": "Categories",
@@ -140,7 +141,11 @@
     "processing": "Working…",
     "hasAccount": "Already have an account?",
     "noAccount": "New here?",
-    "namePlaceholder": "Momo"
+    "namePlaceholder": "Momo",
+    "usualSize": "Usual clothing size",
+    "usualSizeOptional": "optional",
+    "usualSizeHint": "Dancewear usually needs one size of ease. Save it to auto-apply next time.",
+    "usualSizeSkip": "Later"
   },
   "cart": {
     "title": "Cart",
@@ -172,7 +177,11 @@
     "phonePlaceholder": "010-1234-5678",
     "addressPlaceholder": "City, street…",
     "detailPlaceholder": "Unit / floor",
-    "memoPlaceholder": "Leave at the door"
+    "memoPlaceholder": "Leave at the door",
+    "usualSize": "Usual clothing size",
+    "usualSizeRequired": "Please select your usual clothing size.",
+    "usualSizeRequiredHint": "If you skipped this at signup, save it before checkout. We’ll auto-apply next time.",
+    "usualSizeSavedHint": "Saved size. Changing it updates future purchases too."
   },
   "payment": {
     "title": "Payment",

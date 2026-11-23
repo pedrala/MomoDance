@@ -100,7 +100,8 @@
         "description": "연습실에서 바로 쓰기 좋은 헤어밴드와 크루 양말 세트예요. 땀 흡수 좋은 원단으로 장시간 수업에도 쾌적하고, 핑크·블랙 컬러로 MomoStation 톤에 맞춰 골랐습니다.",
         "fabric": "면 · 폴리에스터"
       }
-    }
+    },
+    "autoSizeHint": "평소 {usual} 기준 추천 사이즈: {recommended}"
   },
   "shop": {
     "title": "카테고리",
@@ -140,7 +141,11 @@
     "processing": "처리 중…",
     "hasAccount": "이미 계정이 있나요?",
     "noAccount": "아직 계정이 없나요?",
-    "namePlaceholder": "모모"
+    "namePlaceholder": "모모",
+    "usualSize": "평소 옷 사이즈",
+    "usualSizeOptional": "선택",
+    "usualSizeHint": "댄스복은 보통 한 치수 여유 있게 입어요. 저장해 두면 다음 구매에 자동 반영됩니다.",
+    "usualSizeSkip": "나중에"
   },
   "cart": {
     "title": "장바구니",
@@ -172,7 +177,11 @@
     "phonePlaceholder": "010-1234-5678",
     "addressPlaceholder": "서울시 …",
     "detailPlaceholder": "동 / 호수",
-    "memoPlaceholder": "문 앞에 놓아주세요"
+    "memoPlaceholder": "문 앞에 놓아주세요",
+    "usualSize": "평소 옷 사이즈",
+    "usualSizeRequired": "평소 옷 사이즈를 선택해 주세요.",
+    "usualSizeRequiredHint": "가입 때 입력하지 않았다면 구매 전에 저장해 주세요. 다음부터 자동 적용됩니다.",
+    "usualSizeSavedHint": "저장된 사이즈예요. 바꾸면 다음 구매에도 반영됩니다."
   },
   "payment": {
     "title": "결제",

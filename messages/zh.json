@@ -100,7 +100,8 @@
         "description": "练功房即用的发带与中筒袜，吸汗舒适，配色贴近 MomoStation 粉色系。",
         "fabric": "棉 · 聚酯"
       }
-    }
+    },
+    "autoSizeHint": "按平时 {usual} 推荐尺码：{recommended}"
   },
   "shop": {
     "title": "分类",
@@ -140,7 +141,11 @@
     "processing": "处理中…",
     "hasAccount": "已有账号？",
     "noAccount": "还没有账号？",
-    "namePlaceholder": "Momo"
+    "namePlaceholder": "Momo",
+    "usualSize": "平时服装尺码",
+    "usualSizeOptional": "可选",
+    "usualSizeHint": "舞服通常需要大一码余量。保存后下次会自动应用。",
+    "usualSizeSkip": "稍后"
   },
   "cart": {
     "title": "购物车",
@@ -172,7 +177,11 @@
     "phonePlaceholder": "010-1234-5678",
     "addressPlaceholder": "城市、街道…",
     "detailPlaceholder": "楼栋 / 门牌",
-    "memoPlaceholder": "放门口即可"
+    "memoPlaceholder": "放门口即可",
+    "usualSize": "平时服装尺码",
+    "usualSizeRequired": "请选择平时服装尺码。",
+    "usualSizeRequiredHint": "注册时未填写的话，下单前请先保存。下次会自动应用。",
+    "usualSizeSavedHint": "已保存的尺码。修改后也会用于下次购买。"
   },
   "payment": {
     "title": "支付",

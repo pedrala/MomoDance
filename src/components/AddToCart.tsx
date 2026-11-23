@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { addCartItem } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { recommendProductSize } from "@/lib/size";
 import type { Product } from "@/lib/types";
 
 type Props = {
@@ -15,12 +16,25 @@ export default function AddToCart({ product }: Props) {
   const t = useTranslations("products");
   const router = useRouter();
   const { user, refreshCart } = useAuth();
-  const [size, setSize] = useState(product.sizes[0] ?? "");
+  const recommended = useMemo(
+    () =>
+      recommendProductSize(user?.usual_size, {
+        sizeUp: product.size_up,
+        available: product.sizes,
+      }),
+    [user?.usual_size, product.size_up, product.sizes],
+  );
+
+  const [size, setSize] = useState(recommended || product.sizes[0] || "");
   const [color, setColor] = useState(product.colors[0] ?? "");
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (recommended) setSize(recommended);
+  }, [recommended]);
 
   const canSubmit = useMemo(
     () => Boolean(size && color && quantity >= 1),
@@ -78,6 +92,14 @@ export default function AddToCart({ product }: Props) {
 
       <div>
         <p className="text-sm font-medium text-studio-charcoal">{t("size")}</p>
+        {user?.usual_size && (
+          <p className="mt-1 text-xs text-pink-deep">
+            {t("autoSizeHint", {
+              usual: user.usual_size,
+              recommended: recommended || size,
+            })}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap gap-2">
           {product.sizes.map((option) => (
             <button

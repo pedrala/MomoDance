@@ -4,7 +4,13 @@ from sqlalchemy.orm import Session
 from auth import create_access_token, get_current_user, hash_password, verify_password
 from database import get_db
 from models import User
-from schemas import LoginRequest, SignupRequest, TokenResponse, UserOut
+from schemas import (
+    LoginRequest,
+    SignupRequest,
+    TokenResponse,
+    UserOut,
+    UserProfileUpdate,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -23,6 +29,7 @@ def signup(body: SignupRequest, db: Session = Depends(get_db)) -> TokenResponse:
         email=email,
         name=body.name.strip(),
         hashed_password=hash_password(body.password),
+        usual_size=body.usual_size,
     )
     db.add(user)
     db.commit()
@@ -48,4 +55,20 @@ def login(body: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)) -> User:
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    body: UserProfileUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    data = body.model_dump(exclude_unset=True)
+    if "name" in data and data["name"] is not None:
+        user.name = data["name"].strip()
+    if "usual_size" in data:
+        user.usual_size = data["usual_size"]
+    db.commit()
+    db.refresh(user)
     return user

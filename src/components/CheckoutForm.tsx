@@ -6,17 +6,19 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { createOrder, formatPrice } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { USUAL_SIZES } from "@/lib/size";
 
 export default function CheckoutForm() {
   const t = useTranslations("checkout");
   const tp = useTranslations("products");
   const router = useRouter();
-  const { user, cart, loading, refreshCart } = useAuth();
+  const { user, cart, loading, refreshCart, refreshUser } = useAuth();
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [addressDetail, setAddressDetail] = useState("");
   const [memo, setMemo] = useState("");
+  const [usualSize, setUsualSize] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,6 +29,10 @@ export default function CheckoutForm() {
   useEffect(() => {
     if (user?.name && !recipientName) setRecipientName(user.name);
   }, [user, recipientName]);
+
+  useEffect(() => {
+    if (user?.usual_size) setUsualSize(user.usual_size);
+  }, [user?.usual_size]);
 
   function itemName(productId: number, fallback: string) {
     const key = `items.${productId}.name`;
@@ -54,9 +60,17 @@ export default function CheckoutForm() {
     );
   }
 
+  const needsUsualSize = !user.usual_size;
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (!usualSize) {
+      setError(t("usualSizeRequired"));
+      return;
+    }
+
     setSubmitting(true);
     try {
       const order = await createOrder({
@@ -65,8 +79,10 @@ export default function CheckoutForm() {
         address,
         address_detail: addressDetail,
         memo,
+        usual_size: usualSize,
       });
       await refreshCart();
+      await refreshUser();
       router.push(`/orders/${order.id}/pay`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
@@ -87,6 +103,34 @@ export default function CheckoutForm() {
         className="mt-10 grid gap-10 lg:grid-cols-[1fr_300px]"
       >
         <div className="space-y-4">
+          <div>
+            <p className="text-sm font-medium text-studio-charcoal">
+              {t("usualSize")}
+              {needsUsualSize ? (
+                <span className="ml-1 text-pink-deep">*</span>
+              ) : null}
+            </p>
+            <p className="mt-1 text-xs text-studio-slate">
+              {needsUsualSize ? t("usualSizeRequiredHint") : t("usualSizeSavedHint")}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {USUAL_SIZES.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setUsualSize(size)}
+                  className={`min-w-[3rem] rounded-md px-3 py-2 text-sm font-semibold transition ${
+                    usualSize === size
+                      ? "bg-studio-charcoal text-white"
+                      : "bg-studio-mist text-studio-slate hover:bg-studio-lavender/40"
+                  }`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <label className="block text-sm">
             <span className="font-medium text-studio-charcoal">
               {t("recipient")}

@@ -20,6 +20,7 @@ export type User = {
   id: number;
   email: string;
   name: string;
+  usual_size: string | null;
 };
 
 export type AuthResponse = {
@@ -80,6 +81,7 @@ export type OrderCreateInput = {
   address: string;
   address_detail?: string;
   memo?: string;
+  usual_size?: string | null;
 };
 
 export type PayInput = {

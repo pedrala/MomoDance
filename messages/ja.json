@@ -100,7 +100,8 @@
         "description": "スタジオですぐ使えるヘアバンドとクルーソックス。吸汗性よく、MomoStationのピンクトーンに合わせました。",
         "fabric": "綿 · ポリエステル"
       }
-    }
+    },
+    "autoSizeHint": "普段 {usual} 基準の推奨サイズ: {recommended}"
   },
   "shop": {
     "title": "カテゴリ",
@@ -140,7 +141,11 @@
     "processing": "処理中…",
     "hasAccount": "アカウントをお持ちですか？",
     "noAccount": "初めてですか？",
-    "namePlaceholder": "モモ"
+    "namePlaceholder": "モモ",
+    "usualSize": "普段の服サイズ",
+    "usualSizeOptional": "任意",
+    "usualSizeHint": "ダンスウェアはだいたい1サイズ余裕。保存すると次回から自動反映されます。",
+    "usualSizeSkip": "あとで"
   },
   "cart": {
     "title": "カート",
@@ -172,7 +177,11 @@
     "phonePlaceholder": "090-1234-5678",
     "addressPlaceholder": "都道府県・市区町村…",
     "detailPlaceholder": "マンション・号室",
-    "memoPlaceholder": "玄関前に置いてください"
+    "memoPlaceholder": "玄関前に置いてください",
+    "usualSize": "普段の服サイズ",
+    "usualSizeRequired": "普段の服サイズを選んでください。",
+    "usualSizeRequiredHint": "登録時に未入力なら購入前に保存してください。次回から自動適用されます。",
+    "usualSizeSavedHint": "保存済みサイズです。変更すると次回購入にも反映されます。"
   },
   "payment": {
     "title": "支払い",

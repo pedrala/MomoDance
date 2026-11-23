@@ -70,6 +70,18 @@ def create_order(
             detail="장바구니가 비어 있습니다.",
         )
 
+    # 프로필에 평소 사이즈가 없으면 구매 시 필수 입력 후 저장
+    if not user.usual_size:
+        if not body.usual_size:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="평소 옷 사이즈를 입력해 주세요.",
+            )
+        user.usual_size = body.usual_size
+    elif body.usual_size:
+        # 구매 시 변경하면 프로필도 갱신
+        user.usual_size = body.usual_size
+
     order_items: list[OrderItem] = []
     total_price = 0
 

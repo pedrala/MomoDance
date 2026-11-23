@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import { USUAL_SIZES } from "@/lib/size";
 
 type Mode = "login" | "signup";
 
@@ -18,6 +19,7 @@ export default function AuthForm({ mode }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [usualSize, setUsualSize] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,7 +31,12 @@ export default function AuthForm({ mode }: Props) {
     setSubmitting(true);
     try {
       if (isSignup) {
-        await signup(name, email, password);
+        await signup({
+          name,
+          email,
+          password,
+          usual_size: usualSize || null,
+        });
       } else {
         await login(email, password);
       }
@@ -92,6 +99,45 @@ export default function AuthForm({ mode }: Props) {
           placeholder={t("passwordHint")}
         />
       </label>
+
+      {isSignup && (
+        <div>
+          <p className="text-sm font-medium text-studio-charcoal">
+            {t("usualSize")}{" "}
+            <span className="font-normal text-studio-slate">
+              ({t("usualSizeOptional")})
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-studio-slate">{t("usualSizeHint")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setUsualSize("")}
+              className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
+                !usualSize
+                  ? "bg-studio-mist text-studio-charcoal ring-1 ring-studio-charcoal/20"
+                  : "bg-studio-mist/60 text-studio-slate"
+              }`}
+            >
+              {t("usualSizeSkip")}
+            </button>
+            {USUAL_SIZES.map((size) => (
+              <button
+                key={size}
+                type="button"
+                onClick={() => setUsualSize(size)}
+                className={`min-w-[3rem] rounded-md px-3 py-2 text-sm font-semibold transition ${
+                  usualSize === size
+                    ? "bg-studio-charcoal text-white"
+                    : "bg-studio-mist text-studio-slate hover:bg-studio-lavender/40"
+                }`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm text-studio-charcoal">

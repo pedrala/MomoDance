@@ -72,6 +72,7 @@ export function signup(input: {
   email: string;
   name: string;
   password: string;
+  usual_size?: string | null;
 }): Promise<AuthResponse> {
   return apiFetch<AuthResponse>("/api/auth/signup", {
     method: "POST",
@@ -91,6 +92,20 @@ export function login(input: {
 
 export function getMe(): Promise<User> {
   return apiFetch<User>("/api/auth/me", {}, true);
+}
+
+export function updateMe(input: {
+  usual_size?: string | null;
+  name?: string;
+}): Promise<User> {
+  return apiFetch<User>(
+    "/api/auth/me",
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
 }
 
 export function getCart(): Promise<Cart> {

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DB_PATH = Path(__file__).resolve().parent / "momostation.db"
@@ -15,6 +15,15 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):
     pass
+
+
+def ensure_schema() -> None:
+    """Add new columns to existing SQLite DBs (create_all won't alter)."""
+    with engine.begin() as conn:
+        rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
+        columns = {row[1] for row in rows}
+        if "usual_size" not in columns:
+            conn.execute(text("ALTER TABLE users ADD COLUMN usual_size VARCHAR(10)"))
 
 
 def get_db():

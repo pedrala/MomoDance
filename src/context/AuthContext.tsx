@@ -15,17 +15,27 @@ import {
   login as apiLogin,
   setToken,
   signup as apiSignup,
+  updateMe as apiUpdateMe,
 } from "@/lib/api";
 import type { Cart, User } from "@/lib/types";
+
+type SignupInput = {
+  name: string;
+  email: string;
+  password: string;
+  usual_size?: string | null;
+};
 
 type AuthContextValue = {
   user: User | null;
   cart: Cart | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (name: string, email: string, password: string) => Promise<void>;
+  signup: (input: SignupInput) => Promise<void>;
   logout: () => void;
   refreshCart: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  updateUsualSize: (usualSize: string) => Promise<void>;
 };
 
 const emptyCart: Cart = { items: [], total_quantity: 0, total_price: 0 };
@@ -48,6 +58,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       setCart(emptyCart);
     }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    if (!getToken()) {
+      setUser(null);
+      return;
+    }
+    const me = await getMe();
+    setUser(me);
   }, []);
 
   useEffect(() => {
@@ -98,14 +117,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signup = useCallback(
-    async (name: string, email: string, password: string) => {
-      const res = await apiSignup({ name, email, password });
+    async (input: SignupInput) => {
+      const res = await apiSignup(input);
       setToken(res.access_token);
       setUser(res.user);
       await refreshCart();
     },
     [refreshCart],
   );
+
+  const updateUsualSize = useCallback(async (usualSize: string) => {
+    const me = await apiUpdateMe({ usual_size: usualSize });
+    setUser(me);
+  }, []);
 
   const logout = useCallback(() => {
     setToken(null);
@@ -122,8 +146,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signup,
       logout,
       refreshCart,
+      refreshUser,
+      updateUsualSize,
     }),
-    [user, cart, loading, login, signup, logout, refreshCart],
+    [
+      user,
+      cart,
+      loading,
+      login,
+      signup,
+      logout,
+      refreshCart,
+      refreshUser,
+      updateUsualSize,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

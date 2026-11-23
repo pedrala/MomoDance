@@ -2,15 +2,16 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from data.products import get_all, get_by_id, get_by_slug
-from database import Base, engine
+from database import Base, engine, ensure_schema
 from routers import auth_router, cart_router, orders_router
 
 Base.metadata.create_all(bind=engine)
+ensure_schema()
 
 app = FastAPI(
     title="MomoStation API",
     description="스트릿·방송댄스 연습실룩 API (AI 사이즈 추천 확장용)",
-    version="0.3.0",
+    version="0.4.0",
 )
 
 app.add_middleware(
