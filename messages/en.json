@@ -414,7 +414,10 @@
     "remove": "Remove from wishlist",
     "removing": "Removing…",
     "removeFail": "Couldn’t remove item.",
+    "loginRequiredTitle": "Sign in required",
     "loginRequired": "Please log in to save items to your wishlist.",
+    "goLogin": "Log in",
+    "close": "Close",
     "toggleFail": "Couldn’t update wishlist."
   },
   "orderLookup": {

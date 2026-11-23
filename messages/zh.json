@@ -414,7 +414,10 @@
     "remove": "从心愿单移除",
     "removing": "移除中…",
     "removeFail": "移除失败。",
+    "loginRequiredTitle": "需要登录",
     "loginRequired": "登录后才能收藏商品。",
+    "goLogin": "去登录",
+    "close": "关闭",
     "toggleFail": "更新心愿单失败。"
   },
   "orderLookup": {

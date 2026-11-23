@@ -43,51 +43,51 @@ export default function Header() {
   }, [user]);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-20">
+    <header className="absolute inset-x-0 top-0 z-20 bg-studio-black">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 md:px-8">
         <Link
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-studio-charcoal md:text-xl"
+          className="font-display text-lg font-bold tracking-tight text-white md:text-xl"
         >
           MomoStation
         </Link>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-studio-slate lg:flex">
+        <nav className="hidden items-center gap-8 text-sm font-medium text-studio-lavender lg:flex">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="transition-colors hover:text-studio-charcoal"
+              className="transition-colors hover:text-white"
             >
               {link.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher />
+          <LanguageSwitcher variant="dark" />
           {!loading && !user && (
             <Link
               href="/order-lookup"
-              className="rounded-md px-2 py-2 text-xs font-semibold text-studio-charcoal transition hover:text-pink-deep sm:text-sm"
+              className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
             >
               {t("orderLookup")}
             </Link>
           )}
           <Link
             href="/wishlist"
-            className="rounded-md px-2 py-2 text-xs font-semibold text-studio-charcoal transition hover:text-pink-deep sm:text-sm"
+            className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
           >
             {t("wishlist")}
             {!loading && user && wishCount > 0 ? ` (${wishCount})` : ""}
           </Link>
           <Link
             href="/cart"
-            className="rounded-md border border-studio-charcoal/15 bg-white/70 px-3 py-2 text-xs font-semibold text-studio-charcoal backdrop-blur-sm transition hover:border-studio-charcoal/30 sm:text-sm"
+            className="rounded-md border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-white/15 sm:text-sm"
           >
             {t("cart")}
             {!loading && cartCount > 0 ? ` (${cartCount})` : ""}
           </Link>
           {loading ? (
-            <span className="px-2 text-xs text-studio-slate">…</span>
+            <span className="px-2 text-xs text-studio-lavender">…</span>
           ) : user ? (
             <div className="relative" ref={menuRef}>
               <button
@@ -95,7 +95,7 @@ export default function Header() {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 onClick={() => setMenuOpen((open) => !open)}
-                className="flex max-w-[9rem] items-center gap-1.5 rounded-md bg-studio-charcoal px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-studio-black sm:max-w-[12rem] sm:text-sm"
+                className="flex max-w-[9rem] items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-studio-charcoal transition hover:bg-studio-mist sm:max-w-[12rem] sm:text-sm"
               >
                 <span className="truncate">{user.name}</span>
                 <span aria-hidden className="text-[0.65rem] opacity-80">
@@ -149,7 +149,7 @@ export default function Header() {
             <>
               <Link
                 href="/login"
-                className="rounded-md px-2 py-2 text-xs font-semibold text-studio-charcoal transition hover:text-pink-deep sm:text-sm"
+                className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
               >
                 {t("login")}
               </Link>

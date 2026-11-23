@@ -414,7 +414,10 @@
     "remove": "お気に入りから削除",
     "removing": "削除中…",
     "removeFail": "削除に失敗しました。",
+    "loginRequiredTitle": "ログインが必要です",
     "loginRequired": "お気に入りはログイン後に利用できます。",
+    "goLogin": "ログインする",
+    "close": "閉じる",
     "toggleFail": "お気に入りの更新に失敗しました。"
   },
   "orderLookup": {
