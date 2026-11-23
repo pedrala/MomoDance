@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pink-soft: #f4a7b9;
+  --pink-deep: #e8899e;
+  --studio-white: #f7f5f6;
+  --studio-mist: #EFEAEF;
+  --lavender: #c9c2d1;
+  --slate: #6b6569;
+  --charcoal: #1a1a1a;
+  --black: #0e0e0e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--charcoal);
+  background: var(--studio-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-kr {
+  font-family: var(--font-noto-kr), sans-serif;
+}
+
+.font-jp {
+  font-family: var(--font-noto-jp), sans-serif;
+}
+
+.font-sc {
+  font-family: var(--font-noto-sc), sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-syne), var(--font-noto-kr), sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--pink-soft) 55%, white);
+  color: var(--charcoal);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

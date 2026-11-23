@@ -1,0 +1,188 @@
+import type {
+  AuthResponse,
+  Cart,
+  Order,
+  OrderCreateInput,
+  PayInput,
+  Product,
+  User,
+} from "./types";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
+
+const TOKEN_KEY = "momostation_token";
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null) {
+  if (typeof window === "undefined") return;
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+async function apiFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  auth = false,
+): Promise<T> {
+  const headers = new Headers(options.headers || {});
+  if (!headers.has("Content-Type") && options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (auth) {
+    const token = getToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    let detail = `요청 실패 (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
+  }
+
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export function getProducts(category?: string): Promise<Product[]> {
+  const query = category ? `?category=${encodeURIComponent(category)}` : "";
+  return apiFetch<Product[]>(`/api/products${query}`);
+}
+
+export function getProduct(id: number): Promise<Product> {
+  return apiFetch<Product>(`/api/products/${id}`);
+}
+
+export function signup(input: {
+  email: string;
+  name: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/auth/signup", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function login(input: {
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function getMe(): Promise<User> {
+  return apiFetch<User>("/api/auth/me", {}, true);
+}
+
+export function getCart(): Promise<Cart> {
+  return apiFetch<Cart>("/api/cart", {}, true);
+}
+
+export function addCartItem(input: {
+  product_id: number;
+  size: string;
+  color: string;
+  quantity: number;
+}): Promise<Cart> {
+  return apiFetch<Cart>(
+    "/api/cart/items",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function updateCartItem(itemId: number, quantity: number): Promise<Cart> {
+  return apiFetch<Cart>(
+    `/api/cart/items/${itemId}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ quantity }),
+    },
+    true,
+  );
+}
+
+export function removeCartItem(itemId: number): Promise<Cart> {
+  return apiFetch<Cart>(
+    `/api/cart/items/${itemId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function createOrder(input: OrderCreateInput): Promise<Order> {
+  return apiFetch<Order>(
+    "/api/orders",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function getOrders(): Promise<Order[]> {
+  return apiFetch<Order[]>("/api/orders", {}, true);
+}
+
+export function getOrder(orderId: number): Promise<Order> {
+  return apiFetch<Order>(`/api/orders/${orderId}`, {}, true);
+}
+
+export function payOrder(orderId: number, input: PayInput): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/pay`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function cancelOrder(orderId: number): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/cancel`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function formatPrice(price: number): string {
+  return new Intl.NumberFormat("ko-KR").format(price) + "원";
+}
+
+export function formatOrderStatus(status: string): string {
+  switch (status) {
+    case "pending_payment":
+      return "결제 대기";
+    case "paid":
+      return "결제 완료";
+    case "cancelled":
+      return "취소됨";
+    default:
+      return status;
+  }
+}

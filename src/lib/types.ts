@@ -1,0 +1,90 @@
+export type Product = {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  price: number;
+  colors: string[];
+  sizes: string[];
+  size_tip: string;
+  size_up: boolean;
+  summary: string;
+  description: string;
+  fabric: string;
+  image: string;
+  gallery: string[];
+  look_tag: string | null;
+};
+
+export type User = {
+  id: number;
+  email: string;
+  name: string;
+};
+
+export type AuthResponse = {
+  access_token: string;
+  token_type: string;
+  user: User;
+};
+
+export type CartItem = {
+  id: number;
+  product_id: number;
+  name: string;
+  image: string;
+  price: number;
+  size: string;
+  color: string;
+  quantity: number;
+  line_total: number;
+};
+
+export type Cart = {
+  items: CartItem[];
+  total_quantity: number;
+  total_price: number;
+};
+
+export type OrderItem = {
+  id: number;
+  product_id: number;
+  name: string;
+  image: string;
+  price: number;
+  size: string;
+  color: string;
+  quantity: number;
+  line_total: number;
+};
+
+export type Order = {
+  id: number;
+  status: "pending_payment" | "paid" | "cancelled" | string;
+  recipient_name: string;
+  phone: string;
+  address: string;
+  address_detail: string;
+  memo: string;
+  total_price: number;
+  payment_method: string | null;
+  payment_ref: string | null;
+  paid_at: string | null;
+  created_at: string;
+  items: OrderItem[];
+};
+
+export type OrderCreateInput = {
+  recipient_name: string;
+  phone: string;
+  address: string;
+  address_detail?: string;
+  memo?: string;
+};
+
+export type PayInput = {
+  method: "card" | "transfer";
+  card_number?: string;
+  card_expiry?: string;
+  card_cvc?: string;
+};

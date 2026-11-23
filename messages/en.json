@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "title": "MomoStation | Street dancewear for class",
+    "description": "Studio looks for hobby dancers. Pick your dance size—not the label size."
+  },
+  "nav": {
+    "products": "Shop",
+    "categories": "Categories",
+    "size": "Size",
+    "orders": "Orders",
+    "cart": "Cart",
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "hero": {
+    "headline": "Street dancewear",
+    "headlineLine2": "before class starts",
+    "sub": "Studio looks for hobby dancers. Choose dance size, not label size.",
+    "ctaProducts": "Browse samples",
+    "ctaSize": "Find my size"
+  },
+  "products": {
+    "title": "Sample products",
+    "description": "Tap a card for details—and check the size tip.",
+    "home": "Home",
+    "sizeTip": "Size tip",
+    "fabric": "Fabric",
+    "related": "Same category",
+    "color": "Color",
+    "size": "Size",
+    "quantity": "Qty",
+    "addToCart": "Add to cart",
+    "loginToAdd": "Log in to add",
+    "adding": "Adding…",
+    "added": "Added to cart.",
+    "viewCart": "View cart",
+    "sizeGuide": "Size guide",
+    "categories": {
+      "상의": "Tops",
+      "하의": "Bottoms",
+      "세트": "Sets",
+      "잡화": "Accessories"
+    },
+    "items": {
+      "1": {
+        "name": "Oversized dance tee",
+        "summary": "Class tee that won’t ride up when arms lift",
+        "size_tip": "Size up one from usual",
+        "description": "An oversized tee made for street and K-pop class. Cotton blend breathes well, with roomy shoulders and armholes so sleeves don’t cling on arms waves. We recommend one size up.",
+        "fabric": "Cotton 65% · Polyester 35%"
+      },
+      "2": {
+        "name": "Stretch jogger pants",
+        "summary": "Banded joggers easy for squats and turns",
+        "size_tip": "Size up +1 for sit & jump room",
+        "description": "Stretch joggers that move on studio floors. Waistband and hem cords adjust the fit, with thigh and hip ease so nothing pulls when you stand. Pair with tees or hoodies.",
+        "fabric": "Polyester 80% · Spandex 20%"
+      },
+      "3": {
+        "name": "Soft crop tank",
+        "summary": "Mirror-ready crop for class",
+        "size_tip": "Size up for ease, usual for closer fit",
+        "description": "A soft rib crop for K-pop class. Not too tight, stable length when arms go up. Pair with wide pants or biker shorts.",
+        "fabric": "Cotton 90% · Spandex 10%"
+      },
+      "4": {
+        "name": "Flow wide pants",
+        "summary": "Wide silhouette that looks good on turns",
+        "size_tip": "Size up for dance ease",
+        "description": "Light wide pants with a flowing line in motion. High-waist band pairs well with crops—our top bottom for hobby dancers.",
+        "fabric": "Polyester 95% · Spandex 5%"
+      },
+      "5": {
+        "name": "Light zip hoodie",
+        "summary": "Light cover-up before and after class",
+        "size_tip": "Layer fit — size up one",
+        "description": "A light zip hoodie for warm-ups and cool-downs. Not bulky in the studio; sleeve bands won’t fight your arms. Great over shorts or joggers.",
+        "fabric": "Cotton 60% · Polyester 40%"
+      },
+      "6": {
+        "name": "High-waist biker shorts",
+        "summary": "Legging hold without feeling trapped",
+        "size_tip": "Usual stretch size, or +1 if tight",
+        "description": "High-waist bikers that stay put. Four-way stretch for squats and floor work. Layer with hoodies or oversized tees.",
+        "fabric": "Nylon 75% · Spandex 25%"
+      },
+      "7": {
+        "name": "Class basic set",
+        "summary": "Oversized tee + joggers—no styling stress",
+        "size_tip": "Size up one for the set",
+        "description": "The most popular hobby set: matched oversized tee and stretch joggers in dance ease. Ready for weekday classes.",
+        "fabric": "Top cotton blend · Bottom poly-span"
+      },
+      "8": {
+        "name": "Hairband · socks set",
+        "summary": "Class essentials for sweat and hair",
+        "size_tip": "One size",
+        "description": "Studio-ready hairband and crew socks with solid sweat absorption in MomoStation pink and black.",
+        "fabric": "Cotton · Polyester"
+      }
+    }
+  },
+  "shop": {
+    "title": "Categories",
+    "description": "Not stage costumes—clothes you actually dance in.",
+    "상의": "Tops",
+    "하의": "Bottoms",
+    "세트": "Sets",
+    "잡화": "Accessories",
+    "상의Desc": "Crops · tanks · hoodies",
+    "하의Desc": "Joggers · wides · shorts",
+    "세트Desc": "Class outfits",
+    "잡화Desc": "Socks · bands · bags"
+  },
+  "sizeGuide": {
+    "title": "Pick your dance size",
+    "description": "Dancewear usually needs one size of ease. Enter your usual size for a tip.",
+    "usual": "Usual clothing size",
+    "recommend": "Recommended dance fit",
+    "recommendBody": "If you usually wear {usual}, we suggest {recommended} for oversized tees, hoodies, and joggers. Leggings and bikers can stay at your usual stretch size.",
+    "tipsTitle": "By style",
+    "tip1": "Oversized tee / hoodie → size up one",
+    "tip2": "Joggers / wides → +1 for sit & jump",
+    "tip3": "Leggings / bikers → usual or stretch fit",
+    "footer": "Comfort for arms-up and turns beats a mirror-only slim fit."
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "signupTitle": "Sign up",
+    "loginSub": "Use the email you registered with.",
+    "signupSub": "Create an account to use your class-look cart.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 6 characters",
+    "loginSubmit": "Log in",
+    "signupSubmit": "Create account",
+    "processing": "Working…",
+    "hasAccount": "Already have an account?",
+    "noAccount": "New here?",
+    "namePlaceholder": "Momo"
+  },
+  "cart": {
+    "title": "Cart",
+    "subtitle": "{name}'s class-look bag",
+    "loading": "Loading cart…",
+    "empty": "Your cart is empty.",
+    "shop": "Browse products",
+    "totalCount": "{count} items",
+    "checkout": "Checkout",
+    "remove": "Remove",
+    "qtyFail": "Couldn’t update quantity",
+    "removeFail": "Couldn’t remove item"
+  },
+  "checkout": {
+    "title": "Shipping",
+    "sub": "Enter your address to continue to payment.",
+    "loading": "Preparing checkout…",
+    "empty": "Your cart is empty.",
+    "recipient": "Recipient",
+    "phone": "Phone",
+    "address": "Address",
+    "addressDetail": "Address detail",
+    "memo": "Delivery note",
+    "items": "Items",
+    "totalDue": "Total due",
+    "pay": "Continue to payment",
+    "creating": "Creating order…",
+    "backToCart": "Back to cart",
+    "phonePlaceholder": "010-1234-5678",
+    "addressPlaceholder": "City, street…",
+    "detailPlaceholder": "Unit / floor",
+    "memoPlaceholder": "Leave at the door"
+  },
+  "payment": {
+    "title": "Payment",
+    "sub": "Order #{id} · Demo payment (no real charge)",
+    "loading": "Loading payment…",
+    "orderLoading": "Loading order…",
+    "alreadyPaidTitle": "Already paid",
+    "alreadyPaidBody": "Order #{id} · {price}",
+    "viewOrder": "View order",
+    "cannotPayTitle": "This order can’t be paid",
+    "status": "Status: {status}",
+    "orderList": "Orders",
+    "method": "Payment method",
+    "card": "Card",
+    "transfer": "Bank transfer (demo)",
+    "cardNumber": "Card number",
+    "expiry": "Expiry",
+    "cvc": "CVC",
+    "demoHint": "Test: default card succeeds · ending in 0000 fails",
+    "transferHint": "Demo transfer—confirm to mark as paid instantly.",
+    "summary": "Order summary",
+    "amount": "Amount",
+    "payAmount": "Pay {price}",
+    "processing": "Processing…"
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "{name}'s orders",
+    "loading": "Loading orders…",
+    "empty": "No orders yet.",
+    "shop": "Browse products",
+    "orderLabel": "Order #{id}",
+    "kinds": "{count} items",
+    "goPay": "Pay now →",
+    "detailLoading": "Loading order…",
+    "paidBanner": "Payment complete. Your class look is on the way.",
+    "list": "Orders",
+    "items": "Items",
+    "shipping": "Shipping",
+    "memo": "Note: {memo}",
+    "paymentInfo": "Payment",
+    "method": "Method: {method}",
+    "ref": "Ref: {ref}",
+    "paidAt": "Paid: {date}",
+    "continuePay": "Continue payment",
+    "cancel": "Cancel order",
+    "continueShop": "Keep shopping",
+    "invalid": "Invalid order id.",
+    "methodCard": "Card",
+    "methodTransfer": "Transfer",
+    "statusPending": "Awaiting payment",
+    "statusPaid": "Paid",
+    "statusCancelled": "Cancelled"
+  },
+  "footer": {
+    "tagline": "Clothes you buy to dance better in class."
+  },
+  "common": {
+    "loading": "…"
+  }
+}

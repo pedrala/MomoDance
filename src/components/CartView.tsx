@@ -1,0 +1,179 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/routing";
+import { formatPrice, removeCartItem, updateCartItem } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import type { Cart } from "@/lib/types";
+
+export default function CartView() {
+  const t = useTranslations("cart");
+  const tp = useTranslations("products");
+  const router = useRouter();
+  const { user, cart, loading, refreshCart } = useAuth();
+  const [localCart, setLocalCart] = useState<Cart | null>(null);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLocalCart(cart);
+  }, [cart]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/login");
+    }
+  }, [loading, user, router]);
+
+  if (loading || !user) {
+    return <p className="text-sm text-studio-slate">{t("loading")}</p>;
+  }
+
+  const view = localCart ?? { items: [], total_quantity: 0, total_price: 0 };
+
+  function itemName(productId: number, fallback: string) {
+    const key = `items.${productId}.name`;
+    return tp.has(key) ? tp(key) : fallback;
+  }
+
+  async function changeQty(itemId: number, quantity: number) {
+    setError("");
+    setBusyId(itemId);
+    try {
+      const next = await updateCartItem(itemId, quantity);
+      setLocalCart(next);
+      await refreshCart();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("qtyFail"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function remove(itemId: number) {
+    setError("");
+    setBusyId(itemId);
+    try {
+      const next = await removeCartItem(itemId);
+      setLocalCart(next);
+      await refreshCart();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("removeFail"));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold text-studio-charcoal md:text-4xl">
+        {t("title")}
+      </h1>
+      <p className="mt-2 text-sm text-studio-slate">
+        {t("subtitle", { name: user.name })}
+      </p>
+
+      {error && (
+        <p className="mt-4 rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
+          {error}
+        </p>
+      )}
+
+      {view.items.length === 0 ? (
+        <div className="mt-10">
+          <p className="text-sm text-studio-slate">{t("empty")}</p>
+          <Link
+            href="/#products"
+            className="mt-4 inline-block rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep"
+          >
+            {t("shop")}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_280px]">
+          <ul className="divide-y divide-studio-lavender/50 border-y border-studio-lavender/50">
+            {view.items.map((item) => (
+              <li key={item.id} className="flex gap-4 py-5 sm:gap-6">
+                <Link
+                  href={`/products/${item.product_id}`}
+                  className="relative h-28 w-24 shrink-0 overflow-hidden bg-studio-mist sm:h-32 sm:w-28"
+                >
+                  <Image
+                    src={item.image}
+                    alt={itemName(item.product_id, item.name)}
+                    fill
+                    className="object-cover"
+                    sizes="112px"
+                  />
+                </Link>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link
+                    href={`/products/${item.product_id}`}
+                    className="font-display text-lg font-semibold text-studio-charcoal hover:text-pink-deep"
+                  >
+                    {itemName(item.product_id, item.name)}
+                  </Link>
+                  <p className="mt-1 text-sm text-studio-slate">
+                    {item.color} · {item.size}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold">
+                    {formatPrice(item.line_total)}
+                  </p>
+                  <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busyId === item.id || item.quantity <= 1}
+                        onClick={() => changeQty(item.id, item.quantity - 1)}
+                        className="h-8 w-8 rounded-md border border-studio-charcoal/15 text-sm disabled:opacity-40"
+                      >
+                        −
+                      </button>
+                      <span className="w-5 text-center text-sm font-medium">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busyId === item.id || item.quantity >= 20}
+                        onClick={() => changeQty(item.id, item.quantity + 1)}
+                        className="h-8 w-8 rounded-md border border-studio-charcoal/15 text-sm disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => remove(item.id)}
+                      className="text-sm text-studio-slate underline-offset-2 hover:underline disabled:opacity-40"
+                    >
+                      {t("remove")}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <aside className="h-fit border border-studio-lavender/60 bg-white p-5">
+            <p className="text-sm text-studio-slate">
+              {t("totalCount", { count: view.total_quantity })}
+            </p>
+            <p className="mt-2 font-display text-2xl font-bold text-studio-charcoal">
+              {formatPrice(view.total_price)}
+            </p>
+            <button
+              type="button"
+              onClick={() => router.push("/checkout")}
+              className="mt-5 w-full rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black"
+            >
+              {t("checkout")}
+            </button>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

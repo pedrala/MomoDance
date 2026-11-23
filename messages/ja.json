@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "title": "MomoStation | レッスン用ストリートダンスウェア",
+    "description": "趣味で踊る人のためのスタジオルック。表記サイズではなく、踊れるサイズを選ぼう。"
+  },
+  "nav": {
+    "products": "商品",
+    "categories": "カテゴリ",
+    "size": "サイズ",
+    "orders": "注文履歴",
+    "cart": "カート",
+    "login": "ログイン",
+    "signup": "会員登録",
+    "logout": "ログアウト",
+    "language": "言語"
+  },
+  "hero": {
+    "headline": "レッスン前に選ぶ",
+    "headlineLine2": "ストリートダンスウェア",
+    "sub": "趣味ダンサーのためのスタジオルック。表記ではなく、踊れるサイズで。",
+    "ctaProducts": "サンプルを見る",
+    "ctaSize": "サイズを探す"
+  },
+  "products": {
+    "title": "サンプル商品",
+    "description": "カードを押すと詳細へ。サイズのヒントもチェック。",
+    "home": "ホーム",
+    "sizeTip": "サイズのヒント",
+    "fabric": "生地",
+    "related": "同じカテゴリ",
+    "color": "カラー",
+    "size": "サイズ",
+    "quantity": "数量",
+    "addToCart": "カートに入れる",
+    "loginToAdd": "ログインして追加",
+    "adding": "追加中…",
+    "added": "カートに入れました。",
+    "viewCart": "カートを見る",
+    "sizeGuide": "サイズガイド",
+    "categories": {
+      "상의": "トップス",
+      "하의": "ボトムス",
+      "세트": "セット",
+      "잡화": "小物"
+    },
+    "items": {
+      "1": {
+        "name": "オーバーフィットダンスT",
+        "summary": "腕を上げてもつられないレッスントップ",
+        "size_tip": "普段より1サイズアップ推奨",
+        "description": "ストリート／K-POPレッスン用のオーバーフィットT。綿混で通気性がよく、アームムーブでも袖がつられにくい肩まわり。普段より1つ大きいサイズがおすすめです。",
+        "fabric": "綿65% · ポリエステル35%"
+      },
+      "2": {
+        "name": "ストレッチジョガーパンツ",
+        "summary": "スクワットもターンも楽なジョガー",
+        "size_tip": "座る・跳ぶ余裕で+1サイズ",
+        "description": "スタジオ床でも動きやすいストレッチジョガー。ウエストと裾の調整ができ、太ももまわりに余裕があるので立ち上がってもつっぱりにくいです。",
+        "fabric": "ポリエステル80% · スパンデックス20%"
+      },
+      "3": {
+        "name": "ソフトクロップタンク",
+        "summary": "鏡映えするレッスン用クロップ",
+        "size_tip": "ゆったりなら+1、タイトめなら普段サイズ",
+        "description": "K-POPレッスンで人気のクロップタンク。やわらかリブで締めつけすぎず、腕上げでも丈が安定。ワイドやバイカーと合わせて。",
+        "fabric": "綿90% · スパンデックス10%"
+      },
+      "4": {
+        "name": "フローワイドパンツ",
+        "summary": "ターン時のシルエットがきれいなワイド",
+        "size_tip": "ダンス余裕フィットで1アップ",
+        "description": "動きのラインがきれいな軽やかワイド。ハイウエストでクロップとも相性◎。趣味レッスンで一番選ばれるボトムです。",
+        "fabric": "ポリエステル95% · スパンデックス5%"
+      },
+      "5": {
+        "name": "ライトジップフーディ",
+        "summary": "レッスン前後の軽い羽織り",
+        "size_tip": "レイヤード用 — 1サイズアップ",
+        "description": "アップダウン用のライトジップ。スタジオでもかさばらず、袖口が動きを邪魔しません。バイカーやジョガーの上に。",
+        "fabric": "綿60% · ポリエステル40%"
+      },
+      "6": {
+        "name": "ハイウエストバイカーショーツ",
+        "summary": "レギンス感がありつつ窮屈でないショート",
+        "size_tip": "ストレッチ基準の普段サイズ、またはキツければ+1",
+        "description": "レッスン定番のバイカー。ハイウエストで捲れにくく、4方向ストレッチでスクワットやフロアも快適。",
+        "fabric": "ナイロン75% · スパンデックス25%"
+      },
+      "7": {
+        "name": "レッスンベーシックセット",
+        "summary": "オーバーT＋ジョガー — コーデ不要",
+        "size_tip": "セットは1サイズアップ推奨",
+        "description": "趣味生に人気のセット。ダンス余裕のTとジョガーを合わせ、平日レッスンにすぐ着られます。",
+        "fabric": "トップ綿混 · ボトムポリ・スパン"
+      },
+      "8": {
+        "name": "ヘアバンド・ソックスセット",
+        "summary": "レッスン必需の汗・ヘアケア小物",
+        "size_tip": "フリーサイズ",
+        "description": "スタジオですぐ使えるヘアバンドとクルーソックス。吸汗性よく、MomoStationのピンクトーンに合わせました。",
+        "fabric": "綿 · ポリエステル"
+      }
+    }
+  },
+  "shop": {
+    "title": "カテゴリ",
+    "description": "舞台衣装ではなく、スタジオで踊る服だけ。",
+    "상의": "トップス",
+    "하의": "ボトムス",
+    "세트": "セット",
+    "잡화": "小物",
+    "상의Desc": "クロップ · タンク · フーディ",
+    "하의Desc": "ジョガー · ワイド · ショート",
+    "세트Desc": "レッスンコーデ",
+    "잡화Desc": "ソックス · バンド · バッグ"
+  },
+  "sizeGuide": {
+    "title": "踊れるサイズで選ぶ",
+    "description": "ダンスウェアはだいたい1サイズ余裕が必要。普段サイズからおすすめします。",
+    "usual": "普段の服サイズ",
+    "recommend": "ダンス余裕フィット推奨",
+    "recommendBody": "普段{usual}なら、オーバーT・フーディ・ジョガーは{recommended}がおすすめ。レギンス／バイカーはストレッチ次第で普段サイズでもOK。",
+    "tipsTitle": "スタイル別ヒント",
+    "tip1": "オーバーT／フーディ → 1アップ",
+    "tip2": "ジョガー／ワイド → 座る・跳ぶ余裕+1",
+    "tip3": "レギンス／バイカー → 普段またはストレッチ基準",
+    "footer": "鏡映えより、腕上げやターンが楽なフィットを優先。"
+  },
+  "auth": {
+    "loginTitle": "ログイン",
+    "signupTitle": "会員登録",
+    "loginSub": "登録したメールでログインしてください。",
+    "signupSub": "カートを使うには先に登録してください。",
+    "name": "名前",
+    "email": "メール",
+    "password": "パスワード",
+    "passwordHint": "6文字以上",
+    "loginSubmit": "ログイン",
+    "signupSubmit": "登録する",
+    "processing": "処理中…",
+    "hasAccount": "アカウントをお持ちですか？",
+    "noAccount": "初めてですか？",
+    "namePlaceholder": "モモ"
+  },
+  "cart": {
+    "title": "カート",
+    "subtitle": "{name}さんのレッスルック袋",
+    "loading": "カートを読み込み中…",
+    "empty": "まだ商品がありません。",
+    "shop": "商品を見る",
+    "totalCount": "合計 {count}点",
+    "checkout": "注文 / 支払いへ",
+    "remove": "削除",
+    "qtyFail": "数量の変更に失敗",
+    "removeFail": "削除に失敗"
+  },
+  "checkout": {
+    "title": "注文 / 配送",
+    "sub": "配送先を入力すると支払いへ進みます。",
+    "loading": "注文情報を準備中…",
+    "empty": "カートが空です。",
+    "recipient": "受取人",
+    "phone": "電話番号",
+    "address": "住所",
+    "addressDetail": "建物名・部屋番号",
+    "memo": "配達メモ",
+    "items": "注文商品",
+    "totalDue": "お支払い予定",
+    "pay": "支払いへ",
+    "creating": "注文作成中…",
+    "backToCart": "カートに戻る",
+    "phonePlaceholder": "090-1234-5678",
+    "addressPlaceholder": "都道府県・市区町村…",
+    "detailPlaceholder": "マンション・号室",
+    "memoPlaceholder": "玄関前に置いてください"
+  },
+  "payment": {
+    "title": "支払い",
+    "sub": "注文 #{id} · デモ決済（実課金なし）",
+    "loading": "支払い情報を読み込み中…",
+    "orderLoading": "注文を読み込み中…",
+    "alreadyPaidTitle": "支払い済みの注文",
+    "alreadyPaidBody": "注文番号 #{id} · {price}",
+    "viewOrder": "注文詳細を見る",
+    "cannotPayTitle": "支払いできない注文",
+    "status": "状態: {status}",
+    "orderList": "注文一覧",
+    "method": "支払い方法",
+    "card": "クレジット／デビット",
+    "transfer": "銀行振込（デモ）",
+    "cardNumber": "カード番号",
+    "expiry": "有効期限",
+    "cvc": "CVC",
+    "demoHint": "テスト: 初期カードは成功 · 末尾0000は失敗",
+    "transferHint": "デモ振込です。確認で即支払い完了になります。",
+    "summary": "注文概要",
+    "amount": "金額",
+    "payAmount": "{price} を支払う",
+    "processing": "処理中…"
+  },
+  "orders": {
+    "title": "注文履歴",
+    "subtitle": "{name}さんの注文",
+    "loading": "注文一覧を読み込み中…",
+    "empty": "まだ注文がありません。",
+    "shop": "商品を見る",
+    "orderLabel": "注文 #{id}",
+    "kinds": "{count}種",
+    "goPay": "支払いに進む →",
+    "detailLoading": "注文を読み込み中…",
+    "paidBanner": "支払いが完了しました。レッスルックが出発します。",
+    "list": "注文一覧",
+    "items": "商品",
+    "shipping": "配送情報",
+    "memo": "メモ: {memo}",
+    "paymentInfo": "支払い情報",
+    "method": "方法: {method}",
+    "ref": "承認番号: {ref}",
+    "paidAt": "支払日: {date}",
+    "continuePay": "支払いを続ける",
+    "cancel": "注文をキャンセル",
+    "continueShop": "買い物を続ける",
+    "invalid": "無効な注文番号です。",
+    "methodCard": "カード",
+    "methodTransfer": "振込",
+    "statusPending": "支払い待ち",
+    "statusPaid": "支払い完了",
+    "statusCancelled": "キャンセル"
+  },
+  "footer": {
+    "tagline": "レッスンでうまく踊るために選ぶ服。"
+  },
+  "common": {
+    "loading": "…"
+  }
+}

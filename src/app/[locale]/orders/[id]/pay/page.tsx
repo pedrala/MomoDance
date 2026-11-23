@@ -1,0 +1,30 @@
+import { setRequestLocale, getTranslations } from "next-intl/server";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import PaymentForm from "@/components/PaymentForm";
+
+type Props = {
+  params: { locale: string; id: string };
+};
+
+export default async function OrderPayPage({ params }: Props) {
+  setRequestLocale(params.locale);
+  const t = await getTranslations("orders");
+  const orderId = Number(params.id);
+
+  return (
+    <main>
+      <Header />
+      <section className="min-h-[100svh] bg-studio-mist px-5 pb-16 pt-28 md:px-8 md:pt-32">
+        <div className="mx-auto max-w-6xl">
+          {Number.isNaN(orderId) ? (
+            <p className="text-sm">{t("invalid")}</p>
+          ) : (
+            <PaymentForm orderId={orderId} />
+          )}
+        </div>
+      </section>
+      <Footer />
+    </main>
+  );
+}

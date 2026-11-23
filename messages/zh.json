@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "title": "MomoStation | 课堂用街舞舞服",
+    "description": "为爱好学员准备的练功房穿搭。选可跳舞的尺码，而不是吊牌尺码。"
+  },
+  "nav": {
+    "products": "商品",
+    "categories": "分类",
+    "size": "尺码",
+    "orders": "订单",
+    "cart": "购物车",
+    "login": "登录",
+    "signup": "注册",
+    "logout": "退出",
+    "language": "语言"
+  },
+  "hero": {
+    "headline": "上课前选好的",
+    "headlineLine2": "街舞舞服",
+    "sub": "爱好学员的练功房穿搭。按可跳舞的尺码来选。",
+    "ctaProducts": "查看样品",
+    "ctaSize": "找尺码"
+  },
+  "products": {
+    "title": "样品商品",
+    "description": "点击卡片查看详情，也别忘了尺码提示。",
+    "home": "首页",
+    "sizeTip": "尺码提示",
+    "fabric": "面料",
+    "related": "同分类",
+    "color": "颜色",
+    "size": "尺码",
+    "quantity": "数量",
+    "addToCart": "加入购物车",
+    "loginToAdd": "登录后加入",
+    "adding": "加入中…",
+    "added": "已加入购物车。",
+    "viewCart": "查看购物车",
+    "sizeGuide": "尺码指南",
+    "categories": {
+      "상의": "上装",
+      "하의": "下装",
+      "세트": "套装",
+      "잡화": "配饰"
+    },
+    "items": {
+      "1": {
+        "name": "宽松舞蹈T恤",
+        "summary": "抬臂也不易扯住的课堂T恤",
+        "size_tip": "建议比平时大一码",
+        "description": "为街舞与韩舞课设计的宽松T恤。棉混纺透气，肩与袖窿留足余量，挥臂时袖子不易上窜。建议大一码。",
+        "fabric": "棉65% · 聚酯35%"
+      },
+      "2": {
+        "name": "弹力束脚裤",
+        "summary": "深蹲、转体也轻松的束脚裤",
+        "size_tip": "坐下跳跃留余量 +1 码",
+        "description": "练功房地板也好动的弹力束脚裤。腰头与脚口可调节，大腿臀围留余量，起身也不紧绷。可配T恤或卫衣。",
+        "fabric": "聚酯80% · 氨纶20%"
+      },
+      "3": {
+        "name": "柔软短款背心",
+        "summary": "镜子前也出彩的课堂短款",
+        "size_tip": "想宽松 +1，贴身可选平时尺码",
+        "description": "韩舞课常见的短款背心。罗纹柔软不过分紧，抬臂时衣长稳定。可配阔腿裤或骑行短裤。",
+        "fabric": "棉90% · 氨纶10%"
+      },
+      "4": {
+        "name": "流动阔腿裤",
+        "summary": "转体时线条好看的阔腿",
+        "size_tip": "舞蹈余量建议大一码",
+        "description": "动作中线条流畅的轻薄阔腿裤。高腰设计与短款上装很搭，是爱好学员最常选的下装。",
+        "fabric": "聚酯95% · 氨纶5%"
+      },
+      "5": {
+        "name": "轻薄拉链帽衫",
+        "summary": "课前课后轻薄外套",
+        "size_tip": "叠穿建议大一码",
+        "description": "热身收操用的轻薄拉链帽衫。练功房里不厚重，袖口不挡动作。适合罩在短裤或束脚裤外。",
+        "fabric": "棉60% · 聚酯40%"
+      },
+      "6": {
+        "name": "高腰骑行短裤",
+        "summary": "有打底感却不闷的短裤",
+        "size_tip": "按弹力选平时尺码，紧则 +1",
+        "description": "课堂常穿的骑行短裤。高腰不易卷边，四面弹适合深蹲与地面动作。可叠穿帽衫或宽松T恤。",
+        "fabric": "尼龙75% · 氨纶25%"
+      },
+      "7": {
+        "name": "课堂基础套装",
+        "summary": "宽松T + 束脚裤——免搭配",
+        "size_tip": "套装建议大一码",
+        "description": "爱好学员最爱的套装：宽松T与弹力束脚裤配套，舞蹈余量充足，工作日上课直接穿。",
+        "fabric": "上装棉混纺 · 下装聚酯氨纶"
+      },
+      "8": {
+        "name": "发带 · 袜子套装",
+        "summary": "课堂必备吸汗与打理头发",
+        "size_tip": "均码",
+        "description": "练功房即用的发带与中筒袜，吸汗舒适，配色贴近 MomoStation 粉色系。",
+        "fabric": "棉 · 聚酯"
+      }
+    }
+  },
+  "shop": {
+    "title": "分类",
+    "description": "不是舞台服，只卖练功房能跳的衣服。",
+    "상의": "上装",
+    "하의": "下装",
+    "세트": "套装",
+    "잡화": "配饰",
+    "상의Desc": "短款 · 背心 · 帽衫",
+    "하의Desc": "束脚 · 阔腿 · 短裤",
+    "세트Desc": "课堂穿搭",
+    "잡화Desc": "袜子 · 发带 · 包"
+  },
+  "sizeGuide": {
+    "title": "按可跳舞的尺码选",
+    "description": "舞服通常需要大一码余量。输入平时尺码即可获得建议。",
+    "usual": "平时服装尺码",
+    "recommend": "建议舞蹈宽松尺码",
+    "recommendBody": "平时穿 {usual} 时，宽松T、帽衫、束脚建议 {recommended}。打底裤/骑行裤可按弹力选平时尺码。",
+    "tipsTitle": "按版型",
+    "tip1": "宽松T / 帽衫 → 大一码",
+    "tip2": "束脚 / 阔腿 → 坐下跳跃留 +1",
+    "tip3": "打底 / 骑行裤 → 平时或弹力尺码",
+    "footer": "优先抬臂、转体舒服，而不是只顾镜子里的贴身感。"
+  },
+  "auth": {
+    "loginTitle": "登录",
+    "signupTitle": "注册",
+    "loginSub": "使用注册邮箱登录。",
+    "signupSub": "先注册才能使用课堂穿搭购物车。",
+    "name": "姓名",
+    "email": "邮箱",
+    "password": "密码",
+    "passwordHint": "至少6位",
+    "loginSubmit": "登录",
+    "signupSubmit": "注册",
+    "processing": "处理中…",
+    "hasAccount": "已有账号？",
+    "noAccount": "还没有账号？",
+    "namePlaceholder": "Momo"
+  },
+  "cart": {
+    "title": "购物车",
+    "subtitle": "{name} 的课堂穿搭袋",
+    "loading": "正在加载购物车…",
+    "empty": "购物车还是空的。",
+    "shop": "去看商品",
+    "totalCount": "共 {count} 件",
+    "checkout": "下单 / 支付",
+    "remove": "删除",
+    "qtyFail": "数量修改失败",
+    "removeFail": "删除失败"
+  },
+  "checkout": {
+    "title": "下单 / 配送",
+    "sub": "填写收货地址后进入支付。",
+    "loading": "正在准备订单…",
+    "empty": "购物车是空的。",
+    "recipient": "收件人",
+    "phone": "电话",
+    "address": "地址",
+    "addressDetail": "详细地址",
+    "memo": "配送备注",
+    "items": "商品",
+    "totalDue": "应付合计",
+    "pay": "去支付",
+    "creating": "正在创建订单…",
+    "backToCart": "返回购物车",
+    "phonePlaceholder": "010-1234-5678",
+    "addressPlaceholder": "城市、街道…",
+    "detailPlaceholder": "楼栋 / 门牌",
+    "memoPlaceholder": "放门口即可"
+  },
+  "payment": {
+    "title": "支付",
+    "sub": "订单 #{id} · 演示支付（不会真实扣款）",
+    "loading": "正在加载支付…",
+    "orderLoading": "正在加载订单…",
+    "alreadyPaidTitle": "订单已支付",
+    "alreadyPaidBody": "订单号 #{id} · {price}",
+    "viewOrder": "查看订单",
+    "cannotPayTitle": "无法支付此订单",
+    "status": "状态：{status}",
+    "orderList": "订单列表",
+    "method": "支付方式",
+    "card": "信用卡/借记卡",
+    "transfer": "银行转账（演示）",
+    "cardNumber": "卡号",
+    "expiry": "有效期",
+    "cvc": "CVC",
+    "demoHint": "测试：默认卡成功 · 结尾0000失败",
+    "transferHint": "演示转账。确认后立即记为已支付。",
+    "summary": "订单摘要",
+    "amount": "金额",
+    "payAmount": "支付 {price}",
+    "processing": "处理中…"
+  },
+  "orders": {
+    "title": "订单",
+    "subtitle": "{name} 的订单",
+    "loading": "正在加载订单…",
+    "empty": "还没有订单。",
+    "shop": "去看商品",
+    "orderLabel": "订单 #{id}",
+    "kinds": "{count} 种",
+    "goPay": "去支付 →",
+    "detailLoading": "正在加载订单…",
+    "paidBanner": "支付完成。课堂穿搭即将发出。",
+    "list": "订单列表",
+    "items": "商品",
+    "shipping": "配送信息",
+    "memo": "备注：{memo}",
+    "paymentInfo": "支付信息",
+    "method": "方式：{method}",
+    "ref": "授权号：{ref}",
+    "paidAt": "支付时间：{date}",
+    "continuePay": "继续支付",
+    "cancel": "取消订单",
+    "continueShop": "继续购物",
+    "invalid": "无效的订单号。",
+    "methodCard": "银行卡",
+    "methodTransfer": "转账",
+    "statusPending": "待支付",
+    "statusPaid": "已支付",
+    "statusCancelled": "已取消"
+  },
+  "footer": {
+    "tagline": "为了在课堂上跳得更好而买的衣服。"
+  },
+  "common": {
+    "loading": "…"
+  }
+}
