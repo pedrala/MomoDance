@@ -232,7 +232,8 @@
     "passwordMismatch": "两次新密码不一致。",
     "passwordChange": "修改密码",
     "passwordSaving": "修改中…",
-    "passwordSaved": "密码已修改。"
+    "passwordSaved": "密码已修改。",
+    "backToProfile": "返回个人资料"
   },
   "cart": {
     "title": "购物车",

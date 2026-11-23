@@ -232,7 +232,8 @@
     "passwordMismatch": "新しいパスワードが一致しません。",
     "passwordChange": "パスワードを変更",
     "passwordSaving": "変更中…",
-    "passwordSaved": "パスワードを変更しました。"
+    "passwordSaved": "パスワードを変更しました。",
+    "backToProfile": "プロフィールに戻る"
   },
   "cart": {
     "title": "カート",

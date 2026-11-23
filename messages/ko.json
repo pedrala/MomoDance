@@ -232,7 +232,8 @@
     "passwordMismatch": "새 비밀번호가 서로 다릅니다.",
     "passwordChange": "비밀번호 변경",
     "passwordSaving": "변경 중…",
-    "passwordSaved": "비밀번호가 변경되었습니다."
+    "passwordSaved": "비밀번호가 변경되었습니다.",
+    "backToProfile": "프로필로 돌아가기"
   },
   "cart": {
     "title": "장바구니",

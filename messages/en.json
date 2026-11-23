@@ -232,7 +232,8 @@
     "passwordMismatch": "New passwords do not match.",
     "passwordChange": "Update password",
     "passwordSaving": "Updating…",
-    "passwordSaved": "Password updated."
+    "passwordSaved": "Password updated.",
+    "backToProfile": "Back to profile"
   },
   "cart": {
     "title": "Cart",
