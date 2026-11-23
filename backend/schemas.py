@@ -221,6 +221,11 @@ class GuestOrderCreate(BaseModel):
             raise ValueError(str(exc)) from exc
 
 
+class GuestOrderLookup(BaseModel):
+    order_id: int = Field(ge=1)
+    guest_email: EmailStr
+
+
 class PayRequest(BaseModel):
     method: str = Field(description="card | transfer")
     card_number: str | None = Field(default=None, max_length=32)

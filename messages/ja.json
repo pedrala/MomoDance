@@ -8,6 +8,7 @@
     "categories": "カテゴリ",
     "size": "サイズ",
     "orders": "注文履歴",
+    "orderLookup": "注文照会",
     "profile": "プロフィール",
     "cart": "カート",
     "login": "ログイン",
@@ -243,6 +244,7 @@
     "guestEmail": "注文用メール",
     "guestEmailHint": "注文確認用です。（デモ: 実メールは送信しません）",
     "guestEmailRequired": "メールを入力してください。",
+    "lookupLink": "ゲスト注文照会",
     "loading": "注文情報を準備中…",
     "empty": "カートが空です。",
     "recipient": "受取人",
@@ -318,7 +320,22 @@
     "methodTransfer": "振込",
     "statusPending": "支払い待ち",
     "statusPaid": "支払い完了",
-    "statusCancelled": "キャンセル"
+    "statusCancelled": "キャンセル",
+    "lookupLink": "ゲスト注文照会"
+  },
+  "orderLookup": {
+    "title": "ゲスト注文照会",
+    "sub": "注文番号と注文時のメールで照会できます。",
+    "orderId": "注文番号",
+    "orderIdPlaceholder": "例: 12",
+    "email": "注文メール",
+    "emailHint": "ゲスト決済時に入力したメールをそのまま入力してください。",
+    "submit": "照会する",
+    "processing": "照会中…",
+    "invalidOrderId": "正しい注文番号を入力してください。",
+    "notFound": "一致する注文が見つかりません。",
+    "memberHint": "会員注文の場合は",
+    "login": "ログイン"
   },
   "footer": {
     "tagline": "レッスンでうまく踊るために選ぶ服。"

@@ -8,6 +8,7 @@
     "categories": "Categories",
     "size": "Size",
     "orders": "Orders",
+    "orderLookup": "Track order",
     "profile": "Profile",
     "cart": "Cart",
     "login": "Log in",
@@ -243,6 +244,7 @@
     "guestEmail": "Order email",
     "guestEmailHint": "For order confirmation. (Demo: no email is sent.)",
     "guestEmailRequired": "Please enter your email.",
+    "lookupLink": "Track guest order",
     "loading": "Preparing checkout…",
     "empty": "Your cart is empty.",
     "recipient": "Recipient",
@@ -318,7 +320,22 @@
     "methodTransfer": "Transfer",
     "statusPending": "Awaiting payment",
     "statusPaid": "Paid",
-    "statusCancelled": "Cancelled"
+    "statusCancelled": "Cancelled",
+    "lookupLink": "Guest order lookup"
+  },
+  "orderLookup": {
+    "title": "Guest order lookup",
+    "sub": "Find your order with the order number and the email used at checkout.",
+    "orderId": "Order number",
+    "orderIdPlaceholder": "e.g. 12",
+    "email": "Order email",
+    "emailHint": "Use the same email you entered for guest checkout.",
+    "submit": "Look up",
+    "processing": "Looking up…",
+    "invalidOrderId": "Enter a valid order number.",
+    "notFound": "No matching guest order found.",
+    "memberHint": "Member order?",
+    "login": "Log in"
   },
   "footer": {
     "tagline": "Clothes you buy to dance better in class."

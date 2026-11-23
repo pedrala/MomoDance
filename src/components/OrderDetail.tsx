@@ -120,8 +120,11 @@ export default function OrderDetail({ orderId }: Props) {
             {new Date(order.created_at).toLocaleString()}
           </p>
         </div>
-        <Link href="/orders" className="text-sm text-studio-slate underline">
-          {t("list")}
+        <Link
+          href={user ? "/orders" : "/order-lookup"}
+          className="text-sm text-studio-slate underline"
+        >
+          {user ? t("list") : t("lookupLink")}
         </Link>
       </div>
 

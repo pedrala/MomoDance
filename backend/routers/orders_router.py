@@ -10,6 +10,7 @@ from database import get_db
 from models import CartItem, Order, OrderItem, User
 from schemas import (
     GuestOrderCreate,
+    GuestOrderLookup,
     OrderCreate,
     OrderItemOut,
     OrderOut,
@@ -245,6 +246,30 @@ def create_guest_order(
         .first()
     )
     assert order is not None
+    return _serialize_order(order, include_guest_token=True)
+
+
+@router.post("/guest/lookup", response_model=OrderOut)
+def lookup_guest_order(
+    body: GuestOrderLookup,
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    email = str(body.guest_email).lower().strip()
+    order = (
+        db.query(Order)
+        .options(joinedload(Order.items))
+        .filter(
+            Order.id == body.order_id,
+            Order.user_id.is_(None),
+            Order.guest_email == email,
+        )
+        .first()
+    )
+    if not order or not order.guest_token:
+        raise HTTPException(
+            status_code=404,
+            detail="주문번호와 이메일이 일치하는 비회원 주문을 찾지 못했습니다.",
+        )
     return _serialize_order(order, include_guest_token=True)
 
 

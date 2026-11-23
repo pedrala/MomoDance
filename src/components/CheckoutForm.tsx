@@ -141,6 +141,13 @@ export default function CheckoutForm() {
           >
             {t("loginLink")}
           </Link>
+          {" · "}
+          <Link
+            href="/order-lookup"
+            className="underline-offset-2 hover:underline"
+          >
+            {t("lookupLink")}
+          </Link>
         </p>
       )}
 

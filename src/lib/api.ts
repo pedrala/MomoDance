@@ -226,6 +226,16 @@ export function createGuestOrder(input: GuestOrderCreateInput): Promise<Order> {
   });
 }
 
+export function lookupGuestOrder(input: {
+  order_id: number;
+  guest_email: string;
+}): Promise<Order> {
+  return apiFetch<Order>("/api/orders/guest/lookup", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export function getOrders(): Promise<Order[]> {
   return apiFetch<Order[]>("/api/orders", {}, true);
 }

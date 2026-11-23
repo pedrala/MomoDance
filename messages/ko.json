@@ -8,6 +8,7 @@
     "categories": "카테고리",
     "size": "사이즈",
     "orders": "주문내역",
+    "orderLookup": "주문조회",
     "profile": "프로필",
     "cart": "장바구니",
     "login": "로그인",
@@ -243,6 +244,7 @@
     "guestEmail": "주문 알림 이메일",
     "guestEmailHint": "주문 확인용입니다. (데모: 실제 메일은 발송되지 않습니다.)",
     "guestEmailRequired": "이메일을 입력해 주세요.",
+    "lookupLink": "비회원 주문조회",
     "loading": "주문 정보를 준비하는 중…",
     "empty": "장바구니가 비어 있어요.",
     "recipient": "받는 분",
@@ -318,7 +320,22 @@
     "methodTransfer": "계좌이체",
     "statusPending": "결제 대기",
     "statusPaid": "결제 완료",
-    "statusCancelled": "취소됨"
+    "statusCancelled": "취소됨",
+    "lookupLink": "비회원 주문조회"
+  },
+  "orderLookup": {
+    "title": "비회원 주문조회",
+    "sub": "주문번호와 주문 시 입력한 이메일로 조회할 수 있어요.",
+    "orderId": "주문번호",
+    "orderIdPlaceholder": "예: 12",
+    "email": "주문 이메일",
+    "emailHint": "비회원 결제 때 입력한 이메일을 그대로 입력해 주세요.",
+    "submit": "조회하기",
+    "processing": "조회 중…",
+    "invalidOrderId": "올바른 주문번호를 입력해 주세요.",
+    "notFound": "일치하는 주문을 찾지 못했습니다.",
+    "memberHint": "회원 주문이라면",
+    "login": "로그인"
   },
   "footer": {
     "tagline": "수업에서 잘 추려고 사는 옷."

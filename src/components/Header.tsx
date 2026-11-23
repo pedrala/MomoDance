@@ -62,6 +62,14 @@ export default function Header() {
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher />
+          {!loading && !user && (
+            <Link
+              href="/order-lookup"
+              className="rounded-md px-2 py-2 text-xs font-semibold text-studio-charcoal transition hover:text-pink-deep sm:text-sm"
+            >
+              {t("orderLookup")}
+            </Link>
+          )}
           <Link
             href="/cart"
             className="rounded-md border border-studio-charcoal/15 bg-white/70 px-3 py-2 text-xs font-semibold text-studio-charcoal backdrop-blur-sm transition hover:border-studio-charcoal/30 sm:text-sm"

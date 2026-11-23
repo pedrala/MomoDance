@@ -8,6 +8,7 @@
     "categories": "分类",
     "size": "尺码",
     "orders": "订单",
+    "orderLookup": "订单查询",
     "profile": "个人资料",
     "cart": "购物车",
     "login": "登录",
@@ -243,6 +244,7 @@
     "guestEmail": "订单邮箱",
     "guestEmailHint": "用于订单确认。（演示：不会发送真实邮件）",
     "guestEmailRequired": "请输入邮箱。",
+    "lookupLink": "游客订单查询",
     "loading": "正在准备订单…",
     "empty": "购物车是空的。",
     "recipient": "收件人",
@@ -318,7 +320,22 @@
     "methodTransfer": "转账",
     "statusPending": "待支付",
     "statusPaid": "已支付",
-    "statusCancelled": "已取消"
+    "statusCancelled": "已取消",
+    "lookupLink": "游客订单查询"
+  },
+  "orderLookup": {
+    "title": "游客订单查询",
+    "sub": "可用订单号和下单时填写的邮箱查询。",
+    "orderId": "订单号",
+    "orderIdPlaceholder": "例如：12",
+    "email": "订单邮箱",
+    "emailHint": "请填写游客结账时使用的邮箱。",
+    "submit": "查询",
+    "processing": "查询中…",
+    "invalidOrderId": "请输入正确的订单号。",
+    "notFound": "未找到匹配的订单。",
+    "memberHint": "会员订单请",
+    "login": "登录"
   },
   "footer": {
     "tagline": "为了在课堂上跳得更好而买的衣服。"
