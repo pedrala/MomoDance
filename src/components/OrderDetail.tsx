@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
@@ -25,15 +25,17 @@ export default function OrderDetail({ orderId }: Props) {
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [guestToken, setGuestToken] = useState<string | null>(null);
+
+  // Resolve synchronously so we don't race the login redirect
+  const guestToken = useMemo(() => {
+    if (guestFromQuery) return guestFromQuery;
+    return getGuestOrderToken(orderId);
+  }, [guestFromQuery, orderId]);
 
   useEffect(() => {
     if (guestFromQuery) {
       saveGuestOrderToken(orderId, guestFromQuery);
-      setGuestToken(guestFromQuery);
-      return;
     }
-    setGuestToken(getGuestOrderToken(orderId));
   }, [guestFromQuery, orderId]);
 
   function statusLabel(status: string) {
@@ -49,7 +51,8 @@ export default function OrderDetail({ orderId }: Props) {
   }
 
   useEffect(() => {
-    if (!loading && !user && !guestToken) router.replace("/login");
+    if (loading) return;
+    if (!user && !guestToken) router.replace("/login");
   }, [loading, user, guestToken, router]);
 
   useEffect(() => {
@@ -58,10 +61,10 @@ export default function OrderDetail({ orderId }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const next =
-          user && !guestToken
-            ? await getOrder(orderId)
-            : await getGuestOrder(orderId, guestToken!);
+        // Prefer guest token when present (order lookup / guest checkout)
+        const next = guestToken
+          ? await getGuestOrder(orderId, guestToken)
+          : await getOrder(orderId);
         if (!cancelled) setOrder(next);
       } catch (err) {
         if (!cancelled) {

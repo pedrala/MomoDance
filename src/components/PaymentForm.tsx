@@ -37,14 +37,17 @@ export default function PaymentForm({ orderId }: Props) {
   const [bootError, setBootError] = useState("");
   const [cardPrefillDone, setCardPrefillDone] = useState(false);
 
+  const guestFromQuery = searchParams.get("guest");
   const guestToken = useMemo(() => {
-    const fromQuery = searchParams.get("guest");
-    if (fromQuery) {
-      saveGuestOrderToken(orderId, fromQuery);
-      return fromQuery;
-    }
+    if (guestFromQuery) return guestFromQuery;
     return getGuestOrderToken(orderId);
-  }, [searchParams, orderId]);
+  }, [guestFromQuery, orderId]);
+
+  useEffect(() => {
+    if (guestFromQuery) {
+      saveGuestOrderToken(orderId, guestFromQuery);
+    }
+  }, [guestFromQuery, orderId]);
 
   const isGuestCheckout = Boolean(guestToken) && !user;
 
@@ -61,7 +64,8 @@ export default function PaymentForm({ orderId }: Props) {
   }
 
   useEffect(() => {
-    if (!loading && !user && !guestToken) {
+    if (loading) return;
+    if (!user && !guestToken) {
       router.replace("/login");
     }
   }, [loading, user, guestToken, router]);
@@ -88,10 +92,9 @@ export default function PaymentForm({ orderId }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const next =
-          user && !guestToken
-            ? await getOrder(orderId)
-            : await getGuestOrder(orderId, guestToken!);
+        const next = guestToken
+          ? await getGuestOrder(orderId, guestToken)
+          : await getOrder(orderId);
         if (!cancelled) setOrder(next);
       } catch (err) {
         if (!cancelled) {
