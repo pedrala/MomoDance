@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
+import AddressSearchFields from "@/components/AddressSearchFields";
 
 export default function ProfileForm() {
   const t = useTranslations("profile");
@@ -204,32 +205,26 @@ export default function ProfileForm() {
               className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
             />
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">{t("address")}</span>
-            <input
-              value={address}
-              onChange={(e) => {
-                setAddress(e.target.value);
-                markDirty();
-              }}
-              placeholder={t("addressPlaceholder")}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">
-              {t("addressDetail")}
-            </span>
-            <input
-              value={addressDetail}
-              onChange={(e) => {
-                setAddressDetail(e.target.value);
-                markDirty();
-              }}
-              placeholder={t("detailPlaceholder")}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-            />
-          </label>
+          <AddressSearchFields
+            address={address}
+            addressDetail={addressDetail}
+            onAddressChange={(value) => {
+              setAddress(value);
+              markDirty();
+            }}
+            onAddressDetailChange={(value) => {
+              setAddressDetail(value);
+              markDirty();
+            }}
+            labels={{
+              address: t("address"),
+              addressDetail: t("addressDetail"),
+              addressPlaceholder: t("addressPlaceholder"),
+              detailPlaceholder: t("detailPlaceholder"),
+              findAddress: t("findAddress"),
+              findAddressError: t("findAddressError"),
+            }}
+          />
         </div>
 
         <div className="space-y-4 border-t border-studio-lavender/50 pt-5">

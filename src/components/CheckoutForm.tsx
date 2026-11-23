@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { saveGuestOrderToken } from "@/lib/guestCart";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
+import AddressSearchFields from "@/components/AddressSearchFields";
 
 export default function CheckoutForm() {
   const t = useTranslations("checkout");
@@ -230,29 +231,21 @@ export default function CheckoutForm() {
               className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
             />
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">
-              {t("address")}
-            </span>
-            <input
-              required
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder={t("addressPlaceholder")}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">
-              {t("addressDetail")}
-            </span>
-            <input
-              value={addressDetail}
-              onChange={(e) => setAddressDetail(e.target.value)}
-              placeholder={t("detailPlaceholder")}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-            />
-          </label>
+          <AddressSearchFields
+            address={address}
+            addressDetail={addressDetail}
+            onAddressChange={setAddress}
+            onAddressDetailChange={setAddressDetail}
+            addressRequired
+            labels={{
+              address: t("address"),
+              addressDetail: t("addressDetail"),
+              addressPlaceholder: t("addressPlaceholder"),
+              detailPlaceholder: t("detailPlaceholder"),
+              findAddress: t("findAddress"),
+              findAddressError: t("findAddressError"),
+            }}
+          />
           <label className="block text-sm">
             <span className="font-medium text-studio-charcoal">{t("memo")}</span>
             <input
