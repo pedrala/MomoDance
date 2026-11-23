@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { createOrder, formatPrice } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 
 export default function CheckoutForm() {
@@ -30,7 +31,7 @@ export default function CheckoutForm() {
   useEffect(() => {
     if (!user || prefilled.current) return;
     setRecipientName(user.name || "");
-    setPhone(user.phone || "");
+    setPhone(formatPhoneInput(user.phone || ""));
     setAddress(user.address || "");
     setAddressDetail(user.address_detail || "");
     setUsualSize(user.usual_size || "");
@@ -149,8 +150,11 @@ export default function CheckoutForm() {
             <span className="font-medium text-studio-charcoal">{t("phone")}</span>
             <input
               required
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
               placeholder={t("phonePlaceholder")}
               className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
             />

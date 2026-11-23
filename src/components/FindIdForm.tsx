@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { findId } from "@/lib/api";
+import { formatPhoneInput } from "@/lib/phone";
 
 export default function FindIdForm() {
   const t = useTranslations("auth");
@@ -61,8 +62,11 @@ export default function FindIdForm() {
           <span className="font-medium text-studio-charcoal">{t("phone")}</span>
           <input
             required
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
             className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
             placeholder={t("phonePlaceholder")}
           />

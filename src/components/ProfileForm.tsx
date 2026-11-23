@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 
 export default function ProfileForm() {
@@ -20,6 +21,8 @@ export default function ProfileForm() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const savedRef = useRef<HTMLParagraphElement>(null);
+  const skipHydrate = useRef(false);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -27,14 +30,23 @@ export default function ProfileForm() {
 
   useEffect(() => {
     if (!user) return;
+    if (skipHydrate.current) {
+      skipHydrate.current = false;
+      return;
+    }
     setName(user.name);
     setUsualSize(user.usual_size ?? "");
-    setPhone(user.phone ?? "");
+    setPhone(formatPhoneInput(user.phone ?? ""));
     setAddress(user.address ?? "");
     setAddressDetail(user.address_detail ?? "");
     setCardNumber(user.card_number ?? "");
     setCardExpiry(user.card_expiry ?? "");
   }, [user]);
+
+  useEffect(() => {
+    if (!saved) return;
+    savedRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [saved]);
 
   if (loading || !user) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
@@ -57,6 +69,7 @@ export default function ProfileForm() {
 
     setSubmitting(true);
     try {
+      skipHydrate.current = true;
       await updateProfile({
         name: trimmed,
         usual_size: usualSize || null,
@@ -68,6 +81,7 @@ export default function ProfileForm() {
       });
       setSaved(true);
     } catch (err) {
+      skipHydrate.current = false;
       setError(err instanceof Error ? err.message : "Error");
     } finally {
       setSubmitting(false);
@@ -81,7 +95,18 @@ export default function ProfileForm() {
       </h1>
       <p className="mt-2 text-sm text-studio-slate">{t("sub")}</p>
 
-      <form onSubmit={onSubmit} className="mt-10 space-y-5">
+      {saved && (
+        <p
+          ref={savedRef}
+          role="status"
+          aria-live="polite"
+          className="mt-6 rounded-md border border-pink-deep/30 bg-pink-soft/40 px-4 py-3 text-sm font-semibold text-studio-charcoal"
+        >
+          {t("saved")}
+        </p>
+      )}
+
+      <form onSubmit={onSubmit} className="mt-8 space-y-5">
         <label className="block text-sm">
           <span className="font-medium text-studio-charcoal">{t("email")}</span>
           <input
@@ -167,9 +192,12 @@ export default function ProfileForm() {
           <label className="block text-sm">
             <span className="font-medium text-studio-charcoal">{t("phone")}</span>
             <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => {
-                setPhone(e.target.value);
+                setPhone(formatPhoneInput(e.target.value));
                 markDirty();
               }}
               placeholder={t("phonePlaceholder")}
@@ -244,8 +272,13 @@ export default function ProfileForm() {
         {error && (
           <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">{error}</p>
         )}
+
         {saved && (
-          <p className="rounded-md bg-studio-lavender/30 px-3 py-2 text-sm text-studio-charcoal">
+          <p
+            role="status"
+            aria-live="polite"
+            className="rounded-md border border-pink-deep/30 bg-pink-soft/40 px-4 py-3 text-sm font-semibold text-studio-charcoal"
+          >
             {t("saved")}
           </p>
         )}
@@ -255,7 +288,7 @@ export default function ProfileForm() {
           disabled={submitting}
           className="w-full rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black disabled:opacity-60"
         >
-          {submitting ? t("saving") : t("save")}
+          {submitting ? t("saving") : saved ? t("saved") : t("save")}
         </button>
 
         <Link
