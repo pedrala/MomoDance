@@ -22,8 +22,17 @@ def ensure_schema() -> None:
     with engine.begin() as conn:
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
         columns = {row[1] for row in rows}
-        if "usual_size" not in columns:
-            conn.execute(text("ALTER TABLE users ADD COLUMN usual_size VARCHAR(10)"))
+        alterations = {
+            "usual_size": "VARCHAR(10)",
+            "phone": "VARCHAR(30)",
+            "address": "VARCHAR(255)",
+            "address_detail": "VARCHAR(255)",
+            "card_number": "VARCHAR(32)",
+            "card_expiry": "VARCHAR(7)",
+        }
+        for name, col_type in alterations.items():
+            if name not in columns:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {col_type}"))
 
 
 def get_db():

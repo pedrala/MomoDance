@@ -36,6 +36,15 @@ type AuthContextValue = {
   refreshCart: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updateUsualSize: (usualSize: string) => Promise<void>;
+  updateProfile: (input: {
+    name?: string;
+    usual_size?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    address_detail?: string | null;
+    card_number?: string | null;
+    card_expiry?: string | null;
+  }) => Promise<void>;
 };
 
 const emptyCart: Cart = { items: [], total_quantity: 0, total_price: 0 };
@@ -126,10 +135,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshCart],
   );
 
-  const updateUsualSize = useCallback(async (usualSize: string) => {
-    const me = await apiUpdateMe({ usual_size: usualSize });
-    setUser(me);
-  }, []);
+  const updateProfile = useCallback(
+    async (input: {
+      name?: string;
+      usual_size?: string | null;
+      phone?: string | null;
+      address?: string | null;
+      address_detail?: string | null;
+      card_number?: string | null;
+      card_expiry?: string | null;
+    }) => {
+      const me = await apiUpdateMe(input);
+      setUser(me);
+    },
+    [],
+  );
+
+  const updateUsualSize = useCallback(
+    async (usualSize: string) => {
+      await updateProfile({ usual_size: usualSize });
+    },
+    [updateProfile],
+  );
 
   const logout = useCallback(() => {
     setToken(null);
@@ -148,6 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshCart,
       refreshUser,
       updateUsualSize,
+      updateProfile,
     }),
     [
       user,
@@ -159,6 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshCart,
       refreshUser,
       updateUsualSize,
+      updateProfile,
     ],
   );
 

@@ -67,8 +67,16 @@ def update_me(
     data = body.model_dump(exclude_unset=True)
     if "name" in data and data["name"] is not None:
         user.name = data["name"].strip()
-    if "usual_size" in data:
-        user.usual_size = data["usual_size"]
+    for field in (
+        "usual_size",
+        "phone",
+        "address",
+        "address_detail",
+        "card_number",
+        "card_expiry",
+    ):
+        if field in data:
+            setattr(user, field, data[field])
     db.commit()
     db.refresh(user)
     return user

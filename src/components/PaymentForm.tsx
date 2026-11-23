@@ -17,15 +17,16 @@ export default function PaymentForm({ orderId }: Props) {
   const to = useTranslations("orders");
   const tp = useTranslations("products");
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [method, setMethod] = useState<"card" | "transfer">("card");
-  const [cardNumber, setCardNumber] = useState("4111111111111111");
-  const [cardExpiry, setCardExpiry] = useState("12/30");
-  const [cardCvc, setCardCvc] = useState("123");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [bootError, setBootError] = useState("");
+  const [cardPrefillDone, setCardPrefillDone] = useState(false);
 
   function statusLabel(status: string) {
     if (status === "pending_payment") return to("statusPending");
@@ -42,6 +43,14 @@ export default function PaymentForm({ orderId }: Props) {
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
   }, [loading, user, router]);
+
+  useEffect(() => {
+    if (!user || cardPrefillDone) return;
+    setCardNumber(user.card_number || "4111111111111111");
+    setCardExpiry(user.card_expiry || "12/30");
+    setCardCvc(user.card_number ? "" : "123");
+    setCardPrefillDone(true);
+  }, [user, cardPrefillDone]);
 
   useEffect(() => {
     if (!user) return;
@@ -119,6 +128,7 @@ export default function PaymentForm({ orderId }: Props) {
         card_cvc: method === "card" ? cardCvc : undefined,
       });
       setOrder(paid);
+      await refreshUser();
       router.push(`/orders/${paid.id}?paid=1`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
@@ -170,6 +180,9 @@ export default function PaymentForm({ orderId }: Props) {
 
           {method === "card" && (
             <div className="space-y-4 rounded-md border border-studio-lavender/60 bg-white p-5">
+              {user.card_number ? (
+                <p className="text-xs text-pink-deep">{t("savedCardHint")}</p>
+              ) : null}
               <label className="block text-sm">
                 <span className="font-medium">{t("cardNumber")}</span>
                 <input
@@ -195,6 +208,7 @@ export default function PaymentForm({ orderId }: Props) {
                     required
                     value={cardCvc}
                     onChange={(e) => setCardCvc(e.target.value)}
+                    placeholder="123"
                     className="mt-1.5 w-full rounded-md border border-studio-lavender/70 px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
                   />
                 </label>

@@ -22,6 +22,12 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     # 평소 옷 사이즈 (댄스 여유핏 추천의 기준)
     usual_size: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    address_detail: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # 데모용 저장된 카드 (CVC는 저장하지 않음)
+    card_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    card_expiry: Mapped[str | None] = mapped_column(String(7), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     cart_items: Mapped[list["CartItem"]] = relationship(

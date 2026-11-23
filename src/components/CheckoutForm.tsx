@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { createOrder, formatPrice } from "@/lib/api";
@@ -21,18 +21,21 @@ export default function CheckoutForm() {
   const [usualSize, setUsualSize] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const prefilled = useRef(false);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
   }, [loading, user, router]);
 
   useEffect(() => {
-    if (user?.name && !recipientName) setRecipientName(user.name);
-  }, [user, recipientName]);
-
-  useEffect(() => {
-    if (user?.usual_size) setUsualSize(user.usual_size);
-  }, [user?.usual_size]);
+    if (!user || prefilled.current) return;
+    setRecipientName(user.name || "");
+    setPhone(user.phone || "");
+    setAddress(user.address || "");
+    setAddressDetail(user.address_detail || "");
+    setUsualSize(user.usual_size || "");
+    prefilled.current = true;
+  }, [user]);
 
   function itemName(productId: number, fallback: string) {
     const key = `items.${productId}.name`;

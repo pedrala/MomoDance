@@ -82,6 +82,11 @@ def create_order(
         # 구매 시 변경하면 프로필도 갱신
         user.usual_size = body.usual_size
 
+    # 배송 정보는 다음 구매를 위해 프로필에 저장
+    user.phone = body.phone.strip()
+    user.address = body.address.strip()
+    user.address_detail = body.address_detail.strip() or None
+
     order_items: list[OrderItem] = []
     total_price = 0
 
@@ -187,6 +192,9 @@ def pay_order(
                 status_code=400,
                 detail="유효기간과 CVC를 입력해 주세요.",
             )
+        # 데모: 다음 결제 자동 입력을 위해 번호/유효기간만 저장 (CVC 제외)
+        user.card_number = digits
+        user.card_expiry = body.card_expiry.strip()
 
     order.status = "paid"
     order.payment_method = method

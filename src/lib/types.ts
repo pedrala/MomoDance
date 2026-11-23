@@ -21,6 +21,11 @@ export type User = {
   email: string;
   name: string;
   usual_size: string | null;
+  phone: string | null;
+  address: string | null;
+  address_detail: string | null;
+  card_number: string | null;
+  card_expiry: string | null;
 };
 
 export type AuthResponse = {

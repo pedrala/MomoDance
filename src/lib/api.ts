@@ -97,6 +97,11 @@ export function getMe(): Promise<User> {
 export function updateMe(input: {
   usual_size?: string | null;
   name?: string;
+  phone?: string | null;
+  address?: string | null;
+  address_detail?: string | null;
+  card_number?: string | null;
+  card_expiry?: string | null;
 }): Promise<User> {
   return apiFetch<User>(
     "/api/auth/me",

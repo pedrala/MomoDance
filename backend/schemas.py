@@ -23,11 +23,23 @@ class LoginRequest(BaseModel):
     password: str
 
 
+def _empty_to_none(value: str | None) -> str | None:
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
 class UserOut(BaseModel):
     id: int
     email: EmailStr
     name: str
     usual_size: str | None = None
+    phone: str | None = None
+    address: str | None = None
+    address_detail: str | None = None
+    card_number: str | None = None
+    card_expiry: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -35,6 +47,11 @@ class UserOut(BaseModel):
 class UserProfileUpdate(BaseModel):
     usual_size: str | None = None
     name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=30)
+    address: str | None = Field(default=None, max_length=255)
+    address_detail: str | None = Field(default=None, max_length=255)
+    card_number: str | None = Field(default=None, max_length=32)
+    card_expiry: str | None = Field(default=None, max_length=7)
 
     @field_validator("usual_size")
     @classmethod
@@ -43,6 +60,11 @@ class UserProfileUpdate(BaseModel):
             return normalize_usual_size(value)
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
+
+    @field_validator("phone", "address", "address_detail", "card_number", "card_expiry")
+    @classmethod
+    def normalize_optional_text(cls, value: str | None) -> str | None:
+        return _empty_to_none(value)
 
 
 class TokenResponse(BaseModel):
