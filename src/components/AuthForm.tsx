@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getAuthProviders } from "@/lib/api";
 import { USUAL_SIZES } from "@/lib/size";
 import type { AuthProvider } from "@/lib/types";
+import PasswordField from "@/components/PasswordField";
 
 type Mode = "login" | "signup";
 
@@ -154,19 +155,17 @@ export default function AuthForm({ mode }: Props) {
           />
         </label>
 
-        <label className="block text-sm">
-          <span className="font-medium text-studio-charcoal">{t("password")}</span>
-          <input
-            required
-            type="password"
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-            placeholder={t("passwordHint")}
-          />
-        </label>
+        <PasswordField
+          label={t("password")}
+          value={password}
+          onChange={setPassword}
+          required
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          placeholder={t("passwordHint")}
+          clearLabel={t("clearPassword")}
+          showLabel={t("showPassword")}
+          hideLabel={t("hidePassword")}
+        />
 
         {isSignup && (
           <div>

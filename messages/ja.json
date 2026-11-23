@@ -155,6 +155,9 @@
     "email": "メール",
     "password": "パスワード",
     "passwordHint": "6文字以上",
+    "clearPassword": "入力を消去",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す",
     "loginSubmit": "メールでログイン",
     "signupSubmit": "メールで登録",
     "processing": "処理中…",
@@ -219,7 +222,17 @@
     "save": "保存する",
     "saving": "保存中…",
     "saved": "プロフィールを保存しました。",
-    "viewOrders": "注文履歴を見る"
+    "viewOrders": "注文履歴を見る",
+    "passwordTitle": "パスワード変更",
+    "passwordHint": "メールアカウントのみパスワードを変更できます。",
+    "passwordSocialOnly": "ソーシャルログインアカウントではパスワードを変更できません。",
+    "currentPassword": "現在のパスワード",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "新しいパスワード（確認）",
+    "passwordMismatch": "新しいパスワードが一致しません。",
+    "passwordChange": "パスワードを変更",
+    "passwordSaving": "変更中…",
+    "passwordSaved": "パスワードを変更しました。"
   },
   "cart": {
     "title": "カート",

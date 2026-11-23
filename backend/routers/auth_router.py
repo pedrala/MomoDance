@@ -18,6 +18,7 @@ from models import User
 import oauth
 from schemas import (
     AuthProviderOut,
+    ChangePasswordRequest,
     FindIdRequest,
     FindIdResponse,
     ForgotPasswordRequest,
@@ -255,6 +256,35 @@ def reset_password(
     user.hashed_password = hash_password(body.password)
     db.commit()
     return {"message": "비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요."}
+
+
+@router.post("/change-password")
+def change_password(
+    body: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    if (user.auth_provider or "email") != "email":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="소셜 로그인 계정은 비밀번호를 변경할 수 없습니다.",
+        )
+    if not user.hashed_password or not verify_password(
+        body.current_password,
+        user.hashed_password,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="현재 비밀번호가 올바르지 않습니다.",
+        )
+    if body.current_password == body.new_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="새 비밀번호는 현재 비밀번호와 달라야 합니다.",
+        )
+    user.hashed_password = hash_password(body.new_password)
+    db.commit()
+    return {"message": "비밀번호가 변경되었습니다."}
 
 
 @router.get("/oauth/{provider}/start")

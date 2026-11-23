@@ -130,6 +130,20 @@ export function resetPassword(input: {
   });
 }
 
+export function changePassword(input: {
+  current_password: string;
+  new_password: string;
+}): Promise<{ message: string }> {
+  return apiFetch(
+    "/api/auth/change-password",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
 export function getAuthProviders(): Promise<AuthProvider[]> {
   return apiFetch<AuthProvider[]>("/api/auth/providers");
 }

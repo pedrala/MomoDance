@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { resetPassword } from "@/lib/api";
+import PasswordField from "@/components/PasswordField";
 
 export default function ResetPasswordForm() {
   const t = useTranslations("auth");
@@ -72,34 +73,28 @@ export default function ResetPasswordForm() {
         </p>
       ) : (
         <form onSubmit={onSubmit} className="space-y-5">
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">
-              {t("newPassword")}
-            </span>
-            <input
-              required
-              type="password"
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-              placeholder={t("passwordHint")}
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="font-medium text-studio-charcoal">
-              {t("confirmPassword")}
-            </span>
-            <input
-              required
-              type="password"
-              minLength={6}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 outline-none ring-pink-soft/40 focus:ring-2"
-              placeholder={t("passwordHint")}
-            />
-          </label>
+          <PasswordField
+            label={t("newPassword")}
+            value={password}
+            onChange={setPassword}
+            required
+            autoComplete="new-password"
+            placeholder={t("passwordHint")}
+            clearLabel={t("clearPassword")}
+            showLabel={t("showPassword")}
+            hideLabel={t("hidePassword")}
+          />
+          <PasswordField
+            label={t("confirmPassword")}
+            value={confirm}
+            onChange={setConfirm}
+            required
+            autoComplete="new-password"
+            placeholder={t("passwordHint")}
+            clearLabel={t("clearPassword")}
+            showLabel={t("showPassword")}
+            hideLabel={t("hidePassword")}
+          />
 
           {error && (
             <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">{error}</p>

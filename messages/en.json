@@ -155,6 +155,9 @@
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 6 characters",
+    "clearPassword": "Clear password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "loginSubmit": "Log in with email",
     "signupSubmit": "Sign up with email",
     "processing": "Working…",
@@ -219,7 +222,17 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved.",
-    "viewOrders": "View orders"
+    "viewOrders": "View orders",
+    "passwordTitle": "Change password",
+    "passwordHint": "Password changes are available for email accounts only.",
+    "passwordSocialOnly": "Social login accounts can’t change a password here.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordMismatch": "New passwords do not match.",
+    "passwordChange": "Update password",
+    "passwordSaving": "Updating…",
+    "passwordSaved": "Password updated."
   },
   "cart": {
     "title": "Cart",

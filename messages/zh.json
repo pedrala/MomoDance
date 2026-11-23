@@ -155,6 +155,9 @@
     "email": "邮箱",
     "password": "密码",
     "passwordHint": "至少6位",
+    "clearPassword": "清空输入",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
     "loginSubmit": "邮箱登录",
     "signupSubmit": "邮箱注册",
     "processing": "处理中…",
@@ -219,7 +222,17 @@
     "save": "保存",
     "saving": "保存中…",
     "saved": "个人资料已保存。",
-    "viewOrders": "查看订单"
+    "viewOrders": "查看订单",
+    "passwordTitle": "修改密码",
+    "passwordHint": "仅邮箱账号可修改密码。",
+    "passwordSocialOnly": "社交登录账号无法在此修改密码。",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认新密码",
+    "passwordMismatch": "两次新密码不一致。",
+    "passwordChange": "修改密码",
+    "passwordSaving": "修改中…",
+    "passwordSaved": "密码已修改。"
   },
   "cart": {
     "title": "购物车",

@@ -4,12 +4,15 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import { changePassword } from "@/lib/api";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 import AddressSearchFields from "@/components/AddressSearchFields";
+import PasswordField from "@/components/PasswordField";
 
 export default function ProfileForm() {
   const t = useTranslations("profile");
+  const ta = useTranslations("auth");
   const router = useRouter();
   const { user, loading, updateProfile } = useAuth();
   const [name, setName] = useState("");
@@ -19,11 +22,18 @@ export default function ProfileForm() {
   const [addressDetail, setAddressDetail] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSaved, setPasswordSaved] = useState(false);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false);
   const savedRef = useRef<HTMLParagraphElement>(null);
   const skipHydrate = useRef(false);
+  const isEmailAccount = (user?.auth_provider || "email") === "email";
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -86,6 +96,31 @@ export default function ProfileForm() {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function onChangePassword(e: FormEvent) {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSaved(false);
+    if (newPassword !== confirmPassword) {
+      setPasswordError(t("passwordMismatch"));
+      return;
+    }
+    setPasswordSubmitting(true);
+    try {
+      await changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSaved(true);
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setPasswordSubmitting(false);
     }
   }
 
@@ -293,6 +328,80 @@ export default function ProfileForm() {
           {t("viewOrders")}
         </Link>
       </form>
+
+      <div className="mt-10 space-y-4 border-t border-studio-lavender/50 pt-8">
+        <div>
+          <h2 className="text-lg font-semibold text-studio-charcoal">
+            {t("passwordTitle")}
+          </h2>
+          <p className="mt-1 text-xs text-studio-slate">{t("passwordHint")}</p>
+        </div>
+
+        {!isEmailAccount ? (
+          <p className="rounded-md bg-studio-mist px-3 py-2 text-sm text-studio-slate">
+            {t("passwordSocialOnly")}
+          </p>
+        ) : (
+          <form onSubmit={onChangePassword} className="space-y-4">
+            <PasswordField
+              label={t("currentPassword")}
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              required
+              autoComplete="current-password"
+              placeholder={ta("passwordHint")}
+              clearLabel={ta("clearPassword")}
+              showLabel={ta("showPassword")}
+              hideLabel={ta("hidePassword")}
+            />
+            <PasswordField
+              label={t("newPassword")}
+              value={newPassword}
+              onChange={setNewPassword}
+              required
+              autoComplete="new-password"
+              placeholder={ta("passwordHint")}
+              clearLabel={ta("clearPassword")}
+              showLabel={ta("showPassword")}
+              hideLabel={ta("hidePassword")}
+            />
+            <PasswordField
+              label={t("confirmPassword")}
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              required
+              autoComplete="new-password"
+              placeholder={ta("passwordHint")}
+              clearLabel={ta("clearPassword")}
+              showLabel={ta("showPassword")}
+              hideLabel={ta("hidePassword")}
+            />
+
+            {passwordError && (
+              <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
+                {passwordError}
+              </p>
+            )}
+            {passwordSaved && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-md border border-pink-deep/30 bg-pink-soft/40 px-4 py-3 text-sm font-semibold text-studio-charcoal"
+              >
+                {t("passwordSaved")}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={passwordSubmitting}
+              className="w-full rounded-md border border-studio-charcoal/20 bg-white px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-studio-mist disabled:opacity-60"
+            >
+              {passwordSubmitting ? t("passwordSaving") : t("passwordChange")}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
