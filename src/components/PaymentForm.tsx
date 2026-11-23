@@ -165,7 +165,7 @@ export default function PaymentForm({ orderId }: Props) {
     const origin = window.location.origin;
     const localePrefix =
       typeof window !== "undefined"
-        ? window.location.pathname.match(/^\/(en|ja|zh)(?=\/|$)/)?.[0] || ""
+        ? window.location.pathname.match(/^\/(en|ja)(?=\/|$)/)?.[0] || ""
         : "";
     const guestQ = guestToken
       ? `?guest=${encodeURIComponent(guestToken)}`

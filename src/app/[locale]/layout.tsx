@@ -36,12 +36,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const messages = await getMessages();
 
-  const fontClass =
-    locale === "ja"
-      ? "font-jp"
-      : locale === "zh"
-        ? "font-sc"
-        : "font-kr";
+  const fontClass = locale === "ja" ? "font-jp" : "font-kr";
 
   return (
     <div lang={locale} className={`font-sans ${fontClass} min-h-screen`}>

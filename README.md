@@ -8,11 +8,11 @@
 |------|------|
 | Frontend | Next.js 14 · React · TypeScript · Tailwind · next-intl |
 | Backend | Python · FastAPI · SQLite · JWT |
-| i18n | 한국어(기본) · English · 日本語 · 中文 |
+| i18n | 한국어(기본) · English · 日本語 |
 | 연동 | REST (`/api/products`, `/api/auth`, `/api/cart`, `/api/orders`) |
 
-언어 파일: `messages/{ko,en,ja,zh}.json`  
-기본 로케일 `ko`는 URL 접두사 없음 (`/`). 그 외는 `/en`, `/ja`, `/zh`.
+언어 파일: `messages/{ko,en,ja}.json`  
+기본 로케일 `ko`는 URL 접두사 없음 (`/`). 그 외는 `/en`, `/ja`.
 
 ## 컨셉
 

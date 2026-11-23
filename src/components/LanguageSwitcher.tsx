@@ -7,7 +7,6 @@ const labels: Record<Locale, string> = {
   ko: "한국어",
   en: "EN",
   ja: "日本語",
-  zh: "中文",
 };
 
 type Props = {
