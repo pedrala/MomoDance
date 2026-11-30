@@ -42,7 +42,7 @@ export default function Header() {
   }, [user]);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-20 bg-studio-black">
+    <header className="fixed inset-x-0 top-0 z-50 bg-studio-black">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 md:px-8">
         <Link
           href="/"
