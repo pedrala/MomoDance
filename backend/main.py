@@ -6,9 +6,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from data.products import get_all, get_by_id, get_by_slug
-from database import Base, engine, ensure_schema
+from database import Base, SessionLocal, engine, ensure_schema
 from photos import ensure_upload_dir
 from routers import auth_router, cart_router, orders_router, tryon_router, wishlist_router
+from seed import (
+    get_product_by_slug_from_db,
+    get_product_from_db,
+    list_products_from_db,
+    seed_products,
+)
 from tryon.storage import ensure_tryon_upload_dir
 
 
@@ -34,6 +40,12 @@ Base.metadata.create_all(bind=engine)
 ensure_schema()
 ensure_upload_dir()
 ensure_tryon_upload_dir()
+
+_db = SessionLocal()
+try:
+    seed_products(_db)
+finally:
+    _db.close()
 
 app = FastAPI(
     title="momodance API",
@@ -84,6 +96,13 @@ def list_products(
         description="상의|하의|세트|잡화|오버핏|트레이닝룩",
     ),
 ) -> list[dict]:
+    db = SessionLocal()
+    try:
+        products = list_products_from_db(db, category)
+        if products:
+            return products
+    finally:
+        db.close()
     products = get_all()
     if category:
         products = [p for p in products if p["category"] == category]
@@ -92,7 +111,13 @@ def list_products(
 
 @app.get("/api/products/by-slug/{slug}")
 def product_by_slug(slug: str) -> dict:
-    product = get_by_slug(slug)
+    db = SessionLocal()
+    try:
+        product = get_product_by_slug_from_db(db, slug)
+    finally:
+        db.close()
+    if not product:
+        product = get_by_slug(slug)
     if not product:
         raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     return product
@@ -100,7 +125,13 @@ def product_by_slug(slug: str) -> dict:
 
 @app.get("/api/products/{product_id}")
 def product_detail(product_id: int) -> dict:
-    product = get_by_id(product_id)
+    db = SessionLocal()
+    try:
+        product = get_product_from_db(db, product_id)
+    finally:
+        db.close()
+    if not product:
+        product = get_by_id(product_id)
     if not product:
         raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
     return product

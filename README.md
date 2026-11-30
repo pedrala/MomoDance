@@ -65,21 +65,23 @@ npm run dev
 
 ### A. Railway (FastAPI → `api.momodance.shop`)
 
-1. [railway.app](https://railway.app)에서 New Project → Deploy from GitHub → `pedrala/MomoStation`
+1. [railway.app](https://railway.app)에서 New Project → Deploy from GitHub → `pedrala/MomoDance`
 2. **Root Directory** 를 `backend` 로 설정
-3. Variables:
+3. **Add Plugin → PostgreSQL** (권장). Variables에 `DATABASE_URL`이 자동으로 붙습니다.
+4. Variables:
 
 | Key | Value |
 |-----|--------|
 | `MOMODANCE_FRONTEND_URL` | `https://momodance.shop` |
 | `MOMODANCE_API_URL` | `https://api.momodance.shop` |
 | `MOMODANCE_SECRET` | 긴 랜덤 문자열 |
+| `DATABASE_URL` | Postgres 플러그인이 주입 (없으면 로컬 SQLite) |
 | `PORT` | Railway가 자동 주입 (직접 넣지 않아도 됨) |
 
-4. Settings → Networking → Generate Domain 후, 커스텀 도메인 `api.momodance.shop` 추가
-5. Health: `https://api.momodance.shop/health` → `{"status":"ok"}`
+5. Settings → Networking → Generate Domain 후, 커스텀 도메인 `api.momodance.shop` 추가
+6. Health: `https://api.momodance.shop/health` → `{"status":"ok"}`
 
-참고: SQLite는 디스크가 휘발성일 수 있습니다. 트래픽이 생기면 Postgres로 이전하세요.
+앱 기동 시 상품 카탈로그가 DB에 시드됩니다. 상품 이미지 파일은 Next.js `public/products/` 에 있으며 Vercel이 서빙합니다.
 
 ### B. Vercel (Next.js → `momodance.shop`)
 

@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "slug": "overfit-tee-black",
+    "name": "오버핏 댄스 티",
+    "category": "상의",
+    "price": 29000,
+    "colors": [
+      "블랙",
+      "화이트",
+      "핑크"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "평소보다 한 치수 업 추천",
+    "size_up": true,
+    "summary": "팔 올려도 안 딸리는 수업용 오버핏 티셔츠",
+    "description": "스트릿·방송댄스 수업용으로 만든 오버핏 티셔츠예요. 면 혼방 원단이라 땀 흡수와 통기가 좋고, 암스·웨이브 동작에도 소매가 잘 따라오지 않도록 어깨와 암홀 여유를 넉넉히 잡았어요. 평소 옷보다 한 치수 크게 입는 걸 추천합니다.",
+    "fabric": "면 65% · 폴리에스터 35%",
+    "image": "/products/street-denim-look.jpg",
+    "gallery": [
+      "/products/street-denim-look.jpg"
+    ],
+    "look_tag": "월수금 기본셋"
+  },
+  {
+    "id": 7,
+    "slug": "class-set-basic",
+    "name": "수업룩 베이직 세트",
+    "category": "세트",
+    "price": 62000,
+    "colors": [
+      "블랙",
+      "핑크"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "세트 기준 한 치수 업 추천",
+    "size_up": true,
+    "summary": "오버핏 티 + 조거 — 코디 고민 없을 때",
+    "description": "취미 수강생이 가장 많이 고르는 수업용 세트예요. 오버핏 티와 스트레치 조거를 맞춰 구성했고, 둘 다 댄스 여유핏이라 사이즈는 평소보다 한 치수 크게 고르면 됩니다. 월·수·금 정규 수업룩으로 바로 입을 수 있어요.",
+    "fabric": "상의 면혼방 · 하의 폴리·스판",
+    "image": "/products/studio-gray-set.jpg",
+    "gallery": [
+      "/products/studio-gray-set.jpg"
+    ],
+    "look_tag": "월수금 기본셋"
+  },
+  {
+    "id": 15,
+    "slug": "khaki-cargo-street-look",
+    "name": "카키 루즈 카고 룩",
+    "category": "오버핏",
+    "price": 54000,
+    "colors": [
+      "카키",
+      "블랙"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "루즈 카고 — 평소 +1 사이즈",
+    "size_up": true,
+    "summary": "골지 탱크와 맞춘 오버사이즈 카고",
+    "description": "블랙 골지 탱크에 올리브 카키 카고를 맞춘 스트릿 연습룩이에요. 허벅지·밑단 여유가 커서 턴과 스텝이 답답하지 않고, 드로스트링으로 웨이스트를 조절할 수 있어요. 모자까지 얹으면 바로 수업·외출 겸용 코디가 됩니다.",
+    "fabric": "면 · 나일론 혼방",
+    "image": "/products/khaki-cargo-look.jpg",
+    "gallery": [
+      "/products/khaki-cargo-look.jpg"
+    ],
+    "look_tag": "카고 스트릿"
+  },
+  {
+    "id": 16,
+    "slug": "metallic-track-set",
+    "name": "메탈릭 트랙 세트",
+    "category": "트레이닝룩",
+    "price": 108000,
+    "colors": [
+      "실버",
+      "그레이"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "세트 기준 한 치수 업 추천",
+    "size_up": true,
+    "summary": "크롭 윈드브레이커 + 와이드 트랙 팬츠",
+    "description": "메탈릭 그레이 크롭 자켓과 와이드 트랙 팬츠를 맞춘 트레이닝 세트예요. 가벼운 나일론 감이라 워밍업·이동용으로 편하고, 화이트 파이핑이 연습실에서도 포인트가 돼요. 둘 다 여유핏이라 평소보다 한 치수 크게 고르면 춤추기 좋습니다.",
+    "fabric": "나일론 · 폴리에스터",
+    "image": "/products/metallic-track-set.jpg",
+    "gallery": [
+      "/products/metallic-track-set.jpg"
+    ],
+    "look_tag": "트랙 트레이닝"
+  },
+  {
+    "id": 17,
+    "slug": "black-cargo-street-look",
+    "name": "블랙 카고 스트릿 룩",
+    "category": "오버핏",
+    "price": 56000,
+    "colors": [
+      "블랙"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "루즈핏 — 평소 +1 사이즈",
+    "size_up": true,
+    "summary": "크롭 집업과 블랙 와이드 카고",
+    "description": "크롭 집업 위에 블랙 오버사이즈 카고를 올린 올블랙 스트릿 룩이에요. 카고 실루엣이 넓어서 그라운드 동작에도 여유가 있고, 그래픽 디테일이 거울 앞에서 포인트가 됩니다. 연습실·외출 모두 소화하는 기본 오버핏 코디입니다.",
+    "fabric": "면 · 폴리에스터",
+    "image": "/products/black-cargo-street.jpg",
+    "gallery": [
+      "/products/black-cargo-street.jpg"
+    ],
+    "look_tag": "카고 스트릿"
+  },
+  {
+    "id": 18,
+    "slug": "lavender-zip-short-set",
+    "name": "라벤더 집업 숏 세트",
+    "category": "세트",
+    "price": 72000,
+    "colors": [
+      "라벤더",
+      "그레이"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "세트 기준 한 치수 업 추천",
+    "size_up": true,
+    "summary": "라이트 집업 + 와이드 스웻 숏",
+    "description": "라벤더 라이트 집업과 그레이 와이드 스웻 숏을 맞춘 세트예요. 얇은 집업이라 스튜디오 안에서도 걸치기 편하고, 무릎 아래 기장의 숏이 다리 라인을 살려줘요. 비니나 레그워머와 레이어드하면 연습실 포인트 룩이 됩니다.",
+    "fabric": "면 혼방 · 스웻",
+    "image": "/products/lavender-zip-short.jpg",
+    "gallery": [
+      "/products/lavender-zip-short.jpg"
+    ],
+    "look_tag": "라벤더 레이어"
+  },
+  {
+    "id": 19,
+    "slug": "lavender-longsleeve-wide-look",
+    "name": "라벤더 롱슬리브 와이드 룩",
+    "category": "오버핏",
+    "price": 48000,
+    "colors": [
+      "라벤더",
+      "화이트"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "오버핏 — 한 치수 업 추천",
+    "size_up": true,
+    "summary": "그래픽 롱슬리브와 화이트 벌룬 팬츠",
+    "description": "연라벤더 롱슬리브에 화이트 와이드 스웻팬츠를 맞춘 오버핏 룩이에요. 벌룬 실루엣이 턴할 때 라인을 예쁘게 살리고, 면 혼방이라 땀이 차도 쾌적해요. 비니만 얹어도 완성도 높은 수업·외출 코디가 됩니다.",
+    "fabric": "면 · 폴리에스터",
+    "image": "/products/lavender-longsleeve-wide.jpg",
+    "gallery": [
+      "/products/lavender-longsleeve-wide.jpg"
+    ],
+    "look_tag": "라벤더 레이어"
+  },
+  {
+    "id": 20,
+    "slug": "lavender-wide-pants",
+    "name": "라벤더 와이드 팬츠",
+    "category": "하의",
+    "price": 46000,
+    "colors": [
+      "라벤더",
+      "퍼플"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "와이드 — 평소 +1 사이즈",
+    "size_up": true,
+    "summary": "볼륨감 있는 라벤더 와이드",
+    "description": "더스티 라벤더 톤의 오버사이즈 와이드 팬츠예요. 밴딩 웨이스트와 드로스트링으로 핏을 조절하고, 허벅지 로고·사이드 디테일이 스트릿 포인트를 줘요. 메시·크롭 상의와 매치하면 연습실 룩이 바로 완성됩니다.",
+    "fabric": "면 60% · 폴리에스터 40%",
+    "image": "/products/lavender-wide-pants.jpg",
+    "gallery": [
+      "/products/lavender-wide-pants.jpg"
+    ],
+    "look_tag": "라벤더 레이어"
+  },
+  {
+    "id": 21,
+    "slug": "leopard-wide-sweatpants",
+    "name": "레오파드 와이드 스웻팬츠",
+    "category": "하의",
+    "price": 49000,
+    "colors": [
+      "레오파드",
+      "브라운"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "와이드 — 한 치수 업 추천",
+    "size_up": true,
+    "summary": "패턴이 포인트인 벌룬 스웻팬츠",
+    "description": "다크 레오파드 패턴의 와이드 스웻팬츠예요. 밑단 그래픽이 다리 라인을 살리고, 플리스 감으로 체온 유지도 괜찮아요. 블랙 메시·크롭 상의와 레이어드하면 연습실에서도 존재감 있는 하의입니다.",
+    "fabric": "폴리에스터 · 면 혼방",
+    "image": "/products/leopard-wide-pants.jpg",
+    "gallery": [
+      "/products/leopard-wide-pants.jpg"
+    ],
+    "look_tag": "패턴 와이드"
+  },
+  {
+    "id": 22,
+    "slug": "camo-wide-pants",
+    "name": "카모 와이드 팬츠",
+    "category": "하의",
+    "price": 47000,
+    "colors": [
+      "카모",
+      "올리브"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "와이드 — 평소 +1 사이즈",
+    "size_up": true,
+    "summary": "우드랜드 카모의 오버사이즈 팬츠",
+    "description": "클래식 우드랜드 카모의 와이드 팬츠예요. 긴 드로스트링과 밑단 그래픽이 스트릿 무드를 살리고, 여유 실루엣이라 스텝·턴이 편해요. 크롭 니트나 볼레로와 매치하면 연습실 포인트 코디가 됩니다.",
+    "fabric": "면 · 폴리에스터",
+    "image": "/products/camo-wide-pants.jpg",
+    "gallery": [
+      "/products/camo-wide-pants.jpg"
+    ],
+    "look_tag": "패턴 와이드"
+  },
+  {
+    "id": 23,
+    "slug": "moonstar-training-set",
+    "name": "문스타 트레이닝 세트",
+    "category": "트레이닝룩",
+    "price": 118000,
+    "colors": [
+      "오트밀",
+      "블랙"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "세트 기준 한 치수 업 추천",
+    "size_up": true,
+    "summary": "쿼터집 + 와이드 팬츠 — 문·별 그래픽",
+    "description": "쿼터집 스웨트와 와이드 팬츠를 맞춘 트레이닝 세트예요. 문·별 그래픽이 허벅지에 들어가 연습실에서도 티가 나고, 오트밀·블랙 두 컬러로 맞춰 입을 수 있어요. 워밍업부터 수업·외출까지 한 세트로 해결됩니다.",
+    "fabric": "면 혼방 스웨트",
+    "image": "/products/moonstar-training-set.jpg",
+    "gallery": [
+      "/products/moonstar-training-set.jpg"
+    ],
+    "look_tag": "트랙 트레이닝"
+  },
+  {
+    "id": 24,
+    "slug": "slate-cargo-street-look",
+    "name": "슬레이트 카고 룩",
+    "category": "오버핏",
+    "price": 52000,
+    "colors": [
+      "슬레이트",
+      "블루그레이"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "루즈 카고 — 평소 +1 사이즈",
+    "size_up": true,
+    "summary": "화이트 티와 맞춘 블루그레이 카고",
+    "description": "심플 화이트 티에 슬레이트 블루 카고를 맞춘 미니멀 스트릿 룩이에요. 와이드 카고 실루엣이 움직임을 방해하지 않고, 캡만 얹어도 연습실 코디가 완성돼요. 데일리·수업 겸용으로 부담 없이 입기 좋습니다.",
+    "fabric": "면 · 나일론",
+    "image": "/products/slate-cargo-look.jpg",
+    "gallery": [
+      "/products/slate-cargo-look.jpg"
+    ],
+    "look_tag": "카고 스트릿"
+  },
+  {
+    "id": 25,
+    "slug": "a20-neon-racing-jacket",
+    "name": "A20-NEON 레이싱 크롭 자켓",
+    "category": "K팝 댄스웨어",
+    "price": 89000,
+    "colors": [
+      "화이트·블랙"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "size_tip": "댄스 여유핏 — 한 치수 업 추천",
+    "size_up": true,
+    "summary": "A20-NEON 컨셉 — 레이싱 그래픽 크롭 자켓",
+    "description": "A20-NEON 컨셉을 그대로 담은 K-pop 댄스웨어 크롭 자켓이에요. 화이트·블랙 컬러 블록과 볼드 레이싱 그래픽이 무대·연습실에서 바로 눈에 띄고, 크롭 기장으로 암스·웨이브 동작이 편합니다. NEON 무드의 스트릿 댄스 룩을 완성하고 싶을 때 첫 번째로 고르세요.",
+    "fabric": "합성 가죽 · 폴리에스터 안감",
+    "image": "/products/a20-neon-racing-jacket.jpg",
+    "gallery": [
+      "/products/a20-neon-racing-jacket.jpg"
+    ],
+    "look_tag": "A20-NEON"
+  }
+]

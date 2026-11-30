@@ -1,0 +1,77 @@
+"""Seed / upsert product catalog into the database."""
+
+from __future__ import annotations
+
+import json
+
+from sqlalchemy.orm import Session
+
+from data.products import PRODUCTS
+from models import Product
+
+
+def product_to_dict(row: Product) -> dict:
+    return {
+        "id": row.id,
+        "slug": row.slug,
+        "name": row.name,
+        "category": row.category,
+        "price": row.price,
+        "colors": json.loads(row.colors_json or "[]"),
+        "sizes": json.loads(row.sizes_json or "[]"),
+        "size_tip": row.size_tip,
+        "size_up": bool(row.size_up),
+        "summary": row.summary,
+        "description": row.description,
+        "fabric": row.fabric,
+        "image": row.image,
+        "gallery": json.loads(row.gallery_json or "[]"),
+        "look_tag": row.look_tag,
+    }
+
+
+def seed_products(db: Session) -> int:
+    count = 0
+    for item in PRODUCTS:
+        row = db.query(Product).filter(Product.id == item["id"]).first()
+        payload = {
+            "slug": item["slug"],
+            "name": item["name"],
+            "category": item["category"],
+            "price": int(item["price"]),
+            "colors_json": json.dumps(item.get("colors") or [], ensure_ascii=False),
+            "sizes_json": json.dumps(item.get("sizes") or [], ensure_ascii=False),
+            "size_tip": item.get("size_tip") or "",
+            "size_up": bool(item.get("size_up", True)),
+            "summary": item.get("summary") or "",
+            "description": item.get("description") or "",
+            "fabric": item.get("fabric") or "",
+            "image": item["image"],
+            "gallery_json": json.dumps(item.get("gallery") or [], ensure_ascii=False),
+            "look_tag": item.get("look_tag"),
+        }
+        if row is None:
+            db.add(Product(id=item["id"], **payload))
+        else:
+            for key, value in payload.items():
+                setattr(row, key, value)
+        count += 1
+    db.commit()
+    return count
+
+
+def list_products_from_db(db: Session, category: str | None = None) -> list[dict]:
+    query = db.query(Product).order_by(Product.id.asc())
+    if category:
+        query = query.filter(Product.category == category)
+    return [product_to_dict(row) for row in query.all()]
+
+
+def get_product_from_db(db: Session, product_id: int) -> dict | None:
+    row = db.query(Product).filter(Product.id == product_id).first()
+    return product_to_dict(row) if row else None
+
+
+def get_product_by_slug_from_db(db: Session, slug: str) -> dict | None:
+    row = db.query(Product).filter(Product.slug == slug).first()
+    return product_to_dict(row) if row else None

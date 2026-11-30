@@ -1,14 +1,29 @@
+import os
 from pathlib import Path
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DB_PATH = Path(__file__).resolve().parent / "momodance.db"
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+
+
+def _database_url() -> str:
+    url = (os.getenv("DATABASE_URL") or "").strip()
+    if url:
+        # Railway sometimes provides postgres:// — SQLAlchemy wants postgresql://
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url[len("postgres://") :]
+        return url
+    return f"sqlite:///{DB_PATH}"
+
+
+DATABASE_URL = _database_url()
+IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False},
+    connect_args={"check_same_thread": False} if IS_SQLITE else {},
+    pool_pre_ping=not IS_SQLITE,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -18,7 +33,10 @@ class Base(DeclarativeBase):
 
 
 def ensure_schema() -> None:
-    """Add new columns to existing SQLite DBs (create_all won't alter)."""
+    """SQLite-only column patches (create_all won't alter existing tables)."""
+    if not IS_SQLITE:
+        return
+
     with engine.begin() as conn:
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
         columns = {row[1] for row in rows}
@@ -58,11 +76,9 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE orders ADD COLUMN kakao_tid VARCHAR(64)")
                 )
-            # refresh after possible ALTER
             order_rows = conn.execute(text("PRAGMA table_info(orders)")).fetchall()
             order_cols = {row[1]: row for row in order_rows}
             user_id_col = order_cols.get("user_id")
-            # SQLite: rebuild when user_id is NOT NULL so guest orders can omit it
             if user_id_col is not None and int(user_id_col[3]) == 1:
                 conn.execute(text("PRAGMA foreign_keys=OFF"))
                 conn.execute(

@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     ForeignKey,
     Integer,
@@ -11,6 +12,28 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
+
+
+class Product(Base):
+    """Catalog products (seeded from data/products.py). Images live on the Next.js CDN."""
+
+    __tablename__ = "products"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(40), index=True)
+    price: Mapped[int] = mapped_column(Integer)
+    colors_json: Mapped[str] = mapped_column(Text, default="[]")
+    sizes_json: Mapped[str] = mapped_column(Text, default="[]")
+    size_tip: Mapped[str] = mapped_column(String(255), default="")
+    size_up: Mapped[bool] = mapped_column(Boolean, default=True)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    fabric: Mapped[str] = mapped_column(String(255), default="")
+    image: Mapped[str] = mapped_column(String(500))
+    gallery_json: Mapped[str] = mapped_column(Text, default="[]")
+    look_tag: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
 
 class User(Base):
