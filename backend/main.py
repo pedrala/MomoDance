@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -9,6 +10,25 @@ from database import Base, engine, ensure_schema
 from photos import ensure_upload_dir
 from routers import auth_router, cart_router, orders_router, tryon_router, wishlist_router
 from tryon.storage import ensure_tryon_upload_dir
+
+
+def cors_origins() -> list[str]:
+    """Local + production frontends. Extra origins via MOMODANCE_CORS_ORIGINS (comma-separated)."""
+    origins = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "https://momodance.shop",
+        "https://www.momodance.shop",
+    ]
+    frontend = (os.getenv("MOMODANCE_FRONTEND_URL") or "").strip().rstrip("/")
+    if frontend and frontend not in origins:
+        origins.append(frontend)
+    for part in (os.getenv("MOMODANCE_CORS_ORIGINS") or "").split(","):
+        origin = part.strip().rstrip("/")
+        if origin and origin not in origins:
+            origins.append(origin)
+    return origins
+
 
 Base.metadata.create_all(bind=engine)
 ensure_schema()
@@ -23,10 +43,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

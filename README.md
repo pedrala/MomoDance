@@ -58,3 +58,52 @@ npm run dev
 
 - App: http://localhost:3000
 - API base: `NEXT_PUBLIC_API_URL` in `.env.local` (default `http://127.0.0.1:8000`)
+
+## 배포 (momodance.shop)
+
+도메인만으로는 앱이 뜨지 않습니다. **프론트=Vercel**, **백엔드=Railway**, **DNS=GoDaddy** 를 연결합니다.
+
+### A. Railway (FastAPI → `api.momodance.shop`)
+
+1. [railway.app](https://railway.app)에서 New Project → Deploy from GitHub → `pedrala/MomoStation`
+2. **Root Directory** 를 `backend` 로 설정
+3. Variables:
+
+| Key | Value |
+|-----|--------|
+| `MOMODANCE_FRONTEND_URL` | `https://momodance.shop` |
+| `MOMODANCE_API_URL` | `https://api.momodance.shop` |
+| `MOMODANCE_SECRET` | 긴 랜덤 문자열 |
+| `PORT` | Railway가 자동 주입 (직접 넣지 않아도 됨) |
+
+4. Settings → Networking → Generate Domain 후, 커스텀 도메인 `api.momodance.shop` 추가
+5. Health: `https://api.momodance.shop/health` → `{"status":"ok"}`
+
+참고: SQLite는 디스크가 휘발성일 수 있습니다. 트래픽이 생기면 Postgres로 이전하세요.
+
+### B. Vercel (Next.js → `momodance.shop`)
+
+1. [vercel.com](https://vercel.com) → Import `pedrala/MomoStation`
+2. Framework: Next.js (루트 그대로)
+3. Environment Variable:
+
+| Key | Value |
+|-----|--------|
+| `NEXT_PUBLIC_API_URL` | `https://api.momodance.shop` |
+
+4. Deploy 후 Domains에 `momodance.shop`, `www.momodance.shop` 추가
+
+### C. GoDaddy DNS
+
+DNS 관리에서 Vercel / Railway가 안내하는 레코드를 넣습니다. 예시:
+
+| Type | Name | Value |
+|------|------|--------|
+| A 또는 CNAME | `@` | Vercel 안내 값 |
+| CNAME | `www` | `cname.vercel-dns.com` (Vercel 안내) |
+| CNAME | `api` | Railway가 준 `*.up.railway.app` 호스트 |
+
+전파 후:
+
+- https://momodance.shop
+- https://api.momodance.shop/health
