@@ -64,6 +64,8 @@ export default function CheckoutForm() {
     );
   }
 
+  // Capture after null-check so nested handlers keep a non-null Cart type.
+  const activeCart = cart;
   const isGuest = !user;
   const needsUsualSize = isGuest || !user.usual_size;
 
@@ -91,7 +93,7 @@ export default function CheckoutForm() {
           address_detail: addressDetail,
           memo,
           usual_size: usualSize,
-          items: cart.items.map((item) => ({
+          items: activeCart.items.map((item) => ({
             product_id: item.product_id,
             size: item.size,
             color: item.color,
@@ -265,7 +267,7 @@ export default function CheckoutForm() {
             {t("items")}
           </p>
           <ul className="space-y-3">
-            {cart.items.map((item) => (
+            {activeCart.items.map((item) => (
               <li key={item.id} className="flex gap-3">
                 <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-studio-mist">
                   <Image
@@ -292,7 +294,7 @@ export default function CheckoutForm() {
             <div className="flex justify-between text-sm">
               <span className="text-studio-slate">{t("totalDue")}</span>
               <span className="font-display text-xl font-bold">
-                {formatPrice(cart.total_price)}
+                {formatPrice(activeCart.total_price)}
               </span>
             </div>
             <button

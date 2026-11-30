@@ -1,3 +1,4 @@
+import catalog from "@/data/catalog.json";
 import type {
   AuthProvider,
   AuthResponse,
@@ -65,13 +66,34 @@ async function apiFetch<T>(
   return res.json() as Promise<T>;
 }
 
-export function getProducts(category?: string): Promise<Product[]> {
-  const query = category ? `?category=${encodeURIComponent(category)}` : "";
-  return apiFetch<Product[]>(`/api/products${query}`);
+function catalogProducts(category?: string): Product[] {
+  const items = catalog as Product[];
+  if (!category) return items;
+  return items.filter((p) => p.category === category);
 }
 
-export function getProduct(id: number): Promise<Product> {
-  return apiFetch<Product>(`/api/products/${id}`);
+function catalogProduct(id: number): Product | undefined {
+  return (catalog as Product[]).find((p) => p.id === id);
+}
+
+/** Prefer live API; fall back to bundled catalog so images/products work without backend. */
+export async function getProducts(category?: string): Promise<Product[]> {
+  const query = category ? `?category=${encodeURIComponent(category)}` : "";
+  try {
+    return await apiFetch<Product[]>(`/api/products${query}`);
+  } catch {
+    return catalogProducts(category);
+  }
+}
+
+export async function getProduct(id: number): Promise<Product> {
+  try {
+    return await apiFetch<Product>(`/api/products/${id}`);
+  } catch {
+    const product = catalogProduct(id);
+    if (!product) throw new Error("상품을 찾을 수 없습니다.");
+    return product;
+  }
 }
 
 export function signup(input: {

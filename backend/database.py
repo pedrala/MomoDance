@@ -69,11 +69,9 @@ def ensure_schema() -> None:
                 conn.execute(
                     text("ALTER TABLE orders ADD COLUMN kakao_tid VARCHAR(64)")
                 )
-            # refresh after possible ALTER
             order_rows = conn.execute(text("PRAGMA table_info(orders)")).fetchall()
             order_cols = {row[1]: row for row in order_rows}
             user_id_col = order_cols.get("user_id")
-            # SQLite: rebuild when user_id is NOT NULL so guest orders can omit it
             if user_id_col is not None and int(user_id_col[3]) == 1:
                 conn.execute(text("PRAGMA foreign_keys=OFF"))
                 conn.execute(
