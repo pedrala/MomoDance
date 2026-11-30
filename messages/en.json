@@ -245,6 +245,13 @@
         "size_tip": "Dance ease — size up one",
         "description": "A K-pop dancewear crop jacket built around the A20-NEON concept. White–black color blocking and bold racing graphics pop on stage and in the studio; the crop length keeps arms and waves free. Start here when you want that NEON street-dance energy.",
         "fabric": "Faux leather · polyester lining"
+      },
+      "26": {
+        "name": "Khaki graphic cargo look",
+        "summary": "Black tank with wide graphic cargo pants",
+        "size_tip": "Loose cargo — size up +1",
+        "description": "An oversized street look pairing a black scoop-neck tank with khaki wide cargo pants. Flap pockets and a graphic detail stand out in the studio, with roomy hems for steps and turns. Drawstring waist adjusts the fit for class and everyday wear.",
+        "fabric": "Cotton · nylon blend"
       }
     },
     "autoSizeHint": "Based on usual {usual}, recommended: {recommended}"
@@ -279,7 +286,9 @@
     "tip3": "Leggings / bikers → usual or stretch fit",
     "footer": "Comfort for arms-up and turns beats a mirror-only slim fit.",
     "chartTitle": "Size chart",
-    "chartAlt": "US / international size chart"
+    "chartAlt": "US / international size chart",
+    "openGuide": "Size guide",
+    "closeGuide": "Close"
   },
   "auth": {
     "loginTitle": "Log in",

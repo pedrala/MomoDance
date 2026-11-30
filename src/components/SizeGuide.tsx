@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 const sizes = ["XS", "S", "M", "L", "XL"] as const;
@@ -24,10 +24,25 @@ const SIZE_CHART_BY_LOCALE: Record<string, string> = {
 export default function SizeGuide() {
   const t = useTranslations("sizeGuide");
   const locale = useLocale();
+  const titleId = useId();
   const [usual, setUsual] = useState<Size>("M");
+  const [chartOpen, setChartOpen] = useState(false);
   const recommended = nextSize[usual];
-  const chartSrc =
-    SIZE_CHART_BY_LOCALE[locale] ?? SIZE_CHART_BY_LOCALE.ko;
+  const chartSrc = SIZE_CHART_BY_LOCALE[locale] ?? SIZE_CHART_BY_LOCALE.ko;
+
+  useEffect(() => {
+    if (!chartOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setChartOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [chartOpen]);
 
   return (
     <section id="size" className="bg-studio-white px-5 py-20 md:px-8 md:py-28">
@@ -42,7 +57,7 @@ export default function SizeGuide() {
         <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="text-sm font-medium text-studio-charcoal">{t("usual")}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               {sizes.map((size) => (
                 <button
                   key={size}
@@ -57,6 +72,13 @@ export default function SizeGuide() {
                   {size}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setChartOpen(true)}
+                className="rounded-md border border-studio-charcoal/20 bg-pink-soft/50 px-3.5 py-2.5 text-xs font-semibold tracking-wide text-studio-charcoal transition hover:bg-pink-soft sm:text-sm"
+              >
+                {t("openGuide")}
+              </button>
             </div>
 
             <div className="mt-8 border-l-2 border-pink-soft pl-5">
@@ -89,25 +111,51 @@ export default function SizeGuide() {
             </p>
           </div>
         </div>
+      </div>
 
-        <div className="mt-14">
-          <h3 className="font-display text-lg font-semibold text-studio-charcoal">
-            {t("chartTitle")}
-          </h3>
-          <div className="relative mt-4 w-full overflow-hidden bg-studio-mist/40">
-            <Image
-              key={chartSrc}
-              src={chartSrc}
-              alt={t("chartAlt")}
-              width={1536}
-              height={1024}
-              className="h-auto w-full object-contain"
-              sizes="(max-width: 1152px) 100vw, 1152px"
-              priority={false}
-            />
+      {chartOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-studio-charcoal/55 p-4"
+          role="presentation"
+          onClick={() => setChartOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            className="relative max-h-[90vh] w-full max-w-4xl overflow-auto bg-studio-white shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-studio-lavender/40 bg-studio-white px-4 py-3">
+              <h3
+                id={titleId}
+                className="font-display text-base font-semibold text-studio-charcoal"
+              >
+                {t("chartTitle")}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setChartOpen(false)}
+                className="rounded-md px-3 py-1.5 text-sm font-semibold text-studio-slate transition hover:bg-studio-mist hover:text-studio-charcoal"
+              >
+                {t("closeGuide")}
+              </button>
+            </div>
+            <div className="bg-studio-mist/30 p-3 sm:p-4">
+              <Image
+                key={chartSrc}
+                src={chartSrc}
+                alt={t("chartAlt")}
+                width={1536}
+                height={1024}
+                className="h-auto w-full object-contain"
+                sizes="(max-width: 896px) 100vw, 896px"
+                priority
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

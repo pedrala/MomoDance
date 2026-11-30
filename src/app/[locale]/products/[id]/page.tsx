@@ -40,6 +40,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const localized = localizeProduct(product, t);
   const relatedLocalized = related.map((p) => localizeProduct(p, t));
+  const detailImages = localized.gallery.filter((src) => src !== localized.image);
 
   return (
     <main>
@@ -74,24 +75,6 @@ export default async function ProductDetailPage({ params }: Props) {
                 />
                 <WishlistHeart productId={product.id} />
               </div>
-              {localized.gallery.length > 1 && (
-                <div className="grid grid-cols-2 gap-3">
-                  {localized.gallery.slice(0, 2).map((src) => (
-                    <div
-                      key={src}
-                      className="relative aspect-[4/5] overflow-hidden bg-studio-mist"
-                    >
-                      <Image
-                        src={src}
-                        alt=""
-                        fill
-                        className="object-cover"
-                        sizes="25vw"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="lg:pt-4">
@@ -133,6 +116,26 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
             </div>
           </div>
+
+          {detailImages.length > 0 && (
+            <section className="mt-14 space-y-6">
+              {detailImages.map((src) => (
+                <div
+                  key={src}
+                  className="overflow-hidden bg-studio-mist/30"
+                >
+                  <Image
+                    src={src}
+                    alt={`${localized.name} detail`}
+                    width={1200}
+                    height={2400}
+                    className="h-auto w-full object-contain"
+                    sizes="(max-width: 1152px) 100vw, 1152px"
+                  />
+                </div>
+              ))}
+            </section>
+          )}
 
           {relatedLocalized.length > 0 && (
             <section className="mt-20 border-t border-studio-lavender/50 pt-16">

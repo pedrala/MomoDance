@@ -5,6 +5,8 @@ from typing import Any
 IMG_STUDIO = "/products/studio-gray-set.jpg"
 IMG_STREET = "/products/street-denim-look.jpg"
 IMG_KHAKI_CARGO = "/products/khaki-cargo-look.jpg"
+IMG_KHAKI_GRAPHIC_CARGO = "/products/khaki-graphic-cargo-look.jpg"
+IMG_KHAKI_GRAPHIC_CARGO_DETAIL = "/products/khaki-graphic-cargo-detail.jpg"
 IMG_METALLIC_TRACK = "/products/metallic-track-set.jpg"
 IMG_BLACK_CARGO = "/products/black-cargo-street.jpg"
 IMG_LAV_ZIP = "/products/lavender-zip-short.jpg"
@@ -302,6 +304,28 @@ PRODUCTS: list[dict[str, Any]] = [
         "image": IMG_A20_NEON,
         "gallery": [IMG_A20_NEON],
         "look_tag": "A20-NEON",
+    },
+    {
+        "id": 26,
+        "slug": "khaki-graphic-cargo-look",
+        "name": "카키 그래픽 카고 룩",
+        "category": "오버핏",
+        "price": 55000,
+        "colors": ["카키", "베이지"],
+        "sizes": ["S", "M", "L", "XL"],
+        "size_tip": "루즈 카고 — 평소 +1 사이즈",
+        "size_up": True,
+        "summary": "블랙 탱크와 맞춘 와이드 그래픽 카고",
+        "description": (
+            "블랙 스쿱넥 탱크에 카키 와이드 카고를 맞춘 오버핏 스트릿 룩이에요. "
+            "허벅지 플랩 포켓과 그래픽 포인트가 연습실에서도 티가 나고, "
+            "밑단이 넉넉해 스텝·턴이 답답하지 않아요. "
+            "드로스트링 웨이스트로 핏을 조절해 수업·외출 겸용으로 입기 좋습니다."
+        ),
+        "fabric": "면 · 나일론 혼방",
+        "image": IMG_KHAKI_GRAPHIC_CARGO,
+        "gallery": [IMG_KHAKI_GRAPHIC_CARGO, IMG_KHAKI_GRAPHIC_CARGO_DETAIL],
+        "look_tag": "카고 스트릿",
     },
 ]
 
