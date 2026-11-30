@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from data.products import get_all, get_by_id, get_by_slug
 from paths import DATA_DIR
-from database import Base, engine, ensure_schema
+from database import Base, SessionLocal, engine, ensure_schema
 from photos import ensure_upload_dir
 from routers import auth_router, cart_router, orders_router, tryon_router, wishlist_router
 from seed import (
