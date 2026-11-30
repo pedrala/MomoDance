@@ -9,9 +9,10 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from models import User, UserPhoto
+from paths import DATA_DIR
 from schemas import UserOut, UserPhotoOut
 
-UPLOAD_ROOT = Path(__file__).resolve().parent / "uploads" / "photos"
+UPLOAD_ROOT = DATA_DIR / "uploads" / "photos"
 MAX_PHOTOS = 3
 MAX_BYTES = 5 * 1024 * 1024
 ALLOWED_CONTENT = {

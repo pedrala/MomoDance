@@ -1,29 +1,23 @@
 import os
-from pathlib import Path
+
+from paths import DATA_DIR
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DB_PATH = Path(__file__).resolve().parent / "momodance.db"
-
-
-def _database_url() -> str:
-    url = (os.getenv("DATABASE_URL") or "").strip()
-    if url:
-        # Railway sometimes provides postgres:// — SQLAlchemy wants postgresql://
-        if url.startswith("postgres://"):
-            url = "postgresql://" + url[len("postgres://") :]
-        return url
-    return f"sqlite:///{DB_PATH}"
-
-
-DATABASE_URL = _database_url()
-IS_SQLITE = DATABASE_URL.startswith("sqlite")
+DB_PATH = DATA_DIR / "momodance.db"
+_env_url = (os.getenv("DATABASE_URL") or "").strip()
+if _env_url.startswith("postgres://"):
+    _env_url = "postgresql://" + _env_url[len("postgres://"):]
+if _env_url.startswith("postgresql://"):
+    _env_url = "postgresql+psycopg://" + _env_url[len("postgresql://"):]
+IS_SQLITE = not _env_url
+DATABASE_URL = _env_url or f"sqlite:///{DB_PATH}"
 
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False} if IS_SQLITE else {},
-    pool_pre_ping=not IS_SQLITE,
+    pool_pre_ping=True,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -33,10 +27,9 @@ class Base(DeclarativeBase):
 
 
 def ensure_schema() -> None:
-    """SQLite-only column patches (create_all won't alter existing tables)."""
+    """Add new columns to existing SQLite DBs (create_all won't alter)."""
     if not IS_SQLITE:
-        return
-
+        return  # fresh Postgres schema comes from create_all
     with engine.begin() as conn:
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
         columns = {row[1] for row in rows}
