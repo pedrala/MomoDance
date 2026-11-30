@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import User
 
-SECRET_KEY = os.getenv("MOMOSTATION_SECRET", "momostation-dev-secret-change-me")
+SECRET_KEY = os.getenv("MOMODANCE_SECRET", "momodance-dev-secret-change-me")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_DAYS = 7
 

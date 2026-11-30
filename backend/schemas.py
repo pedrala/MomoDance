@@ -66,6 +66,12 @@ def _empty_to_none(value: str | None) -> str | None:
     return stripped or None
 
 
+class UserPhotoOut(BaseModel):
+    id: int
+    url: str
+    is_profile: bool = False
+
+
 class UserOut(BaseModel):
     id: int
     email: EmailStr
@@ -77,6 +83,9 @@ class UserOut(BaseModel):
     address_detail: str | None = None
     card_number: str | None = None
     card_expiry: str | None = None
+    photos: list[UserPhotoOut] = []
+    profile_photo_url: str | None = None
+    profile_photo_id: int | None = None
 
     model_config = {"from_attributes": True}
 

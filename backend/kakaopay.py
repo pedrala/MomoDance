@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 
-FORCE_DEMO = os.getenv("MOMOSTATION_KAKAOPAY_DEMO", "").lower() in {"1", "true", "yes"}
+FORCE_DEMO = os.getenv("MOMODANCE_KAKAOPAY_DEMO", "").lower() in {"1", "true", "yes"}
 
 READY_URL = "https://kapi.kakao.com/v1/payment/ready"
 APPROVE_URL = "https://kapi.kakao.com/v1/payment/approve"
@@ -63,7 +63,7 @@ def partner_user_id(*, user_id: int | None, guest_token: str | None, order_id: i
 def item_name_for_order(order: Any) -> str:
     items = list(getattr(order, "items", []) or [])
     if not items:
-        return f"MomoStation #{order.id}"
+        return f"momodance #{order.id}"
     first = items[0].name
     if len(items) == 1:
         return first[:100]

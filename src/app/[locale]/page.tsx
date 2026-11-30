@@ -1,8 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import ProductGrid from "@/components/ProductGrid";
-import Shop from "@/components/Shop";
+import CategoryShop from "@/components/CategoryShop";
 import SizeGuide from "@/components/SizeGuide";
 import Footer from "@/components/Footer";
 import { getProducts } from "@/lib/api";
@@ -26,8 +25,7 @@ export default async function Home({ params }: Props) {
     <main>
       <Header />
       <Hero />
-      <ProductGrid id="products" products={products} />
-      <Shop />
+      <CategoryShop id="products" products={products} />
       <SizeGuide />
       <Footer />
     </main>

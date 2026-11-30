@@ -1,7 +1,7 @@
 import secrets
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from auth import (
 from database import get_db
 from models import User
 import oauth
+from photos import delete_user_photo, save_user_photo, set_profile_photo, user_to_out
 from schemas import (
     AuthProviderOut,
     ChangePasswordRequest,
@@ -39,7 +40,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def _token_response(user: User) -> TokenResponse:
     return TokenResponse(
         access_token=create_access_token(user.id),
-        user=UserOut.model_validate(user),
+        user=user_to_out(user),
     )
 
 
@@ -383,8 +384,8 @@ def oauth_demo(body: OAuthDemoRequest, db: Session = Depends(get_db)) -> TokenRe
 
 
 @router.get("/me", response_model=UserOut)
-def me(user: User = Depends(get_current_user)) -> User:
-    return user
+def me(user: User = Depends(get_current_user)) -> UserOut:
+    return user_to_out(user)
 
 
 @router.patch("/me", response_model=UserOut)
@@ -392,7 +393,7 @@ def update_me(
     body: UserProfileUpdate,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> User:
+) -> UserOut:
     data = body.model_dump(exclude_unset=True)
     if "name" in data and data["name"] is not None:
         user.name = data["name"].strip()
@@ -408,4 +409,34 @@ def update_me(
             setattr(user, field, data[field])
     db.commit()
     db.refresh(user)
-    return user
+    return user_to_out(user)
+
+
+@router.post("/photos", response_model=UserOut)
+async def upload_photo(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    updated = await save_user_photo(db, user, file)
+    return user_to_out(updated)
+
+
+@router.delete("/photos/{photo_id}", response_model=UserOut)
+def remove_photo(
+    photo_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    updated = delete_user_photo(db, user, photo_id)
+    return user_to_out(updated)
+
+
+@router.post("/photos/{photo_id}/profile", response_model=UserOut)
+def choose_profile_photo(
+    photo_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    updated = set_profile_photo(db, user, photo_id)
+    return user_to_out(updated)

@@ -1,4 +1,4 @@
-# MomoStation
+# momodance
 
 취미 수강생을 위한 스트릿·방송댄스 연습실룩 쇼핑몰.
 

@@ -31,6 +31,8 @@ class User(Base):
     # 데모용 저장된 카드 (CVC는 저장하지 않음)
     card_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
     card_expiry: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    # 가상 피팅용 개인 사진 중 프로필로 선택한 사진
+    profile_photo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     cart_items: Mapped[list["CartItem"]] = relationship(
@@ -45,6 +47,26 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+    photos: Mapped[list["UserPhoto"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="UserPhoto.id",
+    )
+    tryon_jobs: Mapped[list["TryOnJob"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class UserPhoto(Base):
+    __tablename__ = "user_photos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship(back_populates="photos")
 
 
 class CartItem(Base):
@@ -129,3 +151,26 @@ class OrderItem(Base):
     quantity: Mapped[int] = mapped_column(Integer)
 
     order: Mapped["Order"] = relationship(back_populates="items")
+
+
+class TryOnJob(Base):
+    __tablename__ = "tryon_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(Integer, index=True)
+    photo_id: Mapped[int] = mapped_column(Integer, index=True)
+    # pending | processing | done | failed
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    provider: Mapped[str] = mapped_column(String(40), default="fashn")
+    provider_job_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    result_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+    )
+
+    user: Mapped["User"] = relationship(back_populates="tryon_jobs")

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import ChatWidget from "@/components/ChatWidget";
 import { AuthProvider } from "@/context/AuthContext";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -41,7 +42,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <div lang={locale} className={`font-sans ${fontClass} min-h-screen`}>
       <NextIntlClientProvider messages={messages}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <ChatWidget />
+        </AuthProvider>
       </NextIntlClientProvider>
     </div>
   );

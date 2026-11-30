@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   addCartItem,
+  deleteUserPhoto as apiDeleteUserPhoto,
   getCart,
   getMe,
   getToken,
@@ -18,11 +19,13 @@ import {
   oauthStartUrl,
   removeCartItem,
   removeWishlistItem,
+  setProfilePhoto as apiSetProfilePhoto,
   setToken,
   signup as apiSignup,
   toggleWishlistItem,
   updateCartItem,
   updateMe as apiUpdateMe,
+  uploadUserPhoto as apiUploadUserPhoto,
 } from "@/lib/api";
 import {
   addGuestCartItem,
@@ -70,6 +73,9 @@ type AuthContextValue = {
     card_number?: string | null;
     card_expiry?: string | null;
   }) => Promise<void>;
+  uploadPhoto: (file: File) => Promise<void>;
+  deletePhoto: (photoId: number) => Promise<void>;
+  setAsProfilePhoto: (photoId: number) => Promise<void>;
 };
 
 const emptyCart: Cart = { items: [], total_quantity: 0, total_price: 0 };
@@ -245,6 +251,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [updateProfile],
   );
 
+  const uploadPhoto = useCallback(async (file: File) => {
+    const me = await apiUploadUserPhoto(file);
+    setUser(me);
+  }, []);
+
+  const deletePhoto = useCallback(async (photoId: number) => {
+    const me = await apiDeleteUserPhoto(photoId);
+    setUser(me);
+  }, []);
+
+  const setAsProfilePhoto = useCallback(async (photoId: number) => {
+    const me = await apiSetProfilePhoto(photoId);
+    setUser(me);
+  }, []);
+
   const addCartLine = useCallback(
     async (input: GuestCartLineInput) => {
       if (!getToken()) {
@@ -330,6 +351,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       removeFromWishlist,
       updateUsualSize,
       updateProfile,
+      uploadPhoto,
+      deletePhoto,
+      setAsProfilePhoto,
     }),
     [
       user,
@@ -352,6 +376,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       removeFromWishlist,
       updateUsualSize,
       updateProfile,
+      uploadPhoto,
+      deletePhoto,
+      setAsProfilePhoto,
     ],
   );
 

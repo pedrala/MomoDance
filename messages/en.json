@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "MomoStation | Street dancewear for class",
+    "title": "momodance | Street dancewear for class",
     "description": "Studio looks for hobby dancers. Pick your dance size—not the label size."
   },
   "nav": {
@@ -21,8 +21,10 @@
     "headline": "Street dancewear",
     "headlineLine2": "before class starts",
     "sub": "Studio looks for hobby dancers. Choose dance size, not label size.",
-    "ctaProducts": "Browse samples",
-    "ctaSize": "Find my size"
+    "ctaProducts": "Browse products",
+    "ctaSize": "Find my size",
+    "videoLabel": "A2O LITE · NEON",
+    "videoTitle": "A2O LITE NEON music video highlight"
   },
   "products": {
     "title": "Sample products",
@@ -40,14 +42,33 @@
     "added": "Added to cart.",
     "addedGuest": "Added to guest cart.",
     "viewCart": "View cart",
+    "tryonCta": "Try on virtually",
+    "tryonDisabled": "Virtual try-on (coming soon)",
+    "tryonDisabledHint": "Available after the external API is connected.",
+    "tryonLogin": "Log in for virtual try-on",
+    "tryonTitle": "Virtual try-on",
+    "tryonHint": "Pick one of your photos to preview this item on you.",
+    "tryonClose": "Close",
+    "tryonNeedPhoto": "Upload your photos in Profile first.",
+    "tryonGoProfile": "Go to profile",
+    "tryonProfileBadge": "Profile",
+    "tryonStart": "Try on with this photo",
+    "tryonBusy": "Generating…",
+    "tryonProcessing": "Creating your try-on image. Please wait…",
+    "tryonResultAlt": "Virtual try-on of {name}",
+    "tryonResultNote": "Results are for reference and may differ from real fit.",
+    "tryonError": "Virtual try-on failed.",
+    "tryonTimeout": "This is taking too long. Please try again.",
     "sizeGuide": "Size guide",
+    "empty": "No products in this category.",
     "categories": {
       "상의": "Tops",
       "하의": "Bottoms",
       "세트": "Sets",
       "잡화": "Accessories",
       "오버핏": "Oversized",
-      "트레이닝룩": "Training look"
+      "트레이닝룩": "Training look",
+      "K팝 댄스웨어": "K-pop Dancewear"
     },
     "items": {
       "1": {
@@ -103,7 +124,7 @@
         "name": "Hairband · socks set",
         "summary": "Class essentials for sweat and hair",
         "size_tip": "One size",
-        "description": "Studio-ready hairband and crew socks with solid sweat absorption in MomoStation pink and black.",
+        "description": "Studio-ready hairband and crew socks with solid sweat absorption in momodance pink and black.",
         "fabric": "Cotton · Polyester"
       },
       "9": {
@@ -147,6 +168,83 @@
         "size_tip": "Size up one for the set",
         "description": "Matched light track jacket and sideline pants. Ready for warm-ups, cool-downs, and travel between classes—both pieces in dance ease.",
         "fabric": "Polyester · span blend"
+      },
+      "15": {
+        "name": "Khaki loose cargo look",
+        "summary": "Oversized cargo paired with a ribbed tank",
+        "size_tip": "Loose cargo — usual +1",
+        "description": "Street practice look with a black ribbed tank and olive khaki cargos. Extra thigh and hem room for turns and steps, with a drawstring waist. Add a cap and you’re ready for class or going out.",
+        "fabric": "Cotton · nylon blend"
+      },
+      "16": {
+        "name": "Metallic track set",
+        "summary": "Crop windbreaker + wide track pants",
+        "size_tip": "Size up one for the set",
+        "description": "Metallic grey crop jacket matched with wide track pants. Light nylon feel for warm-ups and travel; white piping pops in the studio. Both pieces are roomy—size up for dancing.",
+        "fabric": "Nylon · polyester"
+      },
+      "17": {
+        "name": "Black cargo street look",
+        "summary": "Crop zip with black wide cargos",
+        "size_tip": "Loose fit — usual +1",
+        "description": "All-black street look: crop zip over oversized black cargos. Wide cargo room for floor work, with graphic detail that shows in the mirror. A go-to oversized studio/out fit.",
+        "fabric": "Cotton · polyester"
+      },
+      "18": {
+        "name": "Lavender zip short set",
+        "summary": "Light zip + wide sweat shorts",
+        "size_tip": "Size up one for the set",
+        "description": "Lavender light zip matched with grey wide sweat shorts. Thin enough to layer in the studio; below-knee shorts lengthen the leg line. Add a beanie or leg warmers for a studio statement.",
+        "fabric": "Cotton blend · sweat"
+      },
+      "19": {
+        "name": "Lavender longsleeve wide look",
+        "summary": "Graphic longsleeve with white balloon pants",
+        "size_tip": "Overfit — size up one",
+        "description": "Soft lavender longsleeve with white wide sweatpants. Balloon silhouette moves nicely on turns; cotton blend stays comfortable when you sweat. A beanie finishes class or street looks.",
+        "fabric": "Cotton · polyester"
+      },
+      "20": {
+        "name": "Lavender wide pants",
+        "summary": "Voluminous dusty-lavender wides",
+        "size_tip": "Wide — usual +1",
+        "description": "Oversized wide pants in dusty lavender. Banded waist with drawstring, thigh logo and side details for street energy. Pair with mesh or crop tops for an instant studio look.",
+        "fabric": "Cotton 60% · polyester 40%"
+      },
+      "21": {
+        "name": "Leopard wide sweatpants",
+        "summary": "Balloon sweats with pattern punch",
+        "size_tip": "Wide — size up one",
+        "description": "Dark leopard wide sweatpants. Lower-leg graphics lengthen the line; fleece-feel helps hold warmth. Layer with black mesh or crops for presence in the studio.",
+        "fabric": "Polyester · cotton blend"
+      },
+      "22": {
+        "name": "Camo wide pants",
+        "summary": "Woodland camo oversized pants",
+        "size_tip": "Wide — usual +1",
+        "description": "Classic woodland camo wides. Long drawstrings and hem graphics keep the street mood; roomy fit for steps and turns. Match with a crop knit or bolero for studio impact.",
+        "fabric": "Cotton · polyester"
+      },
+      "23": {
+        "name": "Moonstar training set",
+        "summary": "Quarter-zip + wide pants — moon/star graphic",
+        "size_tip": "Size up one for the set",
+        "description": "Quarter-zip sweat matched with wide pants. Moon and star thigh graphics read clearly in the studio; available in oatmeal and black. One set covers warm-up, class, and going out.",
+        "fabric": "Cotton-blend sweat"
+      },
+      "24": {
+        "name": "Slate cargo look",
+        "summary": "White tee with blue-grey cargos",
+        "size_tip": "Loose cargo — usual +1",
+        "description": "Minimal street look: simple white tee with slate-blue cargos. Wide cargo room won’t block movement; a cap finishes the studio fit. Easy daily/class wear.",
+        "fabric": "Cotton · nylon"
+      },
+      "25": {
+        "name": "A20-NEON racing crop jacket",
+        "summary": "A20-NEON concept — racing graphic crop jacket",
+        "size_tip": "Dance ease — size up one",
+        "description": "A K-pop dancewear crop jacket built around the A20-NEON concept. White–black color blocking and bold racing graphics pop on stage and in the studio; the crop length keeps arms and waves free. Start here when you want that NEON street-dance energy.",
+        "fabric": "Faux leather · polyester lining"
       }
     },
     "autoSizeHint": "Based on usual {usual}, recommended: {recommended}"
@@ -160,12 +258,14 @@
     "잡화": "Accessories",
     "오버핏": "Oversized",
     "트레이닝룩": "Training look",
+    "K팝 댄스웨어": "K-pop Dancewear",
     "상의Desc": "Crops · tanks · hoodies",
     "하의Desc": "Joggers · wides · shorts",
     "세트Desc": "Class outfits",
     "잡화Desc": "Socks · bands · bags",
     "오버핏Desc": "Box · drop shoulder · loose",
-    "트레이닝룩Desc": "Track jackets · pants · sets"
+    "트레이닝룩Desc": "Track jackets · pants · sets",
+    "K팝 댄스웨어Desc": "A20-NEON · stage concept looks"
   },
   "sizeGuide": {
     "title": "Pick your dance size",
@@ -245,6 +345,16 @@
     "title": "Profile",
     "sub": "Save size, shipping, and card details to autofill your next purchase.",
     "loading": "Loading profile…",
+    "photosTitle": "My photos (for virtual try-on)",
+    "photosHint": "Upload up to 3 photos. Select one to use as your profile picture.",
+    "uploadPhoto": "Upload photo ({remaining} left)",
+    "photoLimit": "You've uploaded 3 photos",
+    "photoBusy": "Working…",
+    "setProfile": "Set as profile",
+    "deletePhoto": "Delete",
+    "profileBadge": "Profile",
+    "noProfilePhoto": "None",
+    "photoError": "Couldn't process the photo.",
     "email": "Email",
     "loginMethod": "Sign-in method",
     "name": "Name",
@@ -437,7 +547,7 @@
   "footer": {
     "tagline": "Clothes you buy to dance better in class.",
     "company": "Business name",
-    "companyValue": "MomoStation",
+    "companyValue": "momodance",
     "ceo": "CEO",
     "ceoValue": "Oh Geon",
     "bizNo": "Business registration no.",
@@ -447,14 +557,39 @@
     "privacy": "Privacy officer",
     "privacyValue": "Oh Geon",
     "address": "Business address",
-    "addressValue": "4F MomoStation, 62 Jeongju-ro, Goyang-si, Gyeonggi-do",
+    "addressValue": "4F momodance, 62 Jeongju-ro, Goyang-si, Gyeonggi-do",
     "partnerEmail": "Partnership email",
     "partnerEmailValue": "pedralation@gmail.com",
     "instagram": "Instagram",
     "tiktok": "TikTok",
-    "allRights": "ALL RIGHTS RESERVED"
+    "allRights": "ALL RIGHTS RESERVED",
+    "terms": "Terms of Use",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "terms": {
+    "pageTitle": "Terms of Use",
+    "back": "Back to home"
+  },
+  "privacy": {
+    "pageTitle": "Privacy Policy",
+    "back": "Back to home"
   },
   "common": {
     "loading": "…"
+  },
+  "chat": {
+    "open": "Open customer chat",
+    "close": "Close chat",
+    "title": "momodance Support",
+    "subtitle": "We usually reply within a few minutes",
+    "placeholder": "Type a message",
+    "send": "Send",
+    "typing": "Typing…",
+    "welcome": "Hi! This is momodance support. Ask us about shipping, orders, returns, or payments.",
+    "replyShipping": "Orders usually ship in 2–4 business days. You can check the tracking number on your order details.",
+    "replyReturn": "Unused items can be exchanged or returned within 7 days of delivery. Share your order and we’ll guide you.",
+    "replyOrder": "You can find orders under My Page > Orders. Feel free to send your order number.",
+    "replyPayment": "We support Kakao Pay and card payments. If something failed, include your order number.",
+    "replyDefault": "Thanks for reaching out — we’ll get back to you shortly. You can also ask about shipping, orders, payments, or returns."
   }
 }

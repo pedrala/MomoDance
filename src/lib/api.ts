@@ -9,6 +9,7 @@ import type {
   OrderCreateInput,
   PayInput,
   Product,
+  TryOnJob,
   User,
   Wishlist,
 } from "./types";
@@ -16,7 +17,7 @@ import type {
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
 
-const TOKEN_KEY = "momostation_token";
+const TOKEN_KEY = "momodance_token";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -184,6 +185,70 @@ export function updateMe(input: {
     },
     true,
   );
+}
+
+export function mediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export async function uploadUserPhoto(file: File): Promise<User> {
+  const token = getToken();
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE}/api/auth/photos`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    body: form,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    let message = text || res.statusText;
+    try {
+      const data = JSON.parse(text) as { detail?: string };
+      if (data.detail) message = data.detail;
+    } catch {
+      /* keep */
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<User>;
+}
+
+export function deleteUserPhoto(photoId: number): Promise<User> {
+  return apiFetch<User>(`/api/auth/photos/${photoId}`, { method: "DELETE" }, true);
+}
+
+export function setProfilePhoto(photoId: number): Promise<User> {
+  return apiFetch<User>(
+    `/api/auth/photos/${photoId}/profile`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function startTryOn(input: {
+  product_id: number;
+  photo_id?: number | null;
+}): Promise<TryOnJob> {
+  return apiFetch<TryOnJob>(
+    "/api/tryon",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function getTryOnJob(jobId: number): Promise<TryOnJob> {
+  return apiFetch<TryOnJob>(`/api/tryon/${jobId}`, {}, true);
+}
+
+export function listTryOnJobs(): Promise<TryOnJob[]> {
+  return apiFetch<TryOnJob[]>("/api/tryon", {}, true);
 }
 
 export function getCart(): Promise<Cart> {

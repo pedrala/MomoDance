@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AddToCart from "@/components/AddToCart";
 import ProductCard from "@/components/ProductCard";
+import VirtualTryOn from "@/components/VirtualTryOn";
 import WishlistHeart from "@/components/WishlistHeart";
 import { Link } from "@/i18n/routing";
 import { formatPrice, getProduct, getProducts } from "@/lib/api";
@@ -118,6 +119,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
               <div className="mt-8">
                 <AddToCart product={product} />
+                <VirtualTryOn product={product} />
               </div>
 
               <div className="mt-8 space-y-3 text-sm leading-relaxed text-studio-slate">

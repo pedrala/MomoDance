@@ -14,10 +14,10 @@ from jose import jwt
 
 PROVIDERS = ("google", "apple", "kakao")
 
-API_BASE = os.getenv("MOMOSTATION_API_URL", "http://127.0.0.1:8000").rstrip("/")
-FRONTEND_BASE = os.getenv("MOMOSTATION_FRONTEND_URL", "http://127.0.0.1:3000").rstrip("/")
-# Force demo even when credentials exist: MOMOSTATION_OAUTH_DEMO=1
-FORCE_DEMO = os.getenv("MOMOSTATION_OAUTH_DEMO", "").lower() in {"1", "true", "yes"}
+API_BASE = os.getenv("MOMODANCE_API_URL", "http://127.0.0.1:8000").rstrip("/")
+FRONTEND_BASE = os.getenv("MOMODANCE_FRONTEND_URL", "http://127.0.0.1:3000").rstrip("/")
+# Force demo even when credentials exist: MOMODANCE_OAUTH_DEMO=1
+FORCE_DEMO = os.getenv("MOMODANCE_OAUTH_DEMO", "").lower() in {"1", "true", "yes"}
 
 
 @dataclass
@@ -85,7 +85,7 @@ def default_frontend_redirect() -> str:
 
 
 def _secret() -> str:
-    return os.getenv("MOMOSTATION_SECRET", "momostation-dev-secret-change-me")
+    return os.getenv("MOMODANCE_SECRET", "momodance-dev-secret-change-me")
 
 
 def build_state(frontend_redirect: str, provider: str | None = None) -> str:
@@ -227,7 +227,7 @@ def _exchange_google(code: str, redirect_uri: str) -> OAuthIdentity:
         info = info_res.json()
 
     provider_id = str(info.get("sub") or "")
-    email = str(info.get("email") or f"google_{provider_id}@oauth.momostation.app").lower()
+    email = str(info.get("email") or f"google_{provider_id}@oauth.momodance.app").lower()
     name = str(info.get("name") or info.get("given_name") or "Google User")
     if not provider_id:
         raise RuntimeError("Google user id missing")
@@ -261,7 +261,7 @@ def _exchange_kakao(code: str, redirect_uri: str) -> OAuthIdentity:
     kakao_account = info.get("kakao_account") or {}
     profile = kakao_account.get("profile") or info.get("properties") or {}
     email = str(
-        kakao_account.get("email") or f"kakao_{provider_id}@oauth.momostation.app"
+        kakao_account.get("email") or f"kakao_{provider_id}@oauth.momodance.app"
     ).lower()
     name = str(profile.get("nickname") or "카카오 사용자")
     if not provider_id:
@@ -289,7 +289,7 @@ def _exchange_apple(code: str, redirect_uri: str) -> OAuthIdentity:
         claims = jwt.get_unverified_claims(id_token)
 
     provider_id = str(claims.get("sub") or "")
-    email = str(claims.get("email") or f"apple_{provider_id}@oauth.momostation.app").lower()
+    email = str(claims.get("email") or f"apple_{provider_id}@oauth.momodance.app").lower()
     name = "Apple User"
     if not provider_id:
         raise RuntimeError("Apple user id missing")
@@ -308,6 +308,6 @@ def demo_identity(provider: str) -> OAuthIdentity:
     return OAuthIdentity(
         provider=provider,
         provider_id=f"demo-{slug}",
-        email=f"{slug}.demo@momostation.app",
+        email=f"{slug}.demo@momodance.app",
         name=f"{label} 데모",
     )

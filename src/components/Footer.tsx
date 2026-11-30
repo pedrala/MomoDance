@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/routing";
 
 function InstagramIcon() {
   return (
@@ -37,19 +38,19 @@ export default async function Footer() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="font-display text-xl font-bold text-white">
-              MomoStation
+              MomoDance
             </p>
             <p className="mt-2 max-w-sm text-sm text-white/70">{t("tagline")}</p>
           </div>
 
           <div className="sm:text-right">
             <p className="text-xs tracking-wide text-white/50">
-              <span>© {new Date().getFullYear()} MomoStation</span>
+              <span>© {new Date().getFullYear()} MomoDance</span>
               <span className="ml-2 uppercase">{t("allRights")}</span>
             </p>
             <div className="mt-3 flex gap-3 sm:justify-end">
               <a
-                href="https://www.instagram.com/momostation.demo"
+                href="https://www.instagram.com/momodance.demo"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("instagram")}
@@ -58,7 +59,7 @@ export default async function Footer() {
                 <InstagramIcon />
               </a>
               <a
-                href="https://www.tiktok.com/@momostation.demo"
+                href="https://www.tiktok.com/@momodance.demo"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("tiktok")}
@@ -91,6 +92,24 @@ export default async function Footer() {
             </div>
           ))}
         </dl>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-6 text-center">
+          <Link
+            href="/terms"
+            className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
+          >
+            {t("terms")}
+          </Link>
+          <span className="text-white/30" aria-hidden>
+            |
+          </span>
+          <Link
+            href="/privacy"
+            className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
+          >
+            {t("privacyPolicy")}
+          </Link>
+        </div>
       </div>
     </footer>
   );

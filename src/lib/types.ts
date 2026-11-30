@@ -16,6 +16,23 @@ export type Product = {
   look_tag: string | null;
 };
 
+export type UserPhoto = {
+  id: number;
+  url: string;
+  is_profile: boolean;
+};
+
+export type TryOnJob = {
+  id: number;
+  product_id: number;
+  photo_id: number;
+  status: "pending" | "processing" | "done" | "failed" | string;
+  result_url: string | null;
+  error: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+};
+
 export type User = {
   id: number;
   email: string;
@@ -27,6 +44,9 @@ export type User = {
   address_detail: string | null;
   card_number: string | null;
   card_expiry: string | null;
+  photos?: UserPhoto[];
+  profile_photo_url?: string | null;
+  profile_photo_id?: number | null;
 };
 
 export type AuthProvider = {

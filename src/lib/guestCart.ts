@@ -1,6 +1,6 @@
 import type { Cart, CartItem } from "@/lib/types";
 
-const STORAGE_KEY = "momostation_guest_cart";
+const STORAGE_KEY = "momodance_guest_cart";
 
 export type GuestCartLineInput = {
   product_id: number;
@@ -112,7 +112,7 @@ export function removeGuestCartItem(itemId: number): Cart {
   return writeGuestCart(cart.items.filter((item) => item.id !== itemId));
 }
 
-const GUEST_ORDER_TOKEN_KEY = "momostation_guest_order_token";
+const GUEST_ORDER_TOKEN_KEY = "momodance_guest_order_token";
 
 export function saveGuestOrderToken(orderId: number, token: string) {
   if (typeof window === "undefined") return;

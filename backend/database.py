@@ -3,7 +3,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DB_PATH = Path(__file__).resolve().parent / "momostation.db"
+DB_PATH = Path(__file__).resolve().parent / "momodance.db"
 DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 engine = create_engine(
@@ -31,6 +31,7 @@ def ensure_schema() -> None:
             "card_expiry": "VARCHAR(7)",
             "auth_provider": "VARCHAR(20) DEFAULT 'email'",
             "provider_id": "VARCHAR(128)",
+            "profile_photo_id": "INTEGER",
         }
         for name, col_type in alterations.items():
             if name not in columns:

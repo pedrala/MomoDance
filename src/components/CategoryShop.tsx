@@ -1,0 +1,98 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import type { Product } from "@/lib/types";
+import { localizeProduct } from "@/lib/productI18n";
+import ProductCard from "./ProductCard";
+
+const CATEGORY_ORDER = [
+  "오버핏",
+  "K팝 댄스웨어",
+  "상의",
+  "하의",
+  "세트",
+  "잡화",
+  "트레이닝룩",
+] as const;
+
+type Props = {
+  products: Product[];
+  id?: string;
+};
+
+export default function CategoryShop({ products, id = "products" }: Props) {
+  const t = useTranslations("products");
+  const tShop = useTranslations("shop");
+
+  const categories = useMemo(() => {
+    const present = new Set(products.map((p) => p.category));
+    return CATEGORY_ORDER.filter((key) => present.has(key));
+  }, [products]);
+
+  const [active, setActive] = useState<string>(categories[0] ?? "");
+
+  const selected = categories.includes(active as (typeof CATEGORY_ORDER)[number])
+    ? active
+    : categories[0] ?? "";
+
+  const visible = useMemo(() => {
+    return products
+      .filter((p) => p.category === selected)
+      .map((p) => localizeProduct(p, t));
+  }, [products, selected, t]);
+
+  if (categories.length === 0) {
+    return (
+      <section id={id} className="bg-studio-white px-5 py-20 md:px-8 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm text-studio-slate">{t("empty")}</p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section id={id} className="scroll-mt-24 bg-studio-white px-5 py-20 md:px-8 md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <div
+          role="tablist"
+          aria-label={tShop("title")}
+          className="flex gap-1 overflow-x-auto border-b border-studio-lavender/60 pb-px [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {categories.map((key) => {
+            const isActive = key === selected;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActive(key)}
+                className={`shrink-0 px-4 py-3 text-sm font-semibold transition md:px-5 md:text-base ${
+                  isActive
+                    ? "border-b-2 border-studio-charcoal text-studio-charcoal"
+                    : "border-b-2 border-transparent text-studio-slate hover:text-studio-charcoal"
+                }`}
+              >
+                {tShop(key)}
+              </button>
+            );
+          })}
+        </div>
+
+        <div role="tabpanel" className="mt-10">
+          {visible.length === 0 ? (
+            <p className="text-sm text-studio-slate">{t("empty")}</p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

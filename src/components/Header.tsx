@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import { mediaUrl } from "@/lib/api";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header() {
@@ -15,10 +16,8 @@ export default function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const links = [
-    { href: "/#products" as const, label: t("products") },
-    { href: "/#shop" as const, label: t("categories") },
+    { href: "/#products" as const, label: t("categories") },
     { href: "/#size" as const, label: t("size") },
-    { href: "/wishlist" as const, label: t("wishlist") },
   ];
 
   useEffect(() => {
@@ -49,7 +48,7 @@ export default function Header() {
           href="/"
           className="font-display text-lg font-bold tracking-tight text-white md:text-xl"
         >
-          MomoStation
+          MomoDance
         </Link>
         <nav className="hidden items-center gap-8 text-sm font-medium text-studio-lavender lg:flex">
           {links.map((link) => (
@@ -81,7 +80,7 @@ export default function Header() {
           </Link>
           <Link
             href="/cart"
-            className="rounded-md border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-white/15 sm:text-sm"
+            className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
           >
             {t("cart")}
             {!loading && cartCount > 0 ? ` (${cartCount})` : ""}
@@ -95,8 +94,15 @@ export default function Header() {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 onClick={() => setMenuOpen((open) => !open)}
-                className="flex max-w-[9rem] items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-studio-charcoal transition hover:bg-studio-mist sm:max-w-[12rem] sm:text-sm"
+                className="flex max-w-[10rem] items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-studio-charcoal transition hover:bg-studio-mist sm:max-w-[13rem] sm:px-3 sm:py-2 sm:text-sm"
               >
+                {user.profile_photo_url ? (
+                  <img
+                    src={mediaUrl(user.profile_photo_url) ?? undefined}
+                    alt=""
+                    className="h-6 w-6 shrink-0 rounded-full object-cover sm:h-7 sm:w-7"
+                  />
+                ) : null}
                 <span className="truncate">{user.name}</span>
                 <span aria-hidden className="text-[0.65rem] opacity-80">
                   ▾

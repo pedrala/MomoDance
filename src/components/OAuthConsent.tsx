@@ -85,7 +85,7 @@ export default function OAuthConsent({ provider, state }: Props) {
             provider === "apple" ? "text-white/80" : "text-studio-slate"
           }`}
         >
-          {t("consentBody", { app: "MomoStation", provider: label })}
+          {t("consentBody", { app: "momodance", provider: label })}
         </p>
         <ul
           className={`mt-4 list-disc space-y-1 pl-5 text-sm ${

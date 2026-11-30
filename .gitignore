@@ -1,7 +1,8 @@
 # dependencies
 /node_modules
 backend/.venv/
-backend/momostation.db
+backend/momodance.db
+backend/uploads/
 __pycache__/
 *.pyc
 .env.local

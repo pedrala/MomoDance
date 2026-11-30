@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 import AddressSearchFields from "@/components/AddressSearchFields";
+import ProfilePhotos from "@/components/ProfilePhotos";
 
 export default function ProfileForm() {
   const t = useTranslations("profile");
@@ -106,6 +107,10 @@ export default function ProfileForm() {
           {t("saved")}
         </p>
       )}
+
+      <div className="mt-8">
+        <ProfilePhotos />
+      </div>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-5">
         <label className="block text-sm">
