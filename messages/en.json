@@ -277,7 +277,9 @@
     "tip1": "Oversized tee / hoodie → size up one",
     "tip2": "Joggers / wides → +1 for sit & jump",
     "tip3": "Leggings / bikers → usual or stretch fit",
-    "footer": "Comfort for arms-up and turns beats a mirror-only slim fit."
+    "footer": "Comfort for arms-up and turns beats a mirror-only slim fit.",
+    "chartTitle": "Size chart",
+    "chartAlt": "US / international size chart"
   },
   "auth": {
     "loginTitle": "Log in",

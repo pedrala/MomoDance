@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const sizes = ["XS", "S", "M", "L", "XL"] as const;
 type Size = (typeof sizes)[number];
@@ -14,10 +15,19 @@ const nextSize: Record<Size, Size> = {
   XL: "XL",
 };
 
+const SIZE_CHART_BY_LOCALE: Record<string, string> = {
+  ko: "/size/koreanSize.png",
+  en: "/size/americaSize.png",
+  ja: "/size/japanSize.png",
+};
+
 export default function SizeGuide() {
   const t = useTranslations("sizeGuide");
+  const locale = useLocale();
   const [usual, setUsual] = useState<Size>("M");
   const recommended = nextSize[usual];
+  const chartSrc =
+    SIZE_CHART_BY_LOCALE[locale] ?? SIZE_CHART_BY_LOCALE.ko;
 
   return (
     <section id="size" className="bg-studio-white px-5 py-20 md:px-8 md:py-28">
@@ -77,6 +87,24 @@ export default function SizeGuide() {
             <p className="text-sm leading-relaxed text-studio-slate">
               {t("footer")}
             </p>
+          </div>
+        </div>
+
+        <div className="mt-14">
+          <h3 className="font-display text-lg font-semibold text-studio-charcoal">
+            {t("chartTitle")}
+          </h3>
+          <div className="relative mt-4 w-full overflow-hidden bg-studio-mist/40">
+            <Image
+              key={chartSrc}
+              src={chartSrc}
+              alt={t("chartAlt")}
+              width={1536}
+              height={1024}
+              className="h-auto w-full object-contain"
+              sizes="(max-width: 1152px) 100vw, 1152px"
+              priority={false}
+            />
           </div>
         </div>
       </div>
