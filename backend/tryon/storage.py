@@ -7,11 +7,12 @@ import mimetypes
 import uuid
 from pathlib import Path
 
+from paths import DATA_DIR
 from photos import UPLOAD_ROOT as PHOTOS_ROOT
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = BACKEND_ROOT.parent
-TRYON_UPLOAD_ROOT = BACKEND_ROOT / "uploads" / "tryon"
+TRYON_UPLOAD_ROOT = DATA_DIR / "uploads" / "tryon"
 
 
 def ensure_tryon_upload_dir() -> None:

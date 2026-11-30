@@ -1,9 +1,9 @@
-from pathlib import Path
+from paths import DATA_DIR
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DB_PATH = Path(__file__).resolve().parent / "momodance.db"
+DB_PATH = DATA_DIR / "momodance.db"
 DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 engine = create_engine(

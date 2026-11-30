@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from data.products import get_all, get_by_id, get_by_slug
+from paths import DATA_DIR
 from database import Base, engine, ensure_schema
 from photos import ensure_upload_dir
 from routers import auth_router, cart_router, orders_router, tryon_router, wishlist_router
@@ -49,7 +50,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-uploads_photos = Path(__file__).resolve().parent / "uploads" / "photos"
+uploads_photos = DATA_DIR / "uploads" / "photos"
 uploads_photos.mkdir(parents=True, exist_ok=True)
 app.mount(
     "/uploads/photos",
@@ -57,7 +58,7 @@ app.mount(
     name="user_photos",
 )
 
-uploads_tryon = Path(__file__).resolve().parent / "uploads" / "tryon"
+uploads_tryon = DATA_DIR / "uploads" / "tryon"
 uploads_tryon.mkdir(parents=True, exist_ok=True)
 app.mount(
     "/uploads/tryon",
