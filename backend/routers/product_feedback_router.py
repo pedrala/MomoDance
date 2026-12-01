@@ -3,7 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
-from auth import get_current_user
+from auth import get_current_user, get_optional_user
 from data.products import get_by_id
 from database import get_db
 from models import ProductInquiry, ProductReview, User
@@ -17,6 +17,8 @@ from schemas import (
 )
 
 router = APIRouter(prefix="/api/products", tags=["product-feedback"])
+
+SECRET_TITLE = "비밀글입니다."
 
 
 def _fmt(dt: datetime | None) -> str | None:
@@ -42,15 +44,23 @@ def _serialize_review(row: ProductReview) -> ProductReviewOut:
     )
 
 
-def _serialize_inquiry(row: ProductInquiry) -> ProductInquiryOut:
+def _serialize_inquiry(
+    row: ProductInquiry, *, viewer: User | None
+) -> ProductInquiryOut:
+    is_public = bool(row.is_public) if row.is_public is not None else True
+    is_author = viewer is not None and viewer.id == row.user_id
+    # Private posts: only author sees content; everyone else gets locked title.
+    locked = (not is_public) and (not is_author)
     return ProductInquiryOut(
         id=row.id,
         product_id=row.product_id,
         user_id=row.user_id,
         author_name=row.user.name if row.user else "회원",
-        question=row.question,
-        answer=row.answer,
-        answered_at=_fmt(row.answered_at),
+        question=SECRET_TITLE if locked else row.question,
+        is_public=is_public,
+        is_secret=locked,
+        answer=None if locked else row.answer,
+        answered_at=None if locked else _fmt(row.answered_at),
         created_at=_fmt(row.created_at) or "",
     )
 
@@ -114,17 +124,24 @@ def create_review(
 
 @router.get("/{product_id}/inquiries", response_model=ProductInquiryListOut)
 def list_inquiries(
-    product_id: int, db: Session = Depends(get_db)
+    product_id: int,
+    db: Session = Depends(get_db),
+    viewer: User | None = Depends(get_optional_user),
 ) -> ProductInquiryListOut:
     _assert_product(product_id)
-    rows = (
+    query = (
         db.query(ProductInquiry)
         .options(joinedload(ProductInquiry.user))
         .filter(ProductInquiry.product_id == product_id)
         .order_by(ProductInquiry.created_at.desc())
-        .all()
     )
-    items = [_serialize_inquiry(row) for row in rows]
+    # Guests only see public posts. Logged-in users see public + secret placeholders.
+    if viewer is None:
+        query = query.filter(
+            (ProductInquiry.is_public.is_(True)) | (ProductInquiry.is_public.is_(None))
+        )
+    rows = query.all()
+    items = [_serialize_inquiry(row, viewer=viewer) for row in rows]
     return ProductInquiryListOut(items=items, total_count=len(items))
 
 
@@ -144,6 +161,7 @@ def create_inquiry(
         product_id=product_id,
         user_id=user.id,
         question=text,
+        is_public=bool(body.is_public),
     )
     db.add(row)
     db.commit()
@@ -154,4 +172,4 @@ def create_inquiry(
         .filter(ProductInquiry.id == row.id)
         .one()
     )
-    return _serialize_inquiry(row)
+    return _serialize_inquiry(row, viewer=user)

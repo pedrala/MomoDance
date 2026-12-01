@@ -16,6 +16,8 @@ import type {
   TossPayCreateResult,
   NaverPayReserveInput,
   NaverPayReserveResult,
+  AdminInquiry,
+  AdminInquiryList,
   ProductInquiry,
   ProductInquiryList,
   ProductReview,
@@ -669,18 +671,100 @@ export function createProductReview(
 export function getProductInquiries(
   productId: number,
 ): Promise<ProductInquiryList> {
-  return apiFetch<ProductInquiryList>(`/api/products/${productId}/inquiries`);
+  // Pass token when present so private posts can be listed as locked for members.
+  return apiFetch<ProductInquiryList>(
+    `/api/products/${productId}/inquiries`,
+    {},
+    Boolean(getToken()),
+  );
 }
 
 export function createProductInquiry(
   productId: number,
   question: string,
+  isPublic = true,
 ): Promise<ProductInquiry> {
   return apiFetch<ProductInquiry>(
     `/api/products/${productId}/inquiries`,
     {
       method: "POST",
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, is_public: isPublic }),
+    },
+    true,
+  );
+}
+
+const ADMIN_TOKEN_KEY = "momodance_admin_token";
+
+export function getAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+export function setAdminToken(token: string | null) {
+  if (typeof window === "undefined") return;
+  if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+  else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+}
+
+async function adminFetch<T>(
+  path: string,
+  options: RequestInit = {},
+  auth = false,
+): Promise<T> {
+  const headers = new Headers(options.headers || {});
+  if (!headers.has("Content-Type") && options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (auth) {
+    const token = getAdminToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let detail = `요청 실패 (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export function adminLogin(
+  username: string,
+  password: string,
+): Promise<{ token: string }> {
+  return adminFetch<{ token: string }>("/api/admin/login", {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export function getAdminInquiries(
+  unansweredOnly = true,
+): Promise<AdminInquiryList> {
+  const q = unansweredOnly ? "?unanswered_only=true" : "?unanswered_only=false";
+  return adminFetch<AdminInquiryList>(`/api/admin/inquiries${q}`, {}, true);
+}
+
+export function answerAdminInquiry(
+  inquiryId: number,
+  answer: string,
+): Promise<AdminInquiry> {
+  return adminFetch<AdminInquiry>(
+    `/api/admin/inquiries/${inquiryId}/answer`,
+    {
+      method: "POST",
+      body: JSON.stringify({ answer }),
     },
     true,
   );

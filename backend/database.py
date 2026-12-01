@@ -27,10 +27,20 @@ class Base(DeclarativeBase):
 
 
 def ensure_schema() -> None:
-    """Add new columns to existing SQLite DBs (create_all won't alter)."""
-    if not IS_SQLITE:
-        return  # fresh Postgres schema comes from create_all
+    """Add new columns to existing DBs (create_all won't alter)."""
     with engine.begin() as conn:
+        if not IS_SQLITE:
+            # Postgres: only additive columns we introduce after first deploy
+            conn.execute(
+                text(
+                    """
+                    ALTER TABLE product_inquiries
+                    ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT TRUE
+                    """
+                )
+            )
+            return
+        # SQLite path below
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
         columns = {row[1] for row in rows}
         alterations = {
@@ -129,6 +139,19 @@ def ensure_schema() -> None:
                     )
                 )
                 conn.execute(text("PRAGMA foreign_keys=ON"))
+
+        inquiry_rows = conn.execute(
+            text("PRAGMA table_info(product_inquiries)")
+        ).fetchall()
+        if inquiry_rows:
+            inquiry_cols = {row[1] for row in inquiry_rows}
+            if "is_public" not in inquiry_cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE product_inquiries "
+                        "ADD COLUMN is_public BOOLEAN DEFAULT 1"
+                    )
+                )
 
 
 def get_db():

@@ -222,6 +222,8 @@ export type ProductInquiry = {
   user_id: number;
   author_name: string;
   question: string;
+  is_public: boolean;
+  is_secret: boolean;
   answer: string | null;
   answered_at: string | null;
   created_at: string;
@@ -229,5 +231,23 @@ export type ProductInquiry = {
 
 export type ProductInquiryList = {
   items: ProductInquiry[];
+  total_count: number;
+};
+
+export type AdminInquiry = {
+  id: number;
+  product_id: number;
+  product_name: string;
+  user_id: number;
+  author_name: string;
+  question: string;
+  is_public: boolean;
+  answer: string | null;
+  answered_at: string | null;
+  created_at: string;
+};
+
+export type AdminInquiryList = {
+  items: AdminInquiry[];
   total_count: number;
 };

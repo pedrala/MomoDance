@@ -44,6 +44,7 @@ export default function ProductDetailTabs({
   const [reviewBody, setReviewBody] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [inquiryText, setInquiryText] = useState("");
+  const [inquiryPublic, setInquiryPublic] = useState(true);
   const [reviewError, setReviewError] = useState("");
   const [inquiryError, setInquiryError] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
@@ -65,8 +66,11 @@ export default function ProductDetailTabs({
 
   useEffect(() => {
     let cancelled = false;
+    // Drop cached list immediately on auth change so private content
+    // cannot linger after logout before the refetch finishes.
+    setInquiries([]);
+    setListLoading(true);
     (async () => {
-      setListLoading(true);
       try {
         const [reviewList, inquiryList] = await Promise.all([
           getProductReviews(productId),
@@ -88,7 +92,7 @@ export default function ProductDetailTabs({
     return () => {
       cancelled = true;
     };
-  }, [productId]);
+  }, [productId, user?.id]);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -166,9 +170,11 @@ export default function ProductDetailTabs({
       const created = await createProductInquiry(
         productId,
         inquiryText.trim(),
+        inquiryPublic,
       );
       setInquiries((prev) => [created, ...prev]);
       setInquiryText("");
+      setInquiryPublic(true);
     } catch (err) {
       setInquiryError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -402,6 +408,31 @@ export default function ProductDetailTabs({
               placeholder={t("inquiryPlaceholder")}
               className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
             />
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-studio-charcoal">
+                {t("inquiryVisibility")}
+              </legend>
+              <div className="flex flex-wrap gap-4 text-sm text-studio-slate">
+                <label className="inline-flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="inquiry-visibility"
+                    checked={inquiryPublic}
+                    onChange={() => setInquiryPublic(true)}
+                  />
+                  {t("inquiryPublic")}
+                </label>
+                <label className="inline-flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="inquiry-visibility"
+                    checked={!inquiryPublic}
+                    onChange={() => setInquiryPublic(false)}
+                  />
+                  {t("inquiryPrivate")}
+                </label>
+              </div>
+            </fieldset>
             {inquiryError && (
               <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
                 {inquiryError}
@@ -428,22 +459,42 @@ export default function ProductDetailTabs({
                 key={item.id}
                 className="border border-studio-lavender/50 bg-white px-5 py-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-studio-charcoal">
-                    Q. {item.author_name}
-                  </p>
-                  <p className="text-xs text-studio-slate">{item.created_at}</p>
-                </div>
-                <p className="mt-2 text-sm text-studio-slate">{item.question}</p>
-                {item.answer ? (
-                  <p className="mt-3 border-t border-studio-lavender/40 pt-3 text-sm text-studio-charcoal">
-                    <span className="font-semibold text-pink-deep">A. </span>
-                    {item.answer}
-                  </p>
+                {item.is_secret === true ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-studio-charcoal">
+                      {t("inquirySecretTitle")}
+                    </p>
+                    <p className="text-xs text-studio-slate">{item.created_at}</p>
+                  </div>
                 ) : (
-                  <p className="mt-3 text-xs text-studio-slate">
-                    {t("inquiryPending")}
-                  </p>
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-studio-charcoal">
+                        Q. {item.author_name}
+                        {item.is_public === false && (
+                          <span className="ml-2 text-xs font-medium text-studio-slate">
+                            ({t("inquiryPrivate")})
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-studio-slate">
+                        {item.created_at}
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm text-studio-slate">
+                      {item.question}
+                    </p>
+                    {item.answer ? (
+                      <p className="mt-3 border-t border-studio-lavender/40 pt-3 text-sm text-studio-charcoal">
+                        <span className="font-semibold text-pink-deep">A. </span>
+                        {item.answer}
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-xs text-studio-slate">
+                        {t("inquiryPending")}
+                      </p>
+                    )}
+                  </>
                 )}
               </li>
             ))}

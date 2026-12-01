@@ -75,3 +75,19 @@ def get_current_user(
             detail="사용자를 찾을 수 없습니다.",
         )
     return user
+
+
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        return None
+    try:
+        payload = jwt.decode(
+            credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM]
+        )
+        user_id = int(payload.get("sub", "0"))
+    except (JWTError, ValueError, TypeError):
+        return None
+    return db.get(User, user_id)

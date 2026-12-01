@@ -363,6 +363,7 @@ class ProductReviewListOut(BaseModel):
 
 class ProductInquiryCreate(BaseModel):
     question: str = Field(min_length=2, max_length=2000)
+    is_public: bool = True
 
 
 class ProductInquiryOut(BaseModel):
@@ -371,6 +372,8 @@ class ProductInquiryOut(BaseModel):
     user_id: int
     author_name: str
     question: str
+    is_public: bool = True
+    is_secret: bool = False
     answer: str | None = None
     answered_at: str | None = None
     created_at: str
