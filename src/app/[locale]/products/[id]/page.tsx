@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AddToCart from "@/components/AddToCart";
-import ProductCard from "@/components/ProductCard";
+import ProductDetailTabs from "@/components/ProductDetailTabs";
 import VirtualTryOn from "@/components/VirtualTryOn";
 import WishlistHeart from "@/components/WishlistHeart";
 import { Link } from "@/i18n/routing";
@@ -33,7 +33,7 @@ export default async function ProductDetailPage({ params }: Props) {
   let related: Product[] = [];
   try {
     const all = await getProducts(categoryKey);
-    related = all.filter((p) => p.id !== product.id).slice(0, 3);
+    related = all.filter((p) => p.id !== product.id).slice(0, 6);
   } catch {
     related = [];
   }
@@ -104,51 +104,16 @@ export default async function ProductDetailPage({ params }: Props) {
                 <AddToCart product={product} />
                 <VirtualTryOn product={product} />
               </div>
-
-              <div className="mt-8 space-y-3 text-sm leading-relaxed text-studio-slate">
-                <p>{localized.description}</p>
-                <p>
-                  <span className="font-medium text-studio-charcoal">
-                    {t("fabric")}
-                  </span>{" "}
-                  {localized.fabric}
-                </p>
-              </div>
             </div>
           </div>
 
-          {detailImages.length > 0 && (
-            <section className="mt-14 space-y-6">
-              {detailImages.map((src) => (
-                <div
-                  key={src}
-                  className="overflow-hidden bg-studio-mist/30"
-                >
-                  <Image
-                    src={src}
-                    alt={`${localized.name} detail`}
-                    width={1200}
-                    height={2400}
-                    className="h-auto w-full object-contain"
-                    sizes="(max-width: 1152px) 100vw, 1152px"
-                  />
-                </div>
-              ))}
-            </section>
-          )}
-
-          {relatedLocalized.length > 0 && (
-            <section className="mt-20 border-t border-studio-lavender/50 pt-16">
-              <h2 className="font-display text-2xl font-bold text-studio-charcoal">
-                {t("related")}
-              </h2>
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {relatedLocalized.map((item) => (
-                  <ProductCard key={item.id} product={item} />
-                ))}
-              </div>
-            </section>
-          )}
+          <ProductDetailTabs
+            productName={localized.name}
+            detailImages={detailImages}
+            description={localized.description}
+            fabric={localized.fabric}
+            related={relatedLocalized}
+          />
         </div>
       </div>
       <Footer />
