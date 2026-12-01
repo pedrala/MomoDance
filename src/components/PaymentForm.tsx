@@ -7,7 +7,9 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import {
   createGuestPayPalOrder,
+  createGuestTossPayOrder,
   createPayPalOrder,
+  createTossPayOrder,
   formatPrice,
   getGuestOrder,
   getOrder,
@@ -15,6 +17,8 @@ import {
   payOrder,
   readyGuestKakaoPay,
   readyKakaoPay,
+  reserveGuestNaverPayOrder,
+  reserveNaverPayOrder,
 } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
@@ -33,7 +37,7 @@ export default function PaymentForm({ orderId }: Props) {
   const { user, loading, refreshUser } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [method, setMethod] = useState<
-    "card" | "transfer" | "kakaopay" | "paypal"
+    "card" | "transfer" | "kakaopay" | "paypal" | "tosspay" | "naverpay"
   >("kakaopay");
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
@@ -202,6 +206,31 @@ export default function PaymentForm({ orderId }: Props) {
     };
   }
 
+  function tossReturnUrls() {
+    const origin = window.location.origin;
+    const localePrefix = payLocalePrefix();
+    const guestQ = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}`
+      : "";
+    const base = `${origin}${localePrefix}/orders/${orderId}`;
+    const failGuest = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}&toss=fail`
+      : "?toss=fail";
+    return {
+      success_url: `${base}/pay/toss${guestQ}`,
+      fail_url: `${base}/pay/toss${failGuest}`,
+    };
+  }
+
+  function naverReturnUrl() {
+    const origin = window.location.origin;
+    const localePrefix = payLocalePrefix();
+    const guestQ = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}`
+      : "";
+    return `${origin}${localePrefix}/orders/${orderId}/pay/naver${guestQ}`;
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -224,6 +253,28 @@ export default function PaymentForm({ orderId }: Props) {
             ? await createGuestPayPalOrder(orderId, guestToken, urls)
             : await createPayPalOrder(orderId, urls);
         window.location.href = created.redirect_url;
+        return;
+      }
+
+      if (method === "tosspay") {
+        const urls = tossReturnUrls();
+        const created =
+          isGuestCheckout && guestToken
+            ? await createGuestTossPayOrder(orderId, guestToken, urls)
+            : await createTossPayOrder(orderId, urls);
+        window.location.href = created.redirect_url;
+        return;
+      }
+
+      if (method === "naverpay") {
+        const return_url = naverReturnUrl();
+        const reserved =
+          isGuestCheckout && guestToken
+            ? await reserveGuestNaverPayOrder(orderId, guestToken, {
+                return_url,
+              })
+            : await reserveNaverPayOrder(orderId, { return_url });
+        window.location.href = reserved.redirect_url;
         return;
       }
 
@@ -275,6 +326,8 @@ export default function PaymentForm({ orderId }: Props) {
               {(
                 [
                   ["kakaopay", t("kakaopay")],
+                  ["tosspay", t("tosspay")],
+                  ["naverpay", t("naverpay")],
                   ["paypal", t("paypal")],
                   ["card", t("card")],
                   ["transfer", t("transfer")],
@@ -290,7 +343,11 @@ export default function PaymentForm({ orderId }: Props) {
                         ? "bg-[#FEE500] text-studio-charcoal"
                         : value === "paypal"
                           ? "bg-[#003087] text-white"
-                          : "bg-studio-charcoal text-white"
+                          : value === "tosspay"
+                            ? "bg-[#0064FF] text-white"
+                            : value === "naverpay"
+                              ? "bg-[#03C75A] text-white"
+                              : "bg-studio-charcoal text-white"
                       : "bg-studio-mist text-studio-slate"
                   }`}
                 >
@@ -303,6 +360,18 @@ export default function PaymentForm({ orderId }: Props) {
           {method === "kakaopay" && (
             <div className="rounded-md border border-[#FEE500]/80 bg-[#FEE500]/20 p-5 text-sm text-studio-slate">
               {t("kakaoHint")}
+            </div>
+          )}
+
+          {method === "tosspay" && (
+            <div className="rounded-md border border-[#0064FF]/30 bg-[#0064FF]/5 p-5 text-sm text-studio-slate">
+              {t("tossHint")}
+            </div>
+          )}
+
+          {method === "naverpay" && (
+            <div className="rounded-md border border-[#03C75A]/35 bg-[#03C75A]/10 p-5 text-sm text-studio-slate">
+              {t("naverHint")}
             </div>
           )}
 
@@ -402,7 +471,11 @@ export default function PaymentForm({ orderId }: Props) {
                   ? "bg-[#FEE500] text-studio-charcoal hover:brightness-95"
                   : method === "paypal"
                     ? "bg-[#003087] text-white hover:brightness-110"
-                    : "bg-pink-soft text-studio-charcoal hover:bg-pink-deep"
+                    : method === "tosspay"
+                      ? "bg-[#0064FF] text-white hover:brightness-110"
+                      : method === "naverpay"
+                        ? "bg-[#03C75A] text-white hover:brightness-105"
+                        : "bg-pink-soft text-studio-charcoal hover:bg-pink-deep"
               }`}
             >
               {busy
@@ -415,7 +488,15 @@ export default function PaymentForm({ orderId }: Props) {
                     ? t("paypalPayAmount", {
                         price: formatPrice(order.total_price),
                       })
-                    : t("payAmount", { price: formatPrice(order.total_price) })}
+                    : method === "tosspay"
+                      ? t("tossPayAmount", {
+                          price: formatPrice(order.total_price),
+                        })
+                      : method === "naverpay"
+                        ? t("naverPayAmount", {
+                            price: formatPrice(order.total_price),
+                          })
+                        : t("payAmount", { price: formatPrice(order.total_price) })}
             </button>
           </div>
         </aside>

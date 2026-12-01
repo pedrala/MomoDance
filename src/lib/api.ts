@@ -12,6 +12,10 @@ import type {
   PayPalCreateInput,
   PayPalCreateResult,
   Product,
+  TossPayCreateInput,
+  TossPayCreateResult,
+  NaverPayReserveInput,
+  NaverPayReserveResult,
   TryOnJob,
   User,
   Wishlist,
@@ -514,6 +518,118 @@ export function captureGuestPayPalOrder(
     {
       method: "POST",
       body: JSON.stringify({ paypal_order_id: paypalOrderId }),
+    },
+  );
+}
+
+export function createTossPayOrder(
+  orderId: number,
+  input: TossPayCreateInput,
+): Promise<TossPayCreateResult> {
+  return apiFetch<TossPayCreateResult>(
+    `/api/orders/${orderId}/tosspay/create`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function createGuestTossPayOrder(
+  orderId: number,
+  token: string,
+  input: TossPayCreateInput,
+): Promise<TossPayCreateResult> {
+  return apiFetch<TossPayCreateResult>(
+    `/api/orders/guest/${orderId}/tosspay/create?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function confirmTossPayOrder(
+  orderId: number,
+  input: { payment_key: string; toss_order_id: string; amount: number },
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/tosspay/confirm`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function confirmGuestTossPayOrder(
+  orderId: number,
+  token: string,
+  input: { payment_key: string; toss_order_id: string; amount: number },
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}/tosspay/confirm?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function reserveNaverPayOrder(
+  orderId: number,
+  input: NaverPayReserveInput,
+): Promise<NaverPayReserveResult> {
+  return apiFetch<NaverPayReserveResult>(
+    `/api/orders/${orderId}/naverpay/reserve`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function reserveGuestNaverPayOrder(
+  orderId: number,
+  token: string,
+  input: NaverPayReserveInput,
+): Promise<NaverPayReserveResult> {
+  return apiFetch<NaverPayReserveResult>(
+    `/api/orders/guest/${orderId}/naverpay/reserve?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function applyNaverPayOrder(
+  orderId: number,
+  paymentId: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/naverpay/apply`,
+    {
+      method: "POST",
+      body: JSON.stringify({ payment_id: paymentId }),
+    },
+    true,
+  );
+}
+
+export function applyGuestNaverPayOrder(
+  orderId: number,
+  token: string,
+  paymentId: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}/naverpay/apply?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ payment_id: paymentId }),
     },
   );
 }

@@ -8,7 +8,9 @@ from auth import get_current_user
 from data.products import get_by_id
 from database import get_db
 import kakaopay
+import naverpay
 import paypal
+import tosspay
 from models import CartItem, Order, OrderItem, User
 from schemas import (
     GuestOrderCreate,
@@ -16,6 +18,9 @@ from schemas import (
     KakaoPayApproveRequest,
     KakaoPayReadyOut,
     KakaoPayReadyRequest,
+    NaverPayApplyRequest,
+    NaverPayReserveOut,
+    NaverPayReserveRequest,
     OrderCreate,
     OrderItemOut,
     OrderOut,
@@ -23,6 +28,9 @@ from schemas import (
     PayPalCreateOut,
     PayPalCreateRequest,
     PayRequest,
+    TossPayConfirmRequest,
+    TossPayCreateOut,
+    TossPayCreateRequest,
 )
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
@@ -279,6 +287,126 @@ async def _paypal_capture(order: Order, body: PayPalCaptureRequest) -> None:
     order.paid_at = datetime.utcnow()
 
 
+async def _tosspay_create(order: Order, body: TossPayCreateRequest) -> TossPayCreateOut:
+    _assert_payable(order)
+    try:
+        result = await tosspay.create_payment(
+            order_id=order.id,
+            order_name=tosspay.item_name_for_order(order),
+            amount=order.total_price,
+            success_url=body.success_url.strip(),
+            fail_url=body.fail_url.strip(),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    order.payment_method = "tosspay"
+    order.payment_ref = result["toss_order_id"][:64]
+    return TossPayCreateOut(
+        mode=result["mode"],
+        toss_order_id=result["toss_order_id"],
+        redirect_url=result["redirect_url"],
+        order_id=order.id,
+    )
+
+
+async def _tosspay_confirm(order: Order, body: TossPayConfirmRequest) -> None:
+    _assert_payable(order)
+    toss_order_id = body.toss_order_id.strip()
+    payment_key = body.payment_key.strip()
+    if not order.payment_ref or order.payment_method != "tosspay":
+        raise HTTPException(
+            status_code=400,
+            detail="토스페이 결제가 시작되지 않았습니다. 다시 시도해 주세요.",
+        )
+    if order.payment_ref != toss_order_id:
+        raise HTTPException(
+            status_code=400,
+            detail="토스페이 주문 정보가 일치하지 않습니다. 다시 시도해 주세요.",
+        )
+    if body.amount != order.total_price:
+        raise HTTPException(
+            status_code=400,
+            detail="결제 금액이 주문 금액과 일치하지 않습니다.",
+        )
+    try:
+        result = await tosspay.confirm_payment(
+            payment_key=payment_key,
+            toss_order_id=toss_order_id,
+            amount=order.total_price,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+
+    ref = str(result.get("paymentKey") or payment_key)[:64]
+    order.status = "paid"
+    order.payment_method = "tosspay"
+    order.payment_ref = ref
+    order.paid_at = datetime.utcnow()
+
+
+async def _naverpay_reserve(
+    order: Order, body: NaverPayReserveRequest
+) -> NaverPayReserveOut:
+    _assert_payable(order)
+    quantity = sum(item.quantity for item in order.items) or 1
+    user_key = naverpay.merchant_user_key(
+        user_id=order.user_id,
+        guest_token=order.guest_token,
+        order_id=order.id,
+    )
+    try:
+        result = await naverpay.reserve_payment(
+            order_id=order.id,
+            merchant_user_key=user_key,
+            product_name=naverpay.item_name_for_order(order),
+            product_count=quantity,
+            total_amount=order.total_price,
+            return_url=body.return_url.strip(),
+            product_items=naverpay.product_items_for_order(order),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    order.payment_method = "naverpay"
+    order.payment_ref = result["merchant_pay_key"][:64]
+    return NaverPayReserveOut(
+        mode=result["mode"],
+        merchant_pay_key=result["merchant_pay_key"],
+        reserve_id=result["reserve_id"],
+        redirect_url=result["redirect_url"],
+        order_id=order.id,
+    )
+
+
+async def _naverpay_apply(order: Order, body: NaverPayApplyRequest) -> None:
+    _assert_payable(order)
+    payment_id = body.payment_id.strip()
+    if not order.payment_ref or order.payment_method != "naverpay":
+        raise HTTPException(
+            status_code=400,
+            detail="네이버페이 결제가 시작되지 않았습니다. 다시 시도해 주세요.",
+        )
+    try:
+        result = await naverpay.apply_payment(payment_id=payment_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+
+    if not result.get("demo"):
+        detail = ((result.get("body") or {}).get("detail")) or {}
+        paid_amount = detail.get("totalPayAmount")
+        if paid_amount is not None and int(paid_amount) != order.total_price:
+            raise HTTPException(
+                status_code=400,
+                detail="결제 금액이 주문 금액과 일치하지 않습니다.",
+            )
+
+    order.status = "paid"
+    order.payment_method = "naverpay"
+    order.payment_ref = payment_id[:64]
+    order.paid_at = datetime.utcnow()
+
+
 @router.post("", response_model=OrderOut)
 def create_order(
     body: OrderCreate,
@@ -474,6 +602,60 @@ async def paypal_capture_guest(
     return _serialize_order(order)
 
 
+@router.post("/guest/{order_id}/tosspay/create", response_model=TossPayCreateOut)
+async def tosspay_create_guest(
+    order_id: int,
+    body: TossPayCreateRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> TossPayCreateOut:
+    order = _get_guest_order(db, order_id, token)
+    result = await _tosspay_create(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/guest/{order_id}/tosspay/confirm", response_model=OrderOut)
+async def tosspay_confirm_guest(
+    order_id: int,
+    body: TossPayConfirmRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_guest_order(db, order_id, token)
+    await _tosspay_confirm(order, body)
+    db.commit()
+    order = _get_guest_order(db, order_id, token)
+    return _serialize_order(order)
+
+
+@router.post("/guest/{order_id}/naverpay/reserve", response_model=NaverPayReserveOut)
+async def naverpay_reserve_guest(
+    order_id: int,
+    body: NaverPayReserveRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> NaverPayReserveOut:
+    order = _get_guest_order(db, order_id, token)
+    result = await _naverpay_reserve(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/guest/{order_id}/naverpay/apply", response_model=OrderOut)
+async def naverpay_apply_guest(
+    order_id: int,
+    body: NaverPayApplyRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_guest_order(db, order_id, token)
+    await _naverpay_apply(order, body)
+    db.commit()
+    order = _get_guest_order(db, order_id, token)
+    return _serialize_order(order)
+
+
 @router.get("", response_model=list[OrderOut])
 def list_orders(
     user: User = Depends(get_current_user),
@@ -561,6 +743,60 @@ async def paypal_capture(
 ) -> OrderOut:
     order = _get_user_order(db, user, order_id)
     await _paypal_capture(order, body)
+    db.commit()
+    order = _get_user_order(db, user, order_id)
+    return _serialize_order(order)
+
+
+@router.post("/{order_id}/tosspay/create", response_model=TossPayCreateOut)
+async def tosspay_create(
+    order_id: int,
+    body: TossPayCreateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> TossPayCreateOut:
+    order = _get_user_order(db, user, order_id)
+    result = await _tosspay_create(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/{order_id}/tosspay/confirm", response_model=OrderOut)
+async def tosspay_confirm(
+    order_id: int,
+    body: TossPayConfirmRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_user_order(db, user, order_id)
+    await _tosspay_confirm(order, body)
+    db.commit()
+    order = _get_user_order(db, user, order_id)
+    return _serialize_order(order)
+
+
+@router.post("/{order_id}/naverpay/reserve", response_model=NaverPayReserveOut)
+async def naverpay_reserve(
+    order_id: int,
+    body: NaverPayReserveRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> NaverPayReserveOut:
+    order = _get_user_order(db, user, order_id)
+    result = await _naverpay_reserve(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/{order_id}/naverpay/apply", response_model=OrderOut)
+async def naverpay_apply(
+    order_id: int,
+    body: NaverPayApplyRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_user_order(db, user, order_id)
+    await _naverpay_apply(order, body)
     db.commit()
     order = _get_user_order(db, user, order_id)
     return _serialize_order(order)

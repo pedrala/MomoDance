@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { mediaUrl } from "@/lib/api";
+import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header() {
@@ -44,11 +45,8 @@ export default function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-studio-black">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 md:px-8">
-        <Link
-          href="/"
-          className="font-display text-lg font-bold tracking-tight text-white md:text-xl"
-        >
-          MomoDance
+        <Link href="/" className="shrink-0 transition-opacity hover:opacity-90">
+          <BrandLogo variant="header" priority />
         </Link>
         <nav className="hidden items-center gap-8 text-sm font-medium text-studio-lavender lg:flex">
           {links.map((link) => (

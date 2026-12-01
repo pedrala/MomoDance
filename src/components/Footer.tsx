@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
+import BrandLogo from "./BrandLogo";
 
 function InstagramIcon() {
   return (
@@ -37,10 +38,8 @@ export default async function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="font-display text-xl font-bold text-white">
-              MomoDance
-            </p>
-            <p className="mt-2 max-w-sm text-sm text-white/70">{t("tagline")}</p>
+            <BrandLogo variant="footer" />
+            <p className="mt-3 max-w-sm text-sm text-white/70">{t("tagline")}</p>
           </div>
 
           <div className="sm:text-right">

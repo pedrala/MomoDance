@@ -47,7 +47,7 @@ uvicorn main:app --reload --port 8000
 - Orders: `POST/GET /api/orders`, `GET /api/orders/{id}`, `POST /api/orders/{id}/pay`, `POST /api/orders/{id}/cancel`
 - Products: http://127.0.0.1:8000/api/products
 
-결제는 카드/이체 데모 + 카카오페이 + PayPal을 지원합니다. 카드 `…0000` 이면 실패, 그 외(기본 테스트 카드)는 성공합니다. 카카오페이/PayPal 키가 없으면 각각 로컬 데모 승인 화면으로 진행합니다.
+결제는 카드/이체 데모 + 카카오페이 + 토스페이 + 네이버페이 + PayPal을 지원합니다. 카드 `…0000` 이면 실패, 그 외(기본 테스트 카드)는 성공합니다. 간편결제 키가 없으면 각각 로컬 데모 승인 화면으로 진행합니다.
 
 ### 2. Frontend (Next.js)
 

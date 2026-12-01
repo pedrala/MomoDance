@@ -146,7 +146,7 @@ export type GuestOrderCreateInput = OrderCreateInput & {
 };
 
 export type PayInput = {
-  method: "card" | "transfer" | "kakaopay" | "paypal";
+  method: "card" | "transfer" | "kakaopay" | "paypal" | "tosspay" | "naverpay";
   card_number?: string;
   card_expiry?: string;
   card_cvc?: string;
@@ -173,6 +173,30 @@ export type PayPalCreateInput = {
 export type PayPalCreateResult = {
   mode: "live" | "demo" | string;
   paypal_order_id: string;
+  redirect_url: string;
+  order_id: number;
+};
+
+export type TossPayCreateInput = {
+  success_url: string;
+  fail_url: string;
+};
+
+export type TossPayCreateResult = {
+  mode: "live" | "demo" | string;
+  toss_order_id: string;
+  redirect_url: string;
+  order_id: number;
+};
+
+export type NaverPayReserveInput = {
+  return_url: string;
+};
+
+export type NaverPayReserveResult = {
+  mode: "live" | "demo" | string;
+  merchant_pay_key: string;
+  reserve_id: string;
   redirect_url: string;
   order_id: number;
 };

@@ -266,7 +266,9 @@ class GuestOrderLookup(BaseModel):
 
 
 class PayRequest(BaseModel):
-    method: str = Field(description="card | transfer | kakaopay | paypal")
+    method: str = Field(
+        description="card | transfer | kakaopay | paypal | tosspay | naverpay"
+    )
     card_number: str | None = Field(default=None, max_length=32)
     card_expiry: str | None = Field(default=None, max_length=7)
     card_cvc: str | None = Field(default=None, max_length=4)
@@ -303,6 +305,40 @@ class PayPalCreateOut(BaseModel):
 
 class PayPalCaptureRequest(BaseModel):
     paypal_order_id: str = Field(min_length=4, max_length=64)
+
+
+class TossPayCreateRequest(BaseModel):
+    success_url: str = Field(min_length=8, max_length=500)
+    fail_url: str = Field(min_length=8, max_length=500)
+
+
+class TossPayCreateOut(BaseModel):
+    mode: str
+    toss_order_id: str
+    redirect_url: str
+    order_id: int
+
+
+class TossPayConfirmRequest(BaseModel):
+    payment_key: str = Field(min_length=4, max_length=200)
+    toss_order_id: str = Field(min_length=6, max_length=64)
+    amount: int = Field(ge=1)
+
+
+class NaverPayReserveRequest(BaseModel):
+    return_url: str = Field(min_length=8, max_length=500)
+
+
+class NaverPayReserveOut(BaseModel):
+    mode: str
+    merchant_pay_key: str
+    reserve_id: str
+    redirect_url: str
+    order_id: int
+
+
+class NaverPayApplyRequest(BaseModel):
+    payment_id: str = Field(min_length=4, max_length=64)
 
 
 class SizeRecommendOut(BaseModel):
