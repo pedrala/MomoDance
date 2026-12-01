@@ -200,3 +200,34 @@ export type NaverPayReserveResult = {
   redirect_url: string;
   order_id: number;
 };
+
+export type ProductReview = {
+  id: number;
+  product_id: number;
+  user_id: number;
+  author_name: string;
+  rating: number;
+  body: string;
+  created_at: string;
+};
+
+export type ProductReviewList = {
+  items: ProductReview[];
+  total_count: number;
+};
+
+export type ProductInquiry = {
+  id: number;
+  product_id: number;
+  user_id: number;
+  author_name: string;
+  question: string;
+  answer: string | null;
+  answered_at: string | null;
+  created_at: string;
+};
+
+export type ProductInquiryList = {
+  items: ProductInquiry[];
+  total_count: number;
+};

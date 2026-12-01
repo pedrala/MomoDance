@@ -1,14 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import ProductCard from "@/components/ProductCard";
-import type { Product } from "@/lib/types";
+import { useAuth } from "@/context/AuthContext";
+import { Link } from "@/i18n/routing";
+import {
+  createProductInquiry,
+  createProductReview,
+  getProductInquiries,
+  getProductReviews,
+} from "@/lib/api";
+import type { Product, ProductInquiry, ProductReview } from "@/lib/types";
 
 type TabId = "info" | "reviews" | "related" | "inquiry";
 
 type Props = {
+  productId: number;
   productName: string;
   detailImages: string[];
   description: string;
@@ -16,25 +25,10 @@ type Props = {
   related: Product[];
 };
 
-type DemoReview = {
-  id: string;
-  author: string;
-  rating: number;
-  body: string;
-  date: string;
-};
-
-type DemoInquiry = {
-  id: string;
-  author: string;
-  question: string;
-  answer?: string;
-  date: string;
-};
-
 const TABS: TabId[] = ["info", "reviews", "related", "inquiry"];
 
 export default function ProductDetailTabs({
+  productId,
   productName,
   detailImages,
   description,
@@ -42,17 +36,18 @@ export default function ProductDetailTabs({
   related,
 }: Props) {
   const t = useTranslations("products");
+  const { user, loading: authLoading } = useAuth();
   const [active, setActive] = useState<TabId>("info");
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [inquiries, setInquiries] = useState<ProductInquiry[]>([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [reviewBody, setReviewBody] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
   const [inquiryText, setInquiryText] = useState("");
-  const [inquiries, setInquiries] = useState<DemoInquiry[]>([
-    {
-      id: "q1",
-      author: "mina",
-      question: t("inquirySampleQ"),
-      answer: t("inquirySampleA"),
-      date: "2026.11.18",
-    },
-  ]);
+  const [reviewError, setReviewError] = useState("");
+  const [inquiryError, setInquiryError] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [inquiryBusy, setInquiryBusy] = useState(false);
   const scrollingTo = useRef<TabId | null>(null);
   const sectionRefs = useRef<Record<TabId, HTMLElement | null>>({
     info: null,
@@ -61,32 +56,39 @@ export default function ProductDetailTabs({
     inquiry: null,
   });
 
-  const reviews = useMemo<DemoReview[]>(
-    () => [
-      {
-        id: "r1",
-        author: "soyeon",
-        rating: 5,
-        body: t("reviewSample1"),
-        date: "2026.11.22",
-      },
-      {
-        id: "r2",
-        author: "jay",
-        rating: 4,
-        body: t("reviewSample2"),
-        date: "2026.11.10",
-      },
-    ],
-    [t],
-  );
-
   const labels: Record<TabId, string> = {
     info: t("tabInfo"),
     reviews: t("tabReviews", { count: reviews.length }),
     related: t("tabRelated"),
     inquiry: t("tabInquiry", { count: inquiries.length }),
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setListLoading(true);
+      try {
+        const [reviewList, inquiryList] = await Promise.all([
+          getProductReviews(productId),
+          getProductInquiries(productId),
+        ]);
+        if (!cancelled) {
+          setReviews(reviewList.items);
+          setInquiries(inquiryList.items);
+        }
+      } catch {
+        if (!cancelled) {
+          setReviews([]);
+          setInquiries([]);
+        }
+      } finally {
+        if (!cancelled) setListLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -112,7 +114,6 @@ export default function ProductDetailTabs({
         },
         {
           root: null,
-          // Account for fixed header + sticky tabs
           rootMargin: "-140px 0px -45% 0px",
           threshold: [0, 0.15, 0.35, 0.55, 0.75, 1],
         },
@@ -129,31 +130,54 @@ export default function ProductDetailTabs({
     if (!el) return;
     setActive(id);
     scrollingTo.current = id;
-    const top =
-      el.getBoundingClientRect().top + window.scrollY - 132;
+    const top = el.getBoundingClientRect().top + window.scrollY - 132;
     window.scrollTo({ top, behavior: "smooth" });
     window.setTimeout(() => {
       scrollingTo.current = null;
     }, 700);
   }
 
-  function onSubmitInquiry(e: FormEvent) {
+  async function onSubmitReview(e: FormEvent) {
     e.preventDefault();
-    const text = inquiryText.trim();
-    if (!text) return;
-    const now = new Date();
-    const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
-    setInquiries((prev) => [
-      {
-        id: `q-${Date.now()}`,
-        author: t("inquiryGuest"),
-        question: text,
-        date,
-      },
-      ...prev,
-    ]);
-    setInquiryText("");
+    if (!user) return;
+    setReviewError("");
+    setReviewBusy(true);
+    try {
+      const created = await createProductReview(productId, {
+        rating: reviewRating,
+        body: reviewBody.trim(),
+      });
+      setReviews((prev) => [created, ...prev]);
+      setReviewBody("");
+      setReviewRating(5);
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setReviewBusy(false);
+    }
   }
+
+  async function onSubmitInquiry(e: FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    setInquiryError("");
+    setInquiryBusy(true);
+    try {
+      const created = await createProductInquiry(
+        productId,
+        inquiryText.trim(),
+      );
+      setInquiries((prev) => [created, ...prev]);
+      setInquiryText("");
+    } catch (err) {
+      setInquiryError(err instanceof Error ? err.message : "Error");
+    } finally {
+      setInquiryBusy(false);
+    }
+  }
+
+  const alreadyReviewed =
+    Boolean(user) && reviews.some((r) => r.user_id === user?.id);
 
   return (
     <div className="mt-14">
@@ -235,30 +259,95 @@ export default function ProductDetailTabs({
         <h2 className="font-display text-xl font-bold text-studio-charcoal md:text-2xl">
           {t("tabReviews", { count: reviews.length })}
         </h2>
-        <ul className="mt-8 space-y-5">
-          {reviews.map((review) => (
-            <li
-              key={review.id}
-              className="border border-studio-lavender/50 bg-white px-5 py-4"
+
+        {!authLoading && !user && (
+          <p className="mt-4 rounded-md bg-studio-mist px-4 py-3 text-sm text-studio-slate">
+            {t("reviewLoginHint")}{" "}
+            <Link href="/login" className="font-semibold underline">
+              {t("loginLink")}
+            </Link>
+          </p>
+        )}
+
+        {user && !alreadyReviewed && (
+          <form onSubmit={onSubmitReview} className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-studio-charcoal">
+                {t("reviewRating")}
+              </span>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setReviewRating(n)}
+                  className={`text-lg leading-none ${
+                    n <= reviewRating ? "text-pink-deep" : "text-studio-lavender"
+                  }`}
+                  aria-label={`${n}`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <textarea
+              required
+              value={reviewBody}
+              onChange={(e) => setReviewBody(e.target.value)}
+              rows={3}
+              placeholder={t("reviewPlaceholder")}
+              className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
+            />
+            {reviewError && (
+              <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
+                {reviewError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={reviewBusy}
+              className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-studio-charcoal">
-                  {review.author}
+              {reviewBusy ? t("reviewSubmitting") : t("reviewSubmit")}
+            </button>
+          </form>
+        )}
+
+        {user && alreadyReviewed && (
+          <p className="mt-4 text-sm text-studio-slate">{t("reviewAlready")}</p>
+        )}
+
+        {listLoading ? (
+          <p className="mt-8 text-sm text-studio-slate">{t("feedbackLoading")}</p>
+        ) : reviews.length === 0 ? (
+          <p className="mt-8 text-sm text-studio-slate">{t("reviewsEmpty")}</p>
+        ) : (
+          <ul className="mt-8 space-y-5">
+            {reviews.map((review) => (
+              <li
+                key={review.id}
+                className="border border-studio-lavender/50 bg-white px-5 py-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-studio-charcoal">
+                    {review.author_name}
+                  </p>
+                  <p className="text-xs text-studio-slate">
+                    {review.created_at}
+                  </p>
+                </div>
+                <p className="mt-1 text-xs tracking-wide text-pink-deep">
+                  {"★".repeat(review.rating)}
+                  <span className="text-studio-lavender">
+                    {"★".repeat(5 - review.rating)}
+                  </span>
                 </p>
-                <p className="text-xs text-studio-slate">{review.date}</p>
-              </div>
-              <p className="mt-1 text-xs tracking-wide text-pink-deep">
-                {"★".repeat(review.rating)}
-                <span className="text-studio-lavender">
-                  {"★".repeat(5 - review.rating)}
-                </span>
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-studio-slate">
-                {review.body}
-              </p>
-            </li>
-          ))}
-        </ul>
+                <p className="mt-3 text-sm leading-relaxed text-studio-slate">
+                  {review.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section
@@ -294,48 +383,72 @@ export default function ProductDetailTabs({
         </h2>
         <p className="mt-2 text-sm text-studio-slate">{t("inquiryHint")}</p>
 
-        <form onSubmit={onSubmitInquiry} className="mt-6 space-y-3">
-          <textarea
-            value={inquiryText}
-            onChange={(e) => setInquiryText(e.target.value)}
-            rows={3}
-            placeholder={t("inquiryPlaceholder")}
-            className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
-          />
-          <button
-            type="submit"
-            className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
-          >
-            {t("inquirySubmit")}
-          </button>
-        </form>
+        {!authLoading && !user && (
+          <p className="mt-4 rounded-md bg-studio-mist px-4 py-3 text-sm text-studio-slate">
+            {t("inquiryLoginHint")}{" "}
+            <Link href="/login" className="font-semibold underline">
+              {t("loginLink")}
+            </Link>
+          </p>
+        )}
 
-        <ul className="mt-8 space-y-4">
-          {inquiries.map((item) => (
-            <li
-              key={item.id}
-              className="border border-studio-lavender/50 bg-white px-5 py-4"
+        {user && (
+          <form onSubmit={onSubmitInquiry} className="mt-6 space-y-3">
+            <textarea
+              required
+              value={inquiryText}
+              onChange={(e) => setInquiryText(e.target.value)}
+              rows={3}
+              placeholder={t("inquiryPlaceholder")}
+              className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
+            />
+            {inquiryError && (
+              <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
+                {inquiryError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={inquiryBusy}
+              className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-studio-charcoal">
-                  Q. {item.author}
-                </p>
-                <p className="text-xs text-studio-slate">{item.date}</p>
-              </div>
-              <p className="mt-2 text-sm text-studio-slate">{item.question}</p>
-              {item.answer ? (
-                <p className="mt-3 border-t border-studio-lavender/40 pt-3 text-sm text-studio-charcoal">
-                  <span className="font-semibold text-pink-deep">A. </span>
-                  {item.answer}
-                </p>
-              ) : (
-                <p className="mt-3 text-xs text-studio-slate">
-                  {t("inquiryPending")}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
+              {inquiryBusy ? t("inquirySubmitting") : t("inquirySubmit")}
+            </button>
+          </form>
+        )}
+
+        {listLoading ? (
+          <p className="mt-8 text-sm text-studio-slate">{t("feedbackLoading")}</p>
+        ) : inquiries.length === 0 ? (
+          <p className="mt-8 text-sm text-studio-slate">{t("inquiriesEmpty")}</p>
+        ) : (
+          <ul className="mt-8 space-y-4">
+            {inquiries.map((item) => (
+              <li
+                key={item.id}
+                className="border border-studio-lavender/50 bg-white px-5 py-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-studio-charcoal">
+                    Q. {item.author_name}
+                  </p>
+                  <p className="text-xs text-studio-slate">{item.created_at}</p>
+                </div>
+                <p className="mt-2 text-sm text-studio-slate">{item.question}</p>
+                {item.answer ? (
+                  <p className="mt-3 border-t border-studio-lavender/40 pt-3 text-sm text-studio-charcoal">
+                    <span className="font-semibold text-pink-deep">A. </span>
+                    {item.answer}
+                  </p>
+                ) : (
+                  <p className="mt-3 text-xs text-studio-slate">
+                    {t("inquiryPending")}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

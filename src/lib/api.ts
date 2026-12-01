@@ -16,6 +16,10 @@ import type {
   TossPayCreateResult,
   NaverPayReserveInput,
   NaverPayReserveResult,
+  ProductInquiry,
+  ProductInquiryList,
+  ProductReview,
+  ProductReviewList,
   TryOnJob,
   User,
   Wishlist,
@@ -638,6 +642,46 @@ export function cancelOrder(orderId: number): Promise<Order> {
   return apiFetch<Order>(
     `/api/orders/${orderId}/cancel`,
     { method: "POST" },
+    true,
+  );
+}
+
+export function getProductReviews(
+  productId: number,
+): Promise<ProductReviewList> {
+  return apiFetch<ProductReviewList>(`/api/products/${productId}/reviews`);
+}
+
+export function createProductReview(
+  productId: number,
+  input: { rating: number; body: string },
+): Promise<ProductReview> {
+  return apiFetch<ProductReview>(
+    `/api/products/${productId}/reviews`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function getProductInquiries(
+  productId: number,
+): Promise<ProductInquiryList> {
+  return apiFetch<ProductInquiryList>(`/api/products/${productId}/inquiries`);
+}
+
+export function createProductInquiry(
+  productId: number,
+  question: string,
+): Promise<ProductInquiry> {
+  return apiFetch<ProductInquiry>(
+    `/api/products/${productId}/inquiries`,
+    {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    },
     true,
   );
 }

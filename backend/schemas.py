@@ -341,6 +341,46 @@ class NaverPayApplyRequest(BaseModel):
     payment_id: str = Field(min_length=4, max_length=64)
 
 
+class ProductReviewCreate(BaseModel):
+    rating: int = Field(ge=1, le=5, default=5)
+    body: str = Field(min_length=2, max_length=2000)
+
+
+class ProductReviewOut(BaseModel):
+    id: int
+    product_id: int
+    user_id: int
+    author_name: str
+    rating: int
+    body: str
+    created_at: str
+
+
+class ProductReviewListOut(BaseModel):
+    items: list[ProductReviewOut]
+    total_count: int
+
+
+class ProductInquiryCreate(BaseModel):
+    question: str = Field(min_length=2, max_length=2000)
+
+
+class ProductInquiryOut(BaseModel):
+    id: int
+    product_id: int
+    user_id: int
+    author_name: str
+    question: str
+    answer: str | None = None
+    answered_at: str | None = None
+    created_at: str
+
+
+class ProductInquiryListOut(BaseModel):
+    items: list[ProductInquiryOut]
+    total_count: int
+
+
 class SizeRecommendOut(BaseModel):
     usual_size: str | None
     recommended_size: str | None

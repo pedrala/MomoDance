@@ -108,6 +108,7 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
 
           <ProductDetailTabs
+            productId={product.id}
             productName={localized.name}
             detailImages={detailImages}
             description={localized.description}
