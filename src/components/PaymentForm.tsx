@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import {
+  createGuestPayPalOrder,
+  createPayPalOrder,
   formatPrice,
   getGuestOrder,
   getOrder,
@@ -30,9 +32,9 @@ export default function PaymentForm({ orderId }: Props) {
   const searchParams = useSearchParams();
   const { user, loading, refreshUser } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
-  const [method, setMethod] = useState<"card" | "transfer" | "kakaopay">(
-    "kakaopay",
-  );
+  const [method, setMethod] = useState<
+    "card" | "transfer" | "kakaopay" | "paypal"
+  >("kakaopay");
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvc, setCardCvc] = useState("");
@@ -161,12 +163,13 @@ export default function PaymentForm({ orderId }: Props) {
     );
   }
 
+  function payLocalePrefix() {
+    return window.location.pathname.match(/^\/(en|ja)(?=\/|$)/)?.[0] || "";
+  }
+
   function kakaoReturnUrls() {
     const origin = window.location.origin;
-    const localePrefix =
-      typeof window !== "undefined"
-        ? window.location.pathname.match(/^\/(en|ja)(?=\/|$)/)?.[0] || ""
-        : "";
+    const localePrefix = payLocalePrefix();
     const guestQ = guestToken
       ? `?guest=${encodeURIComponent(guestToken)}`
       : "";
@@ -183,6 +186,22 @@ export default function PaymentForm({ orderId }: Props) {
     };
   }
 
+  function paypalReturnUrls() {
+    const origin = window.location.origin;
+    const localePrefix = payLocalePrefix();
+    const guestQ = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}`
+      : "";
+    const base = `${origin}${localePrefix}/orders/${orderId}`;
+    const cancelGuest = guestToken
+      ? `?guest=${encodeURIComponent(guestToken)}&paypal=cancel`
+      : "?paypal=cancel";
+    return {
+      return_url: `${base}/pay/paypal${guestQ}`,
+      cancel_url: `${base}/pay/paypal${cancelGuest}`,
+    };
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -195,6 +214,16 @@ export default function PaymentForm({ orderId }: Props) {
             ? await readyGuestKakaoPay(orderId, guestToken, urls)
             : await readyKakaoPay(orderId, urls);
         window.location.href = ready.redirect_url;
+        return;
+      }
+
+      if (method === "paypal") {
+        const urls = paypalReturnUrls();
+        const created =
+          isGuestCheckout && guestToken
+            ? await createGuestPayPalOrder(orderId, guestToken, urls)
+            : await createPayPalOrder(orderId, urls);
+        window.location.href = created.redirect_url;
         return;
       }
 
@@ -246,6 +275,7 @@ export default function PaymentForm({ orderId }: Props) {
               {(
                 [
                   ["kakaopay", t("kakaopay")],
+                  ["paypal", t("paypal")],
                   ["card", t("card")],
                   ["transfer", t("transfer")],
                 ] as const
@@ -258,7 +288,9 @@ export default function PaymentForm({ orderId }: Props) {
                     method === value
                       ? value === "kakaopay"
                         ? "bg-[#FEE500] text-studio-charcoal"
-                        : "bg-studio-charcoal text-white"
+                        : value === "paypal"
+                          ? "bg-[#003087] text-white"
+                          : "bg-studio-charcoal text-white"
                       : "bg-studio-mist text-studio-slate"
                   }`}
                 >
@@ -271,6 +303,12 @@ export default function PaymentForm({ orderId }: Props) {
           {method === "kakaopay" && (
             <div className="rounded-md border border-[#FEE500]/80 bg-[#FEE500]/20 p-5 text-sm text-studio-slate">
               {t("kakaoHint")}
+            </div>
+          )}
+
+          {method === "paypal" && (
+            <div className="rounded-md border border-[#003087]/30 bg-[#003087]/5 p-5 text-sm text-studio-slate">
+              {t("paypalHint")}
             </div>
           )}
 
@@ -359,10 +397,12 @@ export default function PaymentForm({ orderId }: Props) {
             <button
               type="submit"
               disabled={busy}
-              className={`mt-4 w-full rounded-md px-4 py-3 text-sm font-semibold text-studio-charcoal transition disabled:opacity-60 ${
+              className={`mt-4 w-full rounded-md px-4 py-3 text-sm font-semibold transition disabled:opacity-60 ${
                 method === "kakaopay"
-                  ? "bg-[#FEE500] hover:brightness-95"
-                  : "bg-pink-soft hover:bg-pink-deep"
+                  ? "bg-[#FEE500] text-studio-charcoal hover:brightness-95"
+                  : method === "paypal"
+                    ? "bg-[#003087] text-white hover:brightness-110"
+                    : "bg-pink-soft text-studio-charcoal hover:bg-pink-deep"
               }`}
             >
               {busy
@@ -371,7 +411,11 @@ export default function PaymentForm({ orderId }: Props) {
                   ? t("kakaoPayAmount", {
                       price: formatPrice(order.total_price),
                     })
-                  : t("payAmount", { price: formatPrice(order.total_price) })}
+                  : method === "paypal"
+                    ? t("paypalPayAmount", {
+                        price: formatPrice(order.total_price),
+                      })
+                    : t("payAmount", { price: formatPrice(order.total_price) })}
             </button>
           </div>
         </aside>

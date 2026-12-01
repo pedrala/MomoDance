@@ -146,7 +146,7 @@ export type GuestOrderCreateInput = OrderCreateInput & {
 };
 
 export type PayInput = {
-  method: "card" | "transfer" | "kakaopay";
+  method: "card" | "transfer" | "kakaopay" | "paypal";
   card_number?: string;
   card_expiry?: string;
   card_cvc?: string;
@@ -161,6 +161,18 @@ export type KakaoPayReadyInput = {
 export type KakaoPayReadyResult = {
   mode: "live" | "demo" | string;
   tid: string;
+  redirect_url: string;
+  order_id: number;
+};
+
+export type PayPalCreateInput = {
+  return_url: string;
+  cancel_url: string;
+};
+
+export type PayPalCreateResult = {
+  mode: "live" | "demo" | string;
+  paypal_order_id: string;
   redirect_url: string;
   order_id: number;
 };

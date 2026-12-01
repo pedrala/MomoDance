@@ -9,6 +9,8 @@ import type {
   Order,
   OrderCreateInput,
   PayInput,
+  PayPalCreateInput,
+  PayPalCreateResult,
   Product,
   TryOnJob,
   User,
@@ -456,6 +458,62 @@ export function approveGuestKakaoPay(
     {
       method: "POST",
       body: JSON.stringify({ pg_token: pgToken }),
+    },
+  );
+}
+
+export function createPayPalOrder(
+  orderId: number,
+  input: PayPalCreateInput,
+): Promise<PayPalCreateResult> {
+  return apiFetch<PayPalCreateResult>(
+    `/api/orders/${orderId}/paypal/create`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    true,
+  );
+}
+
+export function createGuestPayPalOrder(
+  orderId: number,
+  token: string,
+  input: PayPalCreateInput,
+): Promise<PayPalCreateResult> {
+  return apiFetch<PayPalCreateResult>(
+    `/api/orders/guest/${orderId}/paypal/create?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function capturePayPalOrder(
+  orderId: number,
+  paypalOrderId: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/${orderId}/paypal/capture`,
+    {
+      method: "POST",
+      body: JSON.stringify({ paypal_order_id: paypalOrderId }),
+    },
+    true,
+  );
+}
+
+export function captureGuestPayPalOrder(
+  orderId: number,
+  token: string,
+  paypalOrderId: string,
+): Promise<Order> {
+  return apiFetch<Order>(
+    `/api/orders/guest/${orderId}/paypal/capture?${new URLSearchParams({ token }).toString()}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ paypal_order_id: paypalOrderId }),
     },
   );
 }

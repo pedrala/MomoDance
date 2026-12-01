@@ -8,6 +8,7 @@ from auth import get_current_user
 from data.products import get_by_id
 from database import get_db
 import kakaopay
+import paypal
 from models import CartItem, Order, OrderItem, User
 from schemas import (
     GuestOrderCreate,
@@ -18,6 +19,9 @@ from schemas import (
     OrderCreate,
     OrderItemOut,
     OrderOut,
+    PayPalCaptureRequest,
+    PayPalCreateOut,
+    PayPalCreateRequest,
     PayRequest,
 )
 
@@ -227,6 +231,54 @@ async def _kakaopay_approve(
     order.paid_at = datetime.utcnow()
 
 
+async def _paypal_create(order: Order, body: PayPalCreateRequest) -> PayPalCreateOut:
+    _assert_payable(order)
+    try:
+        result = await paypal.create_order(
+            order_id=order.id,
+            item_name=paypal.item_name_for_order(order),
+            total_amount_krw=order.total_price,
+            return_url=body.return_url.strip(),
+            cancel_url=body.cancel_url.strip(),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    order.payment_method = "paypal"
+    order.payment_ref = result["paypal_order_id"][:64]
+    return PayPalCreateOut(
+        mode=result["mode"],
+        paypal_order_id=result["paypal_order_id"],
+        redirect_url=result["redirect_url"],
+        order_id=order.id,
+    )
+
+
+async def _paypal_capture(order: Order, body: PayPalCaptureRequest) -> None:
+    _assert_payable(order)
+    paypal_order_id = body.paypal_order_id.strip()
+    if not order.payment_ref or order.payment_method != "paypal":
+        raise HTTPException(
+            status_code=400,
+            detail="PayPal 결제가 시작되지 않았습니다. 다시 시도해 주세요.",
+        )
+    if order.payment_ref != paypal_order_id:
+        raise HTTPException(
+            status_code=400,
+            detail="PayPal 주문 정보가 일치하지 않습니다. 다시 시도해 주세요.",
+        )
+    try:
+        result = await paypal.capture_order(paypal_order_id=paypal_order_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+
+    capture_id = str(result.get("capture_id") or paypal_order_id)[:64]
+    order.status = "paid"
+    order.payment_method = "paypal"
+    order.payment_ref = capture_id
+    order.paid_at = datetime.utcnow()
+
+
 @router.post("", response_model=OrderOut)
 def create_order(
     body: OrderCreate,
@@ -395,6 +447,33 @@ async def kakaopay_approve_guest(
     return _serialize_order(order)
 
 
+@router.post("/guest/{order_id}/paypal/create", response_model=PayPalCreateOut)
+async def paypal_create_guest(
+    order_id: int,
+    body: PayPalCreateRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> PayPalCreateOut:
+    order = _get_guest_order(db, order_id, token)
+    result = await _paypal_create(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/guest/{order_id}/paypal/capture", response_model=OrderOut)
+async def paypal_capture_guest(
+    order_id: int,
+    body: PayPalCaptureRequest,
+    token: str = Query(..., min_length=8),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_guest_order(db, order_id, token)
+    await _paypal_capture(order, body)
+    db.commit()
+    order = _get_guest_order(db, order_id, token)
+    return _serialize_order(order)
+
+
 @router.get("", response_model=list[OrderOut])
 def list_orders(
     user: User = Depends(get_current_user),
@@ -455,6 +534,33 @@ async def kakaopay_approve(
 ) -> OrderOut:
     order = _get_user_order(db, user, order_id)
     await _kakaopay_approve(order, body)
+    db.commit()
+    order = _get_user_order(db, user, order_id)
+    return _serialize_order(order)
+
+
+@router.post("/{order_id}/paypal/create", response_model=PayPalCreateOut)
+async def paypal_create(
+    order_id: int,
+    body: PayPalCreateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> PayPalCreateOut:
+    order = _get_user_order(db, user, order_id)
+    result = await _paypal_create(order, body)
+    db.commit()
+    return result
+
+
+@router.post("/{order_id}/paypal/capture", response_model=OrderOut)
+async def paypal_capture(
+    order_id: int,
+    body: PayPalCaptureRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> OrderOut:
+    order = _get_user_order(db, user, order_id)
+    await _paypal_capture(order, body)
     db.commit()
     order = _get_user_order(db, user, order_id)
     return _serialize_order(order)
