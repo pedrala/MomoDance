@@ -59,7 +59,7 @@
     "tryonResultNote": "Results are for reference and may differ from real fit.",
     "tryonError": "Virtual try-on failed.",
     "tryonTimeout": "This is taking too long. Please try again.",
-    "sizeGuide": "Size guide",
+    "sizeGuide": "Size Guide",
     "empty": "No products in this category.",
     "categories": {
       "상의": "Tops",
@@ -287,7 +287,7 @@
     "footer": "Comfort for arms-up and turns beats a mirror-only slim fit.",
     "chartTitle": "Size chart",
     "chartAlt": "US / international size chart",
-    "openGuide": "Size guide",
+    "openGuide": "Size Guide",
     "closeGuide": "Close"
   },
   "auth": {
@@ -600,11 +600,11 @@
   "footer": {
     "tagline": "Clothes you buy to dance better in class.",
     "company": "Business name",
-    "companyValue": "momodance",
+    "companyValue": "Viatto Robotics",
     "ceo": "CEO",
     "ceoValue": "Oh Geon",
     "bizNo": "Business registration no.",
-    "bizNoValue": "153-17-42234",
+    "bizNoValue": "734-10-03074",
     "mailOrder": "Mail-order sales report",
     "mailOrderValue": "2026-Seoul-0153",
     "privacy": "Privacy officer",

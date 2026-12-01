@@ -34,20 +34,17 @@ export default async function Footer() {
   ];
 
   return (
-    <footer className="bg-studio-slate px-5 py-12 text-white/80 md:px-8">
+    <footer className="bg-studio-slate px-5 py-7 text-white/80 md:px-8 md:py-8">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <BrandLogo variant="footer" />
-            <p className="mt-3 max-w-sm text-sm text-white/70">{t("tagline")}</p>
-          </div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <BrandLogo variant="footer" />
 
           <div className="sm:text-right">
             <p className="text-xs tracking-wide text-white/50">
               <span>© {new Date().getFullYear()} MomoDance</span>
               <span className="ml-2 uppercase">{t("allRights")}</span>
             </p>
-            <div className="mt-3 flex gap-3 sm:justify-end">
+            <div className="mt-2 flex gap-3 sm:justify-end">
               <a
                 href="https://www.instagram.com/momodance.demo"
                 target="_blank"
@@ -70,7 +67,7 @@ export default async function Footer() {
           </div>
         </div>
 
-        <dl className="mt-8 grid gap-x-8 gap-y-2 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/70 sm:grid-cols-2">
+        <dl className="mt-5 grid gap-x-8 gap-y-1.5 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/70 sm:grid-cols-2">
           {rows.map((row) => (
             <div key={row.label} className="flex flex-wrap gap-x-2">
               <dt className="shrink-0 font-semibold text-white/90">
@@ -92,7 +89,7 @@ export default async function Footer() {
           ))}
         </dl>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-6 text-center">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-center">
           <Link
             href="/terms"
             className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
