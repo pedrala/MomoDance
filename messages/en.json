@@ -623,7 +623,7 @@
   "footer": {
     "tagline": "Clothes you buy to dance better in class.",
     "company": "Business name",
-    "companyValue": "Viatto Robotics",
+    "companyValue": "Viato Robotics",
     "ceo": "CEO",
     "ceoValue": "Oh Geon",
     "bizNo": "Business registration no.",
@@ -636,6 +636,8 @@
     "addressValue": "4F momodance, 62 Jeongju-ro, Goyang-si, Gyeonggi-do",
     "partnerEmail": "Partnership email",
     "partnerEmailValue": "pedralation@gmail.com",
+    "bankAccount": "Bank account",
+    "bankAccountValue": "Shinhan Bank 110-419-980813 (Oh Geon)",
     "instagram": "Instagram",
     "tiktok": "TikTok",
     "allRights": "ALL RIGHTS RESERVED",

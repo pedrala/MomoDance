@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 const sizes = ["XS", "S", "M", "L", "XL"] as const;
@@ -24,7 +24,6 @@ const SIZE_CHART_BY_LOCALE: Record<string, string> = {
 export default function SizeGuide() {
   const t = useTranslations("sizeGuide");
   const locale = useLocale();
-  const titleId = useId();
   const [usual, setUsual] = useState<Size>("M");
   const [chartOpen, setChartOpen] = useState(false);
   const recommended = nextSize[usual];
@@ -122,34 +121,39 @@ export default function SizeGuide() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
-            className="relative max-h-[90vh] w-full max-w-4xl overflow-auto bg-studio-white shadow-lg"
+            aria-label={t("chartTitle")}
+            className="relative max-h-[90vh] w-fit max-w-[calc(100vw-2rem)] overflow-auto bg-studio-white shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-studio-lavender/40 bg-studio-white px-4 py-3">
-              <h3
-                id={titleId}
-                className="font-display text-base font-semibold text-studio-charcoal"
-              >
-                {t("chartTitle")}
-              </h3>
+            <div className="sticky top-0 z-10 flex justify-end bg-studio-white/95 px-2 pt-2">
               <button
                 type="button"
                 onClick={() => setChartOpen(false)}
-                className="rounded-md px-3 py-1.5 text-sm font-semibold text-studio-slate transition hover:bg-studio-mist hover:text-studio-charcoal"
+                aria-label={t("closeGuide")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-studio-slate transition hover:bg-studio-mist hover:text-studio-charcoal"
               >
-                {t("closeGuide")}
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </div>
-            <div className="bg-studio-mist/30 p-3 sm:p-4">
+            <div className="px-[50px] pb-[50px] pt-2">
               <Image
                 key={chartSrc}
                 src={chartSrc}
                 alt={t("chartAlt")}
                 width={1536}
                 height={1024}
-                className="h-auto w-full object-contain"
-                sizes="(max-width: 896px) 100vw, 896px"
+                className="mx-auto h-auto max-h-[calc(90vh-7rem)] w-auto max-w-full object-contain"
+                sizes="(max-width: 900px) 90vw, 800px"
                 priority
               />
             </div>

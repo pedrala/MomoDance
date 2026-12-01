@@ -31,6 +31,7 @@ export default async function Footer() {
     { label: t("privacy"), value: t("privacyValue") },
     { label: t("address"), value: t("addressValue") },
     { label: t("partnerEmail"), value: t("partnerEmailValue") },
+    { label: t("bankAccount"), value: t("bankAccountValue") },
   ];
 
   return (
