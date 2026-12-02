@@ -114,6 +114,15 @@ export default async function Footer() {
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-center">
           <Link
+            href="/bulk-order"
+            className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
+          >
+            {t("bulkOrder")}
+          </Link>
+          <span className="text-white/30" aria-hidden>
+            |
+          </span>
+          <Link
             href="/terms"
             className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
           >

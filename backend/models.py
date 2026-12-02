@@ -259,3 +259,23 @@ class ProductInquiry(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship(back_populates="inquiries")
+
+
+class BulkOrderRequest(Base):
+    """Group-order inquiry submitted from the public 단체주문문의 form (no login needed)."""
+
+    __tablename__ = "bulk_order_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    company: Mapped[str] = mapped_column(String(150))
+    phone: Mapped[str] = mapped_column(String(20))
+    email: Mapped[str] = mapped_column(String(254))
+    product_numbers: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    quantity: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    message: Mapped[str] = mapped_column(Text)
+    desired_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    payment_method: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    cash_receipt: Mapped[bool] = mapped_column(Boolean, default=False)
+    tax_invoice: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

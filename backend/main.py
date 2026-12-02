@@ -12,6 +12,7 @@ from photos import ensure_upload_dir
 from routers import (
     admin_router,
     auth_router,
+    bulk_order_router,
     cart_router,
     orders_router,
     product_feedback_router,
@@ -95,6 +96,7 @@ app.include_router(orders_router.router)
 app.include_router(tryon_router.router)
 app.include_router(product_feedback_router.router)
 app.include_router(admin_router.router)
+app.include_router(bulk_order_router.router)
 
 
 @app.get("/health")

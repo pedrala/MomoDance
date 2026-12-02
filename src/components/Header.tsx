@@ -14,6 +14,7 @@ function menuFromPath(pathname: string, hash: string) {
   if (pathname.startsWith("/wishlist")) return "wishlist";
   if (pathname.startsWith("/profile")) return "profile";
   if (pathname.startsWith("/order-lookup")) return "orderLookup";
+  if (pathname.startsWith("/bulk-order")) return "bulkOrder";
   if (pathname.startsWith("/login")) return "login";
   if (pathname.startsWith("/signup")) return "signup";
   return null;

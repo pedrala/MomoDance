@@ -395,3 +395,55 @@ class SizeRecommendOut(BaseModel):
     usual_size: str | None
     recommended_size: str | None
     allowed_sizes: list[str] = list(ALLOWED_SIZES)
+
+
+BULK_PAYMENT_METHODS = ("cash", "corporate_card", "personal_card")
+
+
+class BulkOrderCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    company: str = Field(min_length=1, max_length=150)
+    phone: str = Field(min_length=9, max_length=20)
+    email: EmailStr
+    product_numbers: str = Field(default="", max_length=300)
+    quantity: int | None = Field(default=None, ge=1, le=1_000_000)
+    message: str = Field(min_length=1, max_length=20000)
+    desired_date: str = Field(default="", max_length=10)
+    payment_method: str = Field(default="", max_length=30)
+    cash_receipt: bool = False
+    tax_invoice: bool = False
+    privacy_agreed: bool
+    # Hidden honeypot field: real visitors never fill it in.
+    website: str = Field(default="", max_length=200)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str) -> str:
+        digits = "".join(ch for ch in value if ch.isdigit())
+        if not 9 <= len(digits) <= 11:
+            raise ValueError("휴대폰번호를 숫자만 정확히 입력해 주세요.")
+        return digits
+
+    @field_validator("desired_date")
+    @classmethod
+    def validate_desired_date(cls, value: str) -> str:
+        if not value:
+            return ""
+        from datetime import date
+
+        try:
+            date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("수령희망일 형식이 올바르지 않습니다.") from exc
+        return value
+
+    @field_validator("payment_method")
+    @classmethod
+    def validate_payment_method(cls, value: str) -> str:
+        if value and value not in BULK_PAYMENT_METHODS:
+            raise ValueError("희망결제수단이 올바르지 않습니다.")
+        return value
+
+
+class BulkOrderOut(BaseModel):
+    id: int

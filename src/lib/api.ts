@@ -328,6 +328,48 @@ export function getWishlist(): Promise<Wishlist> {
   return apiFetch<Wishlist>("/api/wishlist", {}, true);
 }
 
+export type BulkOrderInput = {
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+  product_numbers: string;
+  quantity: number | null;
+  message: string;
+  desired_date: string;
+  payment_method: string;
+  cash_receipt: boolean;
+  tax_invoice: boolean;
+  privacy_agreed: boolean;
+  website: string;
+};
+
+export async function createBulkOrderRequest(
+  input: BulkOrderInput,
+): Promise<{ id: number }> {
+  const res = await fetch(`${API_BASE}/api/bulk-orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let detail = `요청 실패 (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") {
+        detail = data.detail;
+      } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
+        detail = String(data.detail[0].msg).replace(/^Value error, /, "");
+      }
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
+  }
+  return res.json() as Promise<{ id: number }>;
+}
+
 export function getProductWishCount(productId: number): Promise<{ count: number }> {
   return apiFetch<{ count: number }>(`/api/wishlist/products/${productId}/count`);
 }
