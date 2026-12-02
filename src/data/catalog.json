@@ -368,5 +368,49 @@
       "/products/khaki-graphic-cargo-detail.jpg"
     ],
     "look_tag": "카고 스트릿"
+  },
+  {
+    "id": 27,
+    "slug": "camo-cubic-wide-pants",
+    "name": "카모 큐빅 와이드 팬츠",
+    "category": "트레이닝룩",
+    "price": 62000,
+    "colors": ["카모"],
+    "sizes": ["S", "M", "L", "XL"],
+    "size_tip": "사이즈표 기준 — 평소 사이즈",
+    "size_up": false,
+    "summary": "옆선 큐빅과 글리터 원단의 카모 와이드",
+    "description": "밀리터리 카무플라주 배색의 와이드 트레이닝 팬츠예요. 옆선에 정교한 큐빅 장식이 들어가 있고, 원단 자체에 글리터가 섞여 조명 아래에서 반짝입니다. 밑단이 넉넉해 스텝·턴이 편하고, 베이지 홀터와 매치하면 연습실 포인트 룩이 됩니다. 사이즈는 키·몸무게·허리·엉덩이 둘레 표를 기준으로 고르세요.",
+    "fabric": "폴리에스터 · 글리터",
+    "image": "/products/camo-cubic-wide-front.jpg",
+    "gallery": [
+      "/products/camo-cubic-wide-front.jpg",
+      "/products/camo-cubic-wide-side.jpg",
+      "/products/camo-cubic-wide-back.jpg",
+      "/products/camo-cubic-wide-detail.jpg",
+      "/products/camo-cubic-wide-size.jpg"
+    ],
+    "look_tag": "카모 트레이닝"
+  },
+  {
+    "id": 28,
+    "slug": "pink-embroidery-wide-cargo",
+    "name": "핑크 자수 와이드 카고",
+    "category": "오버핏",
+    "price": 59000,
+    "colors": ["블랙"],
+    "sizes": ["S", "M", "L", "XL"],
+    "size_tip": "사이즈표 기준 — 평소 사이즈",
+    "size_up": false,
+    "summary": "핑크 입체 자수와 사이드 포켓의 와이드 카고",
+    "description": "허벅지에 핑크 입체 자수가 들어간 블랙 와이드 카고예요. 허리 스트링으로 핏을 조절할 수 있고, 양쪽 사이드 포켓과 장식 끈이 연습실에서도 포인트가 됩니다. 밑단이 넉넉해 스텝·턴이 편하고, 핑크 크롭 티와 매치하면 스트릿 룩이 완성됩니다. 사이즈는 키·몸무게·허리·엉덩이 둘레 표를 기준으로 고르세요.",
+    "fabric": "면 혼방",
+    "image": "/products/pink-embroidery-cargo-front.jpg",
+    "gallery": [
+      "/products/pink-embroidery-cargo-front.jpg",
+      "/products/pink-embroidery-cargo-detail.jpg",
+      "/products/pink-embroidery-cargo-size.jpg"
+    ],
+    "look_tag": "자수 카고"
   }
 ]

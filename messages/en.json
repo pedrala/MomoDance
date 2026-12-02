@@ -30,7 +30,10 @@
     "ctaProducts": "Browse products",
     "ctaSize": "Find my size",
     "videoLabel": "A2O LITE · NEON",
-    "videoTitle": "A2O LITE NEON music video highlight"
+    "videoTitle": "A2O LITE NEON music video highlight",
+    "stageLabel": "Trending K-pop stages",
+    "stagePrev": "Previous",
+    "stageNext": "Next"
   },
   "products": {
     "title": "Sample products",
@@ -300,6 +303,20 @@
         "size_tip": "Loose cargo — size up +1",
         "description": "An oversized street look pairing a black scoop-neck tank with khaki wide cargo pants. Flap pockets and a graphic detail stand out in the studio, with roomy hems for steps and turns. Drawstring waist adjusts the fit for class and everyday wear.",
         "fabric": "Cotton · nylon blend"
+      },
+      "27": {
+        "name": "Camo cubic wide pants",
+        "summary": "Camo wide pants with side rhinestones and glitter fabric",
+        "size_tip": "Use the size chart — your usual size",
+        "description": "Wide training pants in a military camouflage color block. A rhinestone line runs down the side, and glitter in the fabric catches the light. The roomy hem leaves steps and turns free, and a beige halter completes the studio look. Pick a size from the height, weight, waist, and hip chart.",
+        "fabric": "Polyester · glitter"
+      },
+      "28": {
+        "name": "Pink embroidery wide cargo",
+        "summary": "Wide cargo pants with pink raised embroidery and side pockets",
+        "size_tip": "Use the size chart — your usual size",
+        "description": "Black wide cargo pants with pink raised embroidery on the thigh. A drawstring waist adjusts the fit, and side pockets with decorative ties stand out in the studio. The roomy hem leaves steps and turns free, and a pink crop tee completes the street look. Pick a size from the height, weight, waist, and hip chart.",
+        "fabric": "Cotton blend"
       }
     },
     "autoSizeHint": "Based on usual {usual}, recommended: {recommended}"
