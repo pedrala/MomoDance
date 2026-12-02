@@ -25,8 +25,10 @@ export default async function Home({ params }: Props) {
   return (
     <main>
       <Header />
-      <Hero />
-      <StageCarousel />
+      <div className="flex min-h-[100svh] flex-col bg-studio-black max-lg:justify-center lg:flex-col">
+        <Hero />
+        <StageCarousel />
+      </div>
       <CategoryShop id="products" products={products} />
       <SizeGuide />
       <Footer />

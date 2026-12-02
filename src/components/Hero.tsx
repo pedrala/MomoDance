@@ -1,8 +1,5 @@
 import { getTranslations } from "next-intl/server";
-
-const NEON_MV_ID = "KGK2KZOFAPE";
-// Chorus highlight (~0:57) — A2O LITE 'NEON' Official Video
-const NEON_EMBED = `https://www.youtube.com/embed/${NEON_MV_ID}?start=57&autoplay=1&mute=1&loop=1&playlist=${NEON_MV_ID}&rel=0&modestbranding=1&playsinline=1`;
+import HeroVideo from "./HeroVideo";
 
 export default async function Hero() {
   const t = await getTranslations("hero");
@@ -10,7 +7,7 @@ export default async function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-studio-black max-lg:min-h-[100svh]"
+      className="relative overflow-hidden bg-studio-black lg:flex lg:flex-1 lg:flex-col lg:justify-center"
     >
       <div
         className="absolute inset-0 animate-fade-in"
@@ -29,7 +26,7 @@ export default async function Hero() {
         }}
       />
 
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-5 pb-8 pt-24 md:gap-6 md:px-8 md:pt-24 lg:flex-row lg:items-center lg:gap-10 lg:pb-10 xl:gap-14">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-8 md:gap-6 md:px-8 lg:flex-row lg:items-center lg:gap-10 lg:py-14 xl:gap-14">
         <div className="relative z-20 w-full min-w-0 lg:max-w-[min(100%,28rem)] lg:shrink-0 xl:max-w-[32rem]">
           <p className="animate-fade-up font-display text-[clamp(1.75rem,5.5vw,3.75rem)] font-bold leading-none tracking-tight text-white">
             MomoDance
@@ -57,20 +54,7 @@ export default async function Hero() {
           </div>
         </div>
 
-        <div className="relative z-10 w-full min-w-0 flex-1 lg:max-w-xl">
-          <p className="mb-3 text-xs font-medium tracking-wide text-white/50">
-            {t("videoLabel")}
-          </p>
-          <div className="relative aspect-video w-full overflow-hidden bg-studio-charcoal shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-            <iframe
-              src={NEON_EMBED}
-              title={t("videoTitle")}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full border-0"
-            />
-          </div>
-        </div>
+        <HeroVideo label={t("videoLabel")} title={t("videoTitle")} />
       </div>
     </section>
   );
