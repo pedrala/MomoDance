@@ -647,7 +647,8 @@
     "loginRequired": "Please log in to save items to your wishlist.",
     "goLogin": "Log in",
     "close": "Close",
-    "toggleFail": "Couldn’t update wishlist."
+    "toggleFail": "Couldn’t update wishlist.",
+    "count": "Wishlist {count}"
   },
   "orderLookup": {
     "title": "Guest order lookup",

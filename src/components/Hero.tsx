@@ -10,7 +10,7 @@ export default async function Hero() {
   return (
     <section
       id="top"
-      className="relative min-h-[100svh] overflow-hidden bg-studio-black"
+      className="relative overflow-hidden bg-studio-black max-lg:min-h-[100svh]"
     >
       <div
         className="absolute inset-0 animate-fade-in"
@@ -29,19 +29,19 @@ export default async function Hero() {
         }}
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-center gap-10 px-5 pb-16 pt-28 md:gap-12 md:px-8 md:pb-24 md:pt-20 lg:flex-row lg:items-center lg:gap-10 xl:gap-14">
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-5 px-5 pb-8 pt-24 md:gap-6 md:px-8 md:pt-24 lg:flex-row lg:items-center lg:gap-10 lg:pb-10 xl:gap-14">
         <div className="relative z-20 w-full min-w-0 lg:max-w-[min(100%,28rem)] lg:shrink-0 xl:max-w-[32rem]">
           <p className="animate-fade-up font-display text-[clamp(1.75rem,5.5vw,3.75rem)] font-bold leading-none tracking-tight text-white">
             MomoDance
           </p>
-          <h1 className="animate-fade-up-delay mt-5 text-balance text-xl font-semibold leading-snug text-white/90 sm:text-2xl md:text-3xl">
+          <h1 className="animate-fade-up-delay mt-3 text-balance text-lg font-semibold leading-snug text-white/90 sm:text-2xl md:mt-4 md:text-3xl">
             {t("headline")}
             <br className="hidden sm:block" /> {t("headlineLine2")}
           </h1>
-          <p className="animate-fade-up-delay-2 mt-4 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">
+          <p className="animate-fade-up-delay-2 mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">
             {t("sub")}
           </p>
-          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center gap-3">
+          <div className="animate-fade-up-delay-2 mt-4 flex flex-wrap items-center gap-3 md:mt-6">
             <a
               href="#products"
               className="rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep"

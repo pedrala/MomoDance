@@ -647,7 +647,8 @@
     "loginRequired": "관심상품은 로그인 후 이용할 수 있어요.",
     "goLogin": "로그인하기",
     "close": "닫기",
-    "toggleFail": "관심상품 변경에 실패했습니다."
+    "toggleFail": "관심상품 변경에 실패했습니다.",
+    "count": "위시 {count}"
   },
   "orderLookup": {
     "title": "비회원 주문조회",

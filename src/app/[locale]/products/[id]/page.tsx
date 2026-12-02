@@ -6,7 +6,6 @@ import Footer from "@/components/Footer";
 import AddToCart from "@/components/AddToCart";
 import ProductDetailTabs from "@/components/ProductDetailTabs";
 import VirtualTryOn from "@/components/VirtualTryOn";
-import WishlistHeart from "@/components/WishlistHeart";
 import { Link } from "@/i18n/routing";
 import { formatPrice, getProduct, getProducts } from "@/lib/api";
 import { localizeProduct } from "@/lib/productI18n";
@@ -73,7 +72,6 @@ export default async function ProductDetailPage({ params }: Props) {
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
-                <WishlistHeart productId={product.id} />
               </div>
             </div>
 

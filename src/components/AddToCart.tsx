@@ -6,6 +6,7 @@ import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { recommendProductSize } from "@/lib/size";
 import type { Product } from "@/lib/types";
+import WishlistHeart from "@/components/WishlistHeart";
 
 type Props = {
   product: Product;
@@ -151,7 +152,8 @@ export default function AddToCart({ product }: Props) {
             {error && <p className="text-sm text-studio-charcoal">{error}</p>}
           </div>
         )}
-        <div className="flex gap-2 lg:flex-wrap lg:gap-3">
+        <div className="flex items-center gap-2 lg:flex-wrap lg:gap-3">
+          <WishlistHeart productId={product.id} variant="count" />
           <button
             type="button"
             onClick={handleAdd}

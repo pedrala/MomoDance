@@ -2,24 +2,29 @@ import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/api";
+import WishlistHeart from "@/components/WishlistHeart";
 
 type Props = {
   product: Product;
+  showWish?: boolean;
 };
 
-export default function ProductCard({ product }: Props) {
+export default function ProductCard({ product, showWish = false }: Props) {
   return (
-    <Link href={`/products/${product.id}`} className="group block">
+    <article className="group">
       <div className="relative aspect-[4/5] overflow-hidden bg-studio-mist">
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          className="object-cover transition duration-500 group-hover:scale-[1.03]"
-          sizes="(max-width: 1024px) 50vw, 33vw"
-        />
+        <Link href={`/products/${product.id}`} className="absolute inset-0 block">
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            className="object-cover transition duration-500 group-hover:scale-[1.03]"
+            sizes="(max-width: 1024px) 50vw, 33vw"
+          />
+        </Link>
+        {showWish && <WishlistHeart productId={product.id} />}
       </div>
-      <div className="mt-3 sm:mt-4">
+      <Link href={`/products/${product.id}`} className="mt-3 block sm:mt-4">
         <p className="text-[11px] font-medium text-studio-slate sm:text-xs">
           {product.category}
         </p>
@@ -37,7 +42,7 @@ export default function ProductCard({ product }: Props) {
             {product.size_tip}
           </p>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </article>
   );
 }

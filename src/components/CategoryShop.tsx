@@ -89,7 +89,7 @@ export default function CategoryShop({ products, id = "products" }: Props) {
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 lg:grid-cols-3">
               {visible.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} showWish />
               ))}
             </div>
           )}

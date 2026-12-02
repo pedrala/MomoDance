@@ -647,7 +647,8 @@
     "loginRequired": "お気に入りはログイン後に利用できます。",
     "goLogin": "ログインする",
     "close": "閉じる",
-    "toggleFail": "お気に入りの更新に失敗しました。"
+    "toggleFail": "お気に入りの更新に失敗しました。",
+    "count": "ウィッシュ {count}"
   },
   "orderLookup": {
     "title": "ゲスト注文照会",

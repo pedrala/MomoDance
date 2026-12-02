@@ -5,22 +5,40 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import { getProductWishCount } from "@/lib/api";
 
 type Props = {
   productId: number;
+  variant?: "overlay" | "count";
 };
 
 const HEART_PATH =
   "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
 
-export default function WishlistHeart({ productId }: Props) {
+export default function WishlistHeart({ productId, variant = "overlay" }: Props) {
   const t = useTranslations("wishlist");
   const { user, loading, wishlist, toggleWishlist } = useAuth();
   const [busy, setBusy] = useState(false);
   const [loginModal, setLoginModal] = useState(false);
   const [errorModal, setErrorModal] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [wishCount, setWishCount] = useState(0);
   const wished = Boolean(wishlist?.product_ids.includes(productId));
+
+  useEffect(() => {
+    if (variant !== "count") return;
+    let cancelled = false;
+    getProductWishCount(productId)
+      .then((res) => {
+        if (!cancelled) setWishCount(res.count);
+      })
+      .catch(() => {
+        if (!cancelled) setWishCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, variant]);
 
   useEffect(() => {
     setMounted(true);
@@ -51,7 +69,8 @@ export default function WishlistHeart({ productId }: Props) {
     }
     setBusy(true);
     try {
-      await toggleWishlist(productId);
+      const result = await toggleWishlist(productId);
+      if (variant === "count") setWishCount(result.wishCount);
     } catch (err) {
       setErrorModal(err instanceof Error ? err.message : t("toggleFail"));
     } finally {
@@ -123,30 +142,53 @@ export default function WishlistHeart({ productId }: Props) {
       document.body,
     );
 
+  const heart = (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={variant === "count" ? "h-5 w-5" : "h-6 w-6"}
+      style={{ color: "#d45a78" }}
+    >
+      <path
+        d={HEART_PATH}
+        fill={wished ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={wished ? 0 : 1.75}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+
   return (
     <>
       <button
         type="button"
-        onClick={() => void onClick()}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void onClick();
+        }}
         disabled={busy}
         aria-pressed={wished}
-        aria-label={wished ? t("remove") : t("add")}
-        className="absolute bottom-3 left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition hover:bg-white disabled:opacity-60"
+        aria-label={
+          variant === "count"
+            ? `${wished ? t("remove") : t("add")}, ${t("count", { count: wishCount })}`
+            : wished
+              ? t("remove")
+              : t("add")
+        }
+        className={
+          variant === "count"
+            ? "flex h-12 shrink-0 items-center gap-1.5 rounded-md border border-studio-charcoal/15 bg-white px-3 transition hover:border-pink-deep disabled:opacity-60"
+            : "absolute bottom-3 left-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm transition hover:bg-white disabled:opacity-60 sm:h-11 sm:w-11"
+        }
       >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="h-6 w-6"
-          style={{ color: "#d45a78" }}
-        >
-          <path
-            d={HEART_PATH}
-            fill={wished ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth={wished ? 0 : 1.75}
-            strokeLinejoin="round"
-          />
-        </svg>
+        {heart}
+        {variant === "count" && (
+          <span className="min-w-[1ch] text-sm font-semibold tabular-nums text-studio-charcoal">
+            {wishCount.toLocaleString()}
+          </span>
+        )}
       </button>
       {modal}
     </>

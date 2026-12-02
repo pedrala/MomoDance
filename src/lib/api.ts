@@ -328,10 +328,14 @@ export function getWishlist(): Promise<Wishlist> {
   return apiFetch<Wishlist>("/api/wishlist", {}, true);
 }
 
+export function getProductWishCount(productId: number): Promise<{ count: number }> {
+  return apiFetch<{ count: number }>(`/api/wishlist/products/${productId}/count`);
+}
+
 export function toggleWishlistItem(
   productId: number,
-): Promise<{ wished: boolean; wishlist: Wishlist }> {
-  return apiFetch<{ wished: boolean; wishlist: Wishlist }>(
+): Promise<{ wished: boolean; wish_count: number; wishlist: Wishlist }> {
+  return apiFetch<{ wished: boolean; wish_count: number; wishlist: Wishlist }>(
     "/api/wishlist/toggle",
     {
       method: "POST",

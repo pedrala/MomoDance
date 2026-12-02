@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from auth import get_current_user
@@ -6,6 +7,7 @@ from data.products import get_by_id
 from database import get_db
 from models import User, WishlistItem
 from schemas import (
+    WishCountOut,
     WishlistItemCreate,
     WishlistItemOut,
     WishlistOut,
@@ -13,6 +15,15 @@ from schemas import (
 )
 
 router = APIRouter(prefix="/api/wishlist", tags=["wishlist"])
+
+
+def _wish_count(db: Session, product_id: int) -> int:
+    total = (
+        db.query(func.count(WishlistItem.id))
+        .filter(WishlistItem.product_id == product_id)
+        .scalar()
+    )
+    return int(total or 0)
 
 
 def _build_wishlist(db: Session, user: User) -> WishlistOut:
@@ -55,6 +66,13 @@ def get_wishlist(
     return _build_wishlist(db, user)
 
 
+@router.get("/products/{product_id}/count", response_model=WishCountOut)
+def product_wish_count(product_id: int, db: Session = Depends(get_db)) -> WishCountOut:
+    if not get_by_id(product_id):
+        raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
+    return WishCountOut(count=_wish_count(db, product_id))
+
+
 @router.post("/toggle", response_model=WishlistToggleOut)
 def toggle_wishlist(
     body: WishlistItemCreate,
@@ -85,7 +103,11 @@ def toggle_wishlist(
     db.commit()
     user = db.get(User, user_id)
     assert user is not None
-    return WishlistToggleOut(wished=wished, wishlist=_build_wishlist(db, user))
+    return WishlistToggleOut(
+        wished=wished,
+        wish_count=_wish_count(db, body.product_id),
+        wishlist=_build_wishlist(db, user),
+    )
 
 
 @router.delete("/items/{product_id}", response_model=WishlistOut)

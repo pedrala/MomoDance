@@ -180,8 +180,13 @@ class WishlistOut(BaseModel):
     product_ids: list[int]
 
 
+class WishCountOut(BaseModel):
+    count: int
+
+
 class WishlistToggleOut(BaseModel):
     wished: bool
+    wish_count: int
     wishlist: WishlistOut
 
 

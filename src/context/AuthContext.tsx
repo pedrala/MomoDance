@@ -61,7 +61,9 @@ type AuthContextValue = {
   updateCartLine: (itemId: number, quantity: number) => Promise<void>;
   removeCartLine: (itemId: number) => Promise<void>;
   clearLocalGuestCart: () => void;
-  toggleWishlist: (productId: number) => Promise<boolean>;
+  toggleWishlist: (
+    productId: number,
+  ) => Promise<{ wished: boolean; wishCount: number }>;
   removeFromWishlist: (productId: number) => Promise<void>;
   updateUsualSize: (usualSize: string) => Promise<void>;
   updateProfile: (input: {
@@ -314,7 +316,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const toggleWishlist = useCallback(async (productId: number) => {
     const res = await toggleWishlistItem(productId);
     setWishlist(res.wishlist);
-    return res.wished;
+    return { wished: res.wished, wishCount: res.wish_count };
   }, []);
 
   const removeFromWishlist = useCallback(async (productId: number) => {
