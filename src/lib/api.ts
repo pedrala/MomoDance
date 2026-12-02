@@ -651,21 +651,50 @@ export function cancelOrder(orderId: number): Promise<Order> {
 export function getProductReviews(
   productId: number,
 ): Promise<ProductReviewList> {
-  return apiFetch<ProductReviewList>(`/api/products/${productId}/reviews`);
+  // Pass token when present so the server can mark the viewer's own review.
+  return apiFetch<ProductReviewList>(
+    `/api/products/${productId}/reviews`,
+    {},
+    Boolean(getToken()),
+  );
 }
 
-export function createProductReview(
+export async function createProductReview(
   productId: number,
-  input: { rating: number; body: string },
+  input: { rating: number; body: string; photos?: File[] },
 ): Promise<ProductReview> {
-  return apiFetch<ProductReview>(
-    `/api/products/${productId}/reviews`,
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    },
+  // Multipart so photos are optional: with none, only rating/body are sent.
+  const token = getToken();
+  const form = new FormData();
+  form.append("rating", String(input.rating));
+  form.append("body", input.body);
+  for (const file of input.photos ?? []) form.append("photos", file);
+  const res = await fetch(`${API_BASE}/api/products/${productId}/reviews`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    body: form,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let message = `요청 실패 (${res.status})`;
+    try {
+      const data = (await res.json()) as { detail?: unknown };
+      if (typeof data.detail === "string") message = data.detail;
+    } catch {
+      /* keep */
+    }
+    throw Object.assign(new Error(message), { status: res.status });
+  }
+  return res.json() as Promise<ProductReview>;
+}
+
+export async function getReviewEligibility(productId: number): Promise<boolean> {
+  const data = await apiFetch<{ can_review: boolean }>(
+    `/api/products/${productId}/reviews/eligibility`,
+    {},
     true,
   );
+  return data.can_review;
 }
 
 export function getProductInquiries(

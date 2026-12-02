@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import ProductCard from "@/components/ProductCard";
 import { useAuth } from "@/context/AuthContext";
@@ -11,6 +11,8 @@ import {
   createProductReview,
   getProductInquiries,
   getProductReviews,
+  getReviewEligibility,
+  mediaUrl,
 } from "@/lib/api";
 import type { Product, ProductInquiry, ProductReview } from "@/lib/types";
 
@@ -26,6 +28,10 @@ type Props = {
 };
 
 const TABS: TabId[] = ["info", "reviews", "related", "inquiry"];
+
+const REVIEW_PHOTO_MAX = 3;
+const REVIEW_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+const REVIEW_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function ProductDetailTabs({
   productId,
@@ -43,6 +49,10 @@ export default function ProductDetailTabs({
   const [listLoading, setListLoading] = useState(true);
   const [reviewBody, setReviewBody] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
+  const [reviewFiles, setReviewFiles] = useState<File[]>([]);
+  // null = unknown yet (not logged in or still loading); server re-checks anyway.
+  const [canReview, setCanReview] = useState<boolean | null>(null);
+  const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [inquiryText, setInquiryText] = useState("");
   const [inquiryPublic, setInquiryPublic] = useState(true);
   const [reviewError, setReviewError] = useState("");
@@ -56,6 +66,77 @@ export default function ProductDetailTabs({
     related: null,
     inquiry: null,
   });
+
+  useEffect(() => {
+    setCanReview(null);
+    if (!user) return;
+    let cancelled = false;
+    getReviewEligibility(productId)
+      .then((ok) => {
+        if (!cancelled) setCanReview(ok);
+      })
+      .catch(() => {
+        /* keep unknown; the server rejects ineligible submissions */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, productId]);
+
+  const reviewPreviews = useMemo(
+    () => reviewFiles.map((file) => URL.createObjectURL(file)),
+    [reviewFiles],
+  );
+  useEffect(() => {
+    return () => reviewPreviews.forEach((url) => URL.revokeObjectURL(url));
+  }, [reviewPreviews]);
+
+  useEffect(() => {
+    if (!zoomSrc) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomSrc(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomSrc]);
+
+  function onPickReviewPhotos(list: FileList | null) {
+    if (!list || list.length === 0) return;
+    const next = [...reviewFiles];
+    let error = "";
+    for (const file of Array.from(list)) {
+      if (!REVIEW_PHOTO_TYPES.includes(file.type)) {
+        error = t("reviewPhotoType");
+      } else if (file.size > REVIEW_PHOTO_MAX_BYTES) {
+        error = t("reviewPhotoTooBig");
+      } else if (next.length >= REVIEW_PHOTO_MAX) {
+        error = t("reviewPhotoLimit");
+      } else {
+        next.push(file);
+      }
+    }
+    setReviewFiles(next);
+    setReviewError(error);
+  }
+
+  const ratingStats = useMemo(() => {
+    const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let sum = 0;
+    for (const r of reviews) {
+      const star = Math.min(5, Math.max(1, Math.round(r.rating)));
+      counts[star] += 1;
+      sum += star;
+    }
+    const total = reviews.length;
+    const max = Math.max(...Object.values(counts));
+    return {
+      counts,
+      total,
+      average: total > 0 ? sum / total : 0,
+      // The most-chosen rating is highlighted, like the reference page.
+      topStar: total > 0 ? [5, 4, 3, 2, 1].find((n) => counts[n] === max) : undefined,
+    };
+  }, [reviews]);
 
   const labels: Record<TabId, string> = {
     info: t("tabInfo"),
@@ -150,12 +231,19 @@ export default function ProductDetailTabs({
       const created = await createProductReview(productId, {
         rating: reviewRating,
         body: reviewBody.trim(),
+        photos: reviewFiles,
       });
       setReviews((prev) => [created, ...prev]);
       setReviewBody("");
       setReviewRating(5);
+      setReviewFiles([]);
     } catch (err) {
-      setReviewError(err instanceof Error ? err.message : "Error");
+      if ((err as { status?: number })?.status === 403) {
+        setCanReview(false);
+        window.alert(t("reviewNotPurchased"));
+      } else {
+        setReviewError(err instanceof Error ? err.message : "Error");
+      }
     } finally {
       setReviewBusy(false);
     }
@@ -182,8 +270,7 @@ export default function ProductDetailTabs({
     }
   }
 
-  const alreadyReviewed =
-    Boolean(user) && reviews.some((r) => r.user_id === user?.id);
+  const alreadyReviewed = Boolean(user) && reviews.some((r) => r.is_mine);
 
   return (
     <div className="mt-14">
@@ -266,6 +353,53 @@ export default function ProductDetailTabs({
           {t("tabReviews", { count: reviews.length })}
         </h2>
 
+        {!listLoading && (
+          <div className="mt-6 flex items-stretch border-y border-studio-lavender/50 py-6">
+            <div className="flex w-[7.5rem] shrink-0 flex-col items-center justify-center text-center sm:w-56">
+              <p className="flex items-center gap-1.5 text-4xl font-bold leading-none text-studio-charcoal sm:text-5xl">
+                <span className="text-3xl text-pink-deep sm:text-4xl" aria-hidden>
+                  ★
+                </span>
+                {ratingStats.average.toFixed(1)}
+              </p>
+              <p className="mt-3 text-xs text-studio-slate sm:text-sm">
+                {t("reviewCount", { count: ratingStats.total })}
+              </p>
+            </div>
+            <ul className="ml-3 flex flex-1 flex-col justify-center gap-2.5 border-l border-studio-lavender/50 pl-3 sm:ml-6 sm:pl-8">
+              {[5, 4, 3, 2, 1].map((star) => {
+                const count = ratingStats.counts[star];
+                const pct = ratingStats.total > 0 ? (count / ratingStats.total) * 100 : 0;
+                const top = ratingStats.topStar === star;
+                return (
+                  <li key={star} className="flex items-center gap-2 sm:gap-3">
+                    <span
+                      className={`w-[6.75rem] shrink-0 whitespace-nowrap text-[11px] sm:w-40 sm:text-sm ${
+                        top
+                          ? "font-bold text-studio-charcoal"
+                          : "text-studio-slate"
+                      }`}
+                    >
+                      {t(`reviewStar${star}`)}
+                    </span>
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-studio-lavender/40">
+                      <span
+                        className={`block h-full rounded-full ${
+                          top ? "bg-pink-deep" : "bg-studio-slate/40"
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </span>
+                    <span className="w-6 shrink-0 text-right text-[11px] tabular-nums text-studio-slate sm:w-8 sm:text-sm">
+                      {count}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
         {!authLoading && !user && (
           <p className="mt-4 rounded-md bg-studio-mist px-4 py-3 text-sm text-studio-slate">
             {t("reviewLoginHint")}{" "}
@@ -303,6 +437,51 @@ export default function ProductDetailTabs({
               placeholder={t("reviewPlaceholder")}
               className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
             />
+            <div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-studio-lavender/70 bg-white px-3 py-2 text-sm font-medium text-studio-charcoal transition hover:bg-studio-mist">
+                <span aria-hidden>📷</span>
+                {t("reviewPhotoAdd")}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    onPickReviewPhotos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <p className="mt-1.5 text-xs text-studio-slate">
+                {t("reviewPhotoHint")}
+              </p>
+              {reviewPreviews.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {reviewPreviews.map((src, i) => (
+                    <li key={src} className="relative h-20 w-20">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={t("reviewPhotoAlt", { n: i + 1 })}
+                        className="h-full w-full rounded-md border border-studio-lavender/60 object-cover"
+                      />
+                      <button
+                        type="button"
+                        aria-label={t("reviewPhotoRemove")}
+                        onClick={() =>
+                          setReviewFiles((prev) =>
+                            prev.filter((_, idx) => idx !== i),
+                          )
+                        }
+                        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-studio-charcoal text-xs leading-none text-white"
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {reviewError && (
               <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
                 {reviewError}
@@ -311,6 +490,13 @@ export default function ProductDetailTabs({
             <button
               type="submit"
               disabled={reviewBusy}
+              onClick={(e) => {
+                // Runs before form validation, so the notice shows even with an empty form.
+                if (canReview === false) {
+                  e.preventDefault();
+                  window.alert(t("reviewNotPurchased"));
+                }
+              }}
               className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
             >
               {reviewBusy ? t("reviewSubmitting") : t("reviewSubmit")}
@@ -334,9 +520,6 @@ export default function ProductDetailTabs({
                 className="border border-studio-lavender/50 bg-white px-5 py-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-studio-charcoal">
-                    {review.author_name}
-                  </p>
                   <p className="text-xs text-studio-slate">
                     {review.created_at}
                   </p>
@@ -350,6 +533,30 @@ export default function ProductDetailTabs({
                 <p className="mt-3 text-sm leading-relaxed text-studio-slate">
                   {review.body}
                 </p>
+                {review.photo_urls?.length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {review.photo_urls.map((url, i) => {
+                      const src = mediaUrl(url) ?? url;
+                      return (
+                        <li key={url}>
+                          <button
+                            type="button"
+                            onClick={() => setZoomSrc(src)}
+                            className="block overflow-hidden rounded-md border border-studio-lavender/60"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={src}
+                              alt={t("reviewPhotoAlt", { n: i + 1 })}
+                              loading="lazy"
+                              className="h-24 w-24 object-cover sm:h-28 sm:w-28"
+                            />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -501,6 +708,30 @@ export default function ProductDetailTabs({
           </ul>
         )}
       </section>
+      {zoomSrc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setZoomSrc(null)}
+        >
+          <button
+            type="button"
+            aria-label={t("reviewPhotoClose")}
+            onClick={() => setZoomSrc(null)}
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-2xl text-white"
+          >
+            ×
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={zoomSrc}
+            alt=""
+            className="max-h-full max-w-full rounded-md object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }

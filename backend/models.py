@@ -5,6 +5,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -221,6 +222,28 @@ class ProductReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship(back_populates="reviews")
+    photos: Mapped[list["ReviewPhoto"]] = relationship(
+        back_populates="review",
+        cascade="all, delete-orphan",
+        order_by="ReviewPhoto.id",
+    )
+
+
+class ReviewPhoto(Base):
+    """Optional photo attached to a product review. Bytes live in the database
+    (Postgres bytea in production, BLOB in local SQLite)."""
+
+    __tablename__ = "review_photos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    review_id: Mapped[int] = mapped_column(
+        ForeignKey("product_reviews.id", ondelete="CASCADE"), index=True
+    )
+    content_type: Mapped[str] = mapped_column(String(40))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    review: Mapped["ProductReview"] = relationship(back_populates="photos")
 
 
 class ProductInquiry(Base):

@@ -18,6 +18,7 @@ from routers import (
     tryon_router,
     wishlist_router,
 )
+from sample_reviews import seed_sample_reviews
 from seed import (
     get_product_by_slug_from_db,
     get_product_from_db,
@@ -53,6 +54,7 @@ ensure_tryon_upload_dir()
 _db = SessionLocal()
 try:
     seed_products(_db)
+    seed_sample_reviews(_db)
 finally:
     _db.close()
 

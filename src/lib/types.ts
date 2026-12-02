@@ -204,11 +204,11 @@ export type NaverPayReserveResult = {
 export type ProductReview = {
   id: number;
   product_id: number;
-  user_id: number;
-  author_name: string;
   rating: number;
   body: string;
   created_at: string;
+  photo_urls: string[];
+  is_mine: boolean;
 };
 
 export type ProductReviewList = {

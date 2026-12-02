@@ -347,13 +347,15 @@ class ProductReviewCreate(BaseModel):
 
 
 class ProductReviewOut(BaseModel):
+    # Reviews never expose the author's id or name. is_mine tells the viewer
+    # whether this review is their own, so the UI can show it as such.
     id: int
     product_id: int
-    user_id: int
-    author_name: str
     rating: int
     body: str
     created_at: str
+    photo_urls: list[str] = Field(default_factory=list)
+    is_mine: bool = False
 
 
 class ProductReviewListOut(BaseModel):

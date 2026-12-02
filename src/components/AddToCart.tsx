@@ -152,17 +152,11 @@ export default function AddToCart({ product }: Props) {
           </div>
         )}
         <div className="flex gap-2 lg:flex-wrap lg:gap-3">
-          <a
-            href="/#size"
-            className="shrink-0 rounded-md border border-studio-charcoal/20 px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:border-studio-charcoal/40 lg:order-2 lg:px-5"
-          >
-            {t("sizeGuide")}
-          </a>
           <button
             type="button"
             onClick={handleAdd}
             disabled={pending || !canSubmit}
-            className="flex-1 rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60 lg:order-1 lg:flex-none"
+            className="flex-1 rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60 lg:flex-none"
           >
             {pending ? t("adding") : t("addToCart")}
           </button>
