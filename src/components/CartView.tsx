@@ -157,17 +157,19 @@ export default function CartView() {
             ))}
           </ul>
 
-          <aside className="h-fit border border-studio-lavender/60 bg-white p-5">
-            <p className="text-sm text-studio-slate">
-              {t("totalCount", { count: view.total_quantity })}
-            </p>
-            <p className="mt-2 font-display text-2xl font-bold text-studio-charcoal">
-              {formatPrice(view.total_price)}
-            </p>
+          <aside className="fixed inset-x-0 bottom-[5.25rem] z-40 flex items-center gap-4 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:block lg:h-fit lg:border lg:p-5 lg:shadow-none">
+            <div className="min-w-0 flex-1 lg:flex-none">
+              <p className="text-xs text-studio-slate lg:text-sm">
+                {t("totalCount", { count: view.total_quantity })}
+              </p>
+              <p className="font-display text-lg font-bold text-studio-charcoal lg:mt-2 lg:text-2xl">
+                {formatPrice(view.total_price)}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => router.push("/checkout")}
-              className="mt-5 w-full rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black"
+              className="shrink-0 rounded-md bg-studio-charcoal px-6 py-3 text-sm font-semibold text-white transition hover:bg-studio-black lg:mt-5 lg:w-full lg:px-4"
             >
               {user ? t("checkout") : t("guestCheckout")}
             </button>

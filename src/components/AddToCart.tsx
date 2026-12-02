@@ -136,32 +136,50 @@ export default function AddToCart({ product }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 pt-2">
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={pending || !canSubmit}
-          className="rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60"
-        >
-          {pending ? t("adding") : t("addToCart")}
-        </button>
-        <a
-          href="/#size"
-          className="rounded-md border border-studio-charcoal/20 px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:border-studio-charcoal/40"
-        >
-          {t("sizeGuide")}
-        </a>
+      {/* Mobile: pinned to the bottom of the screen. Desktop: inline. */}
+      <div className="fixed inset-x-0 bottom-[5.25rem] z-40 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none">
+        {(message || error) && (
+          <div className="mb-2 lg:hidden">
+            {message && (
+              <p className="text-sm font-medium text-pink-deep">
+                {message}{" "}
+                <Link href="/cart" className="underline">
+                  {t("viewCart")}
+                </Link>
+              </p>
+            )}
+            {error && <p className="text-sm text-studio-charcoal">{error}</p>}
+          </div>
+        )}
+        <div className="flex gap-2 lg:flex-wrap lg:gap-3">
+          <a
+            href="/#size"
+            className="shrink-0 rounded-md border border-studio-charcoal/20 px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:border-studio-charcoal/40 lg:order-2 lg:px-5"
+          >
+            {t("sizeGuide")}
+          </a>
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={pending || !canSubmit}
+            className="flex-1 rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60 lg:order-1 lg:flex-none"
+          >
+            {pending ? t("adding") : t("addToCart")}
+          </button>
+        </div>
       </div>
 
-      {message && (
-        <p className="text-sm font-medium text-pink-deep">
-          {message}{" "}
-          <Link href="/cart" className="underline">
-            {t("viewCart")}
-          </Link>
-        </p>
-      )}
-      {error && <p className="text-sm text-studio-charcoal">{error}</p>}
+      <div className="hidden lg:block">
+        {message && (
+          <p className="text-sm font-medium text-pink-deep">
+            {message}{" "}
+            <Link href="/cart" className="underline">
+              {t("viewCart")}
+            </Link>
+          </p>
+        )}
+        {error && <p className="text-sm text-studio-charcoal">{error}</p>}
+      </div>
     </div>
   );
 }

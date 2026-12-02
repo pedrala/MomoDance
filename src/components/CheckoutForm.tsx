@@ -290,23 +290,25 @@ export default function CheckoutForm() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-studio-lavender/50 pt-4">
-            <div className="flex justify-between text-sm">
-              <span className="text-studio-slate">{t("totalDue")}</span>
-              <span className="font-display text-xl font-bold">
+          <div className="fixed inset-x-0 bottom-[5.25rem] z-40 flex items-center gap-3 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:block lg:border-studio-lavender/50 lg:bg-transparent lg:p-0 lg:pt-4 lg:shadow-none">
+            <div className="flex shrink-0 flex-col text-sm lg:flex-row lg:justify-between">
+              <span className="text-xs text-studio-slate lg:text-sm">
+                {t("totalDue")}
+              </span>
+              <span className="font-display text-lg font-bold lg:text-xl">
                 {formatPrice(activeCart.total_price)}
               </span>
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="mt-4 w-full rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black disabled:opacity-60 lg:mt-4 lg:w-full lg:flex-none"
             >
               {submitting ? t("creating") : t("pay")}
             </button>
             <Link
               href="/cart"
-              className="mt-3 block text-center text-sm text-studio-slate underline-offset-2 hover:underline"
+              className="mt-3 hidden text-center text-sm text-studio-slate underline-offset-2 hover:underline lg:block"
             >
               {t("backToCart")}
             </Link>

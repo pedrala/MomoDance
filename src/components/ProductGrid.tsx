@@ -23,7 +23,7 @@ export default function ProductGrid({ products, id = "products" }: Props) {
           {t("description")}
         </p>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 lg:grid-cols-3">
           {products.map((product) => (
             <ProductCard
               key={product.id}

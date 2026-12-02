@@ -47,7 +47,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const fontClass = locale === "ja" ? "font-jp" : "font-kr";
 
   return (
-    <div lang={locale} className={`font-sans ${fontClass} min-h-screen`}>
+    <div lang={locale} className={`font-sans ${fontClass} min-h-screen pb-[5.25rem] lg:pb-0`}>
       <NextIntlClientProvider messages={messages}>
         <AuthProvider>
           {children}

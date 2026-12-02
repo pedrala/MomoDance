@@ -16,20 +16,26 @@ export default function ProductCard({ product }: Props) {
           alt={product.name}
           fill
           className="object-cover transition duration-500 group-hover:scale-[1.03]"
-          sizes="(max-width: 768px) 100vw, 33vw"
+          sizes="(max-width: 1024px) 50vw, 33vw"
         />
       </div>
-      <div className="mt-4">
-        <p className="text-xs font-medium text-studio-slate">{product.category}</p>
-        <h3 className="mt-1 font-display text-lg font-semibold text-studio-charcoal transition group-hover:text-pink-deep">
+      <div className="mt-3 sm:mt-4">
+        <p className="text-[11px] font-medium text-studio-slate sm:text-xs">
+          {product.category}
+        </p>
+        <h3 className="mt-1 font-display text-base font-semibold leading-snug text-studio-charcoal transition group-hover:text-pink-deep sm:text-lg">
           {product.name}
         </h3>
-        <p className="mt-1 text-sm text-studio-slate">{product.summary}</p>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+        <p className="mt-1 line-clamp-2 text-xs text-studio-slate sm:text-sm">
+          {product.summary}
+        </p>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <p className="text-sm font-semibold text-studio-charcoal">
             {formatPrice(product.price)}
           </p>
-          <p className="text-xs font-medium text-pink-deep">{product.size_tip}</p>
+          <p className="text-[11px] font-medium text-pink-deep sm:text-xs">
+            {product.size_tip}
+          </p>
         </div>
       </div>
     </Link>

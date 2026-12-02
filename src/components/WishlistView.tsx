@@ -73,7 +73,7 @@ export default function WishlistView() {
           </Link>
         </div>
       ) : (
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {view.items.map((item) => (
             <li
               key={item.id}
@@ -86,10 +86,10 @@ export default function WishlistView() {
                     alt={itemName(item.product_id, item.name)}
                     fill
                     className="object-cover"
-                    sizes="(max-width: 640px) 100vw, 33vw"
+                    sizes="(max-width: 1024px) 50vw, 33vw"
                   />
                 </div>
-                <div className="space-y-1 p-4">
+                <div className="space-y-1 p-3 sm:p-4">
                   <p className="text-xs text-studio-slate">{item.category}</p>
                   <p className="font-medium text-studio-charcoal">
                     {itemName(item.product_id, item.name)}
@@ -99,7 +99,7 @@ export default function WishlistView() {
                   </p>
                 </div>
               </Link>
-              <div className="border-t border-studio-lavender/40 px-4 py-3">
+              <div className="border-t border-studio-lavender/40 px-3 py-3 sm:px-4">
                 <button
                   type="button"
                   disabled={busyId === item.product_id}

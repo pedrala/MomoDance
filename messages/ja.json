@@ -5,7 +5,10 @@
   },
   "nav": {
     "products": "商品",
+    "home": "ホーム",
+    "back": "戻る",
     "categories": "カテゴリ",
+    "magazine": "マガジン",
     "size": "サイズ",
     "orders": "注文履歴",
     "orderLookup": "注文照会",
@@ -15,7 +18,10 @@
     "login": "ログイン",
     "signup": "会員登録",
     "logout": "ログアウト",
-    "language": "言語"
+    "language": "言語",
+    "menu": "メニュー",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる"
   },
   "hero": {
     "headline": "レッスン前に選ぶ",
@@ -420,6 +426,7 @@
     "saving": "保存中…",
     "saved": "プロフィールを保存しました。",
     "viewOrders": "注文履歴を見る",
+    "logout": "ログアウト",
     "passwordTitle": "パスワード変更",
     "passwordHint": "メールアカウントのみパスワードを変更できます。",
     "passwordSocialOnly": "ソーシャルログインアカウントではパスワードを変更できません。",
@@ -627,7 +634,8 @@
   "footer": {
     "tagline": "レッスンでうまく踊るために選ぶ服。",
     "company": "商号",
-    "companyValue": "ビアトロボティクス(MomoDance)",
+    "companyValue": "ビアトロボティクス",
+    "bizInfoToggle": "MomoDance 事業者情報",
     "ceo": "代表",
     "ceoValue": "オ・ゴン",
     "bizNo": "事業者登録番号",
@@ -661,6 +669,7 @@
   },
   "chat": {
     "open": "カスタマーチャットを開く",
+    "toTop": "ページ上部へ",
     "close": "チャットを閉じる",
     "title": "momodance サポート",
     "subtitle": "通常数分以内にご返信します",

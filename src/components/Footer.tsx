@@ -34,6 +34,24 @@ export default async function Footer() {
     { label: t("bankAccount"), value: t("bankAccountValue") },
   ];
 
+  const rowItems = rows.map((row) => (
+    <div key={row.label} className="flex flex-wrap gap-x-2">
+      <dt className="shrink-0 font-semibold text-white/90">{row.label}</dt>
+      <dd className="min-w-0">
+        {row.label === t("partnerEmail") ? (
+          <a
+            href={`mailto:${row.value}`}
+            className="underline-offset-2 hover:text-white hover:underline"
+          >
+            {row.value}
+          </a>
+        ) : (
+          row.value
+        )}
+      </dd>
+    </div>
+  ));
+
   return (
     <footer className="bg-studio-slate px-5 py-7 text-white/80 md:px-8 md:py-8">
       <div className="mx-auto max-w-6xl">
@@ -68,26 +86,30 @@ export default async function Footer() {
           </div>
         </div>
 
-        <dl className="mt-5 grid gap-x-8 gap-y-1.5 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/70 sm:grid-cols-2">
-          {rows.map((row) => (
-            <div key={row.label} className="flex flex-wrap gap-x-2">
-              <dt className="shrink-0 font-semibold text-white/90">
-                {row.label}
-              </dt>
-              <dd className="min-w-0">
-                {row.label === t("partnerEmail") ? (
-                  <a
-                    href={`mailto:${row.value}`}
-                    className="underline-offset-2 hover:text-white hover:underline"
-                  >
-                    {row.value}
-                  </a>
-                ) : (
-                  row.value
-                )}
-              </dd>
-            </div>
-          ))}
+        {/* Mobile: collapsed by default, tap to reveal everything incl. bank account */}
+        <details className="group mt-5 border-t border-white/15 pt-3 lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-1 text-xs font-semibold text-white/90 [&::-webkit-details-marker]:hidden">
+            <span>{t("bizInfoToggle")}</span>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <dl className="mt-3 grid gap-y-1.5 text-xs leading-relaxed text-white/70">
+            {rowItems}
+          </dl>
+        </details>
+
+        <dl className="mt-5 hidden gap-x-8 gap-y-1.5 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/70 lg:grid lg:grid-cols-2">
+          {rowItems}
         </dl>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/15 pt-4 text-center">

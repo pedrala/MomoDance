@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/routing";
 
 type ChatMessage = {
   id: string;
@@ -15,12 +16,38 @@ function uid() {
 
 export default function ChatWidget() {
   const t = useTranslations("chat");
+  const pathname = usePathname();
+  // Pages with a fixed bottom action bar on mobile: lift the chat button above it.
+  const hasBottomBar =
+    /^\/(products\/|cart|checkout|orders\/\d+\/pay)/.test(pathname || "");
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
+  const [showToTop, setShowToTop] = useState(false);
+  const toTopDismissed = useRef(false);
+  const lastScrollY = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 48) {
+        toTopDismissed.current = false;
+        setShowToTop(false);
+      } else if (toTopDismissed.current && y > lastScrollY.current + 8) {
+        toTopDismissed.current = false;
+        setShowToTop(true);
+      } else if (!toTopDismissed.current) {
+        setShowToTop(true);
+      }
+      lastScrollY.current = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -72,7 +99,11 @@ export default function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3">
+    <div
+      className={`fixed right-4 z-[80] flex flex-col items-end gap-3 lg:bottom-5 lg:right-5 ${
+        hasBottomBar ? "bottom-[10.25rem]" : "bottom-[6.25rem]"
+      }`}
+    >
       {open && (
         <div
           className="flex h-[min(520px,70vh)] w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-studio-lavender/40 bg-white shadow-[0_18px_50px_rgba(14,14,14,0.18)]"
@@ -158,6 +189,31 @@ export default function ChatWidget() {
           </svg>
         )}
       </button>
+      {showToTop && (
+        <button
+          type="button"
+          onClick={() => {
+            toTopDismissed.current = true;
+            setShowToTop(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-studio-charcoal text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:bg-studio-black lg:hidden"
+          aria-label={t("toTop")}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 14l6-6 6 6" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

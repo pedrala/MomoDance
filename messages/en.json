@@ -5,7 +5,10 @@
   },
   "nav": {
     "products": "Shop",
+    "home": "Home",
+    "back": "Back",
     "categories": "Categories",
+    "magazine": "Magazine",
     "size": "Size",
     "orders": "Orders",
     "orderLookup": "Track order",
@@ -15,7 +18,10 @@
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
-    "language": "Language"
+    "language": "Language",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "hero": {
     "headline": "Street dancewear",
@@ -420,6 +426,7 @@
     "saving": "Saving…",
     "saved": "Profile saved.",
     "viewOrders": "View orders",
+    "logout": "Log out",
     "passwordTitle": "Change password",
     "passwordHint": "Password changes are available for email accounts only.",
     "passwordSocialOnly": "Social login accounts can’t change a password here.",
@@ -627,7 +634,8 @@
   "footer": {
     "tagline": "Clothes you buy to dance better in class.",
     "company": "Business name",
-    "companyValue": "ViatoRobotics(MomoDance)",
+    "companyValue": "ViatoRobotics",
+    "bizInfoToggle": "MomoDance Business Info",
     "ceo": "CEO",
     "ceoValue": "Oh Geon",
     "bizNo": "Business registration no.",
@@ -661,6 +669,7 @@
   },
   "chat": {
     "open": "Open customer chat",
+    "toTop": "Back to top",
     "close": "Close chat",
     "title": "momodance Support",
     "subtitle": "We usually reply within a few minutes",

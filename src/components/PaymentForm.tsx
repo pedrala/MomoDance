@@ -456,17 +456,19 @@ export default function PaymentForm({ orderId }: Props) {
               </li>
             ))}
           </ul>
-          <div className="border-t border-studio-lavender/50 pt-4">
-            <div className="flex justify-between text-sm">
-              <span className="text-studio-slate">{t("amount")}</span>
-              <span className="font-display text-xl font-bold">
+          <div className="fixed inset-x-0 bottom-[5.25rem] z-40 flex items-center gap-3 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:block lg:border-studio-lavender/50 lg:bg-transparent lg:p-0 lg:pt-4 lg:shadow-none">
+            <div className="flex shrink-0 flex-col text-sm lg:flex-row lg:justify-between">
+              <span className="text-xs text-studio-slate lg:text-sm">
+                {t("amount")}
+              </span>
+              <span className="font-display text-lg font-bold lg:text-xl">
                 {formatPrice(order.total_price)}
               </span>
             </div>
             <button
               type="submit"
               disabled={busy}
-              className={`mt-4 w-full rounded-md px-4 py-3 text-sm font-semibold transition disabled:opacity-60 ${
+              className={`min-w-0 flex-1 rounded-md px-4 py-3 text-sm font-semibold transition disabled:opacity-60 lg:mt-4 lg:w-full lg:flex-none ${
                 method === "kakaopay"
                   ? "bg-[#FEE500] text-studio-charcoal hover:brightness-95"
                   : method === "paypal"

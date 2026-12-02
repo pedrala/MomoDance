@@ -12,7 +12,7 @@ import ProfilePhotos from "@/components/ProfilePhotos";
 export default function ProfileForm() {
   const t = useTranslations("profile");
   const router = useRouter();
-  const { user, loading, updateProfile } = useAuth();
+  const { user, loading, updateProfile, logout } = useAuth();
   const [name, setName] = useState("");
   const [usualSize, setUsualSize] = useState("");
   const [phone, setPhone] = useState("");
@@ -92,10 +92,7 @@ export default function ProfileForm() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <h1 className="font-display text-3xl font-bold text-studio-charcoal md:text-4xl">
-        {t("title")}
-      </h1>
-      <p className="mt-2 text-sm text-studio-slate">{t("sub")}</p>
+      <p className="text-sm text-studio-slate">{t("sub")}</p>
 
       {saved && (
         <p
@@ -298,14 +295,22 @@ export default function ProfileForm() {
         >
           {submitting ? t("saving") : saved ? t("saved") : t("save")}
         </button>
-
-        <Link
-          href="/orders"
-          className="block text-center text-sm text-studio-slate underline-offset-2 hover:underline"
-        >
-          {t("viewOrders")}
-        </Link>
       </form>
+
+      <Link
+        href="/orders"
+        className="mt-8 flex w-full items-center justify-center rounded-md border border-studio-charcoal/20 bg-white px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:border-studio-charcoal/40"
+      >
+        {t("viewOrders")}
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => logout()}
+        className="mt-3 w-full rounded-md border border-studio-charcoal/20 px-4 py-3 text-sm font-semibold text-studio-slate transition hover:border-studio-charcoal/40 hover:text-studio-charcoal"
+      >
+        {t("logout")}
+      </button>
     </div>
   );
 }

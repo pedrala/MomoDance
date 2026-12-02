@@ -43,7 +43,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const detailImages = localized.gallery.filter((src) => src !== localized.image);
 
   return (
-    <main>
+    <main className="pb-20 lg:pb-0">
       <Header />
       <div className="bg-studio-white pt-24 md:pt-28">
         <div className="mx-auto max-w-6xl px-5 pb-16 md:px-8 md:pb-24">

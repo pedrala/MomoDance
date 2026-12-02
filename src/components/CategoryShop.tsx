@@ -54,11 +54,11 @@ export default function CategoryShop({ products, id = "products" }: Props) {
 
   return (
     <section id={id} className="scroll-mt-24 bg-studio-white px-5 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-6xl">
+      <div className="sticky top-[4.75rem] z-30 -mx-5 border-b border-studio-lavender/60 bg-studio-white/95 px-5 backdrop-blur-sm md:top-[5.25rem] md:-mx-8 md:px-8">
         <div
           role="tablist"
           aria-label={tShop("title")}
-          className="flex gap-1 overflow-x-auto border-b border-studio-lavender/60 pb-px [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mx-auto flex max-w-6xl gap-1 overflow-x-auto pb-px [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {categories.map((key) => {
             const isActive = key === selected;
@@ -80,12 +80,14 @@ export default function CategoryShop({ products, id = "products" }: Props) {
             );
           })}
         </div>
+      </div>
 
+      <div className="mx-auto max-w-6xl">
         <div role="tabpanel" className="mt-10">
           {visible.length === 0 ? (
             <p className="text-sm text-studio-slate">{t("empty")}</p>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 lg:grid-cols-3">
               {visible.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
