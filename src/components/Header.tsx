@@ -243,14 +243,6 @@ export default function Header() {
         </div>
         <div className="hidden items-center gap-2 sm:gap-3 lg:flex">
           <LanguageSwitcher variant="dark" />
-          {!loading && !user && (
-            <Link
-              href="/order-lookup"
-              className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
-            >
-              {t("orderLookup")}
-            </Link>
-          )}
           <Link
             href="/wishlist"
             aria-label={t("wishlist")}
@@ -288,20 +280,13 @@ export default function Header() {
               <span className="truncate">{user.name}</span>
             </Link>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className="rounded-md px-2 py-2 text-xs font-semibold text-studio-lavender transition hover:text-white sm:text-sm"
-              >
-                {t("login")}
-              </Link>
-              <Link
-                href="/signup"
-                className="rounded-md bg-pink-soft px-3.5 py-2 text-xs font-semibold text-studio-charcoal transition hover:bg-pink-deep sm:text-sm"
-              >
-                {t("signup")}
-              </Link>
-            </>
+            <Link
+              href="/profile"
+              aria-label={t("profile")}
+              className="rounded-md p-2 text-studio-lavender transition hover:text-white"
+            >
+              <PersonIcon />
+            </Link>
           )}
         </div>
       </div>
@@ -345,45 +330,14 @@ export default function Header() {
           </span>
           <span>{t("wishlist")}</span>
         </Link>
-        {!loading && !user && (
-          <Link
-            href="/order-lookup"
-            onClick={() => setMenuKey("orderLookup")}
-            className={mobileItemClass}
-          >
-            {t("orderLookup")}
-          </Link>
-        )}
-        {user && (
-          <Link
-            href="/profile"
-            onClick={() => setMenuKey("profile")}
-            className={mobileItemClass}
-          >
-            <PersonIcon className={mobileIconClass} />
-            <span>{t("profile")}</span>
-          </Link>
-        )}
-        {loading ? (
-          <span className={mobileItemClass}>…</span>
-        ) : user ? null : (
-          <>
-            <Link
-              href="/login"
-              onClick={() => setMenuKey("login")}
-              className={mobileItemClass}
-            >
-              {t("login")}
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setMenuKey("signup")}
-              className={`${mobileItemClass} text-pink-soft`}
-            >
-              {t("signup")}
-            </Link>
-          </>
-        )}
+        <Link
+          href="/profile"
+          onClick={() => setMenuKey("profile")}
+          className={mobileItemClass}
+        >
+          <PersonIcon className={mobileIconClass} />
+          <span>{t("profile")}</span>
+        </Link>
       </nav>
     </header>
   );

@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/routing";
+import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
@@ -11,7 +11,7 @@ import ProfilePhotos from "@/components/ProfilePhotos";
 
 export default function ProfileForm() {
   const t = useTranslations("profile");
-  const router = useRouter();
+  const nav = useTranslations("nav");
   const { user, loading, updateProfile, logout } = useAuth();
   const [name, setName] = useState("");
   const [usualSize, setUsualSize] = useState("");
@@ -25,10 +25,6 @@ export default function ProfileForm() {
   const [submitting, setSubmitting] = useState(false);
   const savedRef = useRef<HTMLParagraphElement>(null);
   const skipHydrate = useRef(false);
-
-  useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -50,8 +46,33 @@ export default function ProfileForm() {
     savedRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [saved]);
 
-  if (loading || !user) {
+  if (loading) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+        <Link
+          href="/login"
+          className="flex w-full items-center justify-center rounded-md bg-studio-charcoal px-4 py-3 text-sm font-semibold text-white transition hover:bg-studio-black"
+        >
+          {nav("login")}
+        </Link>
+        <Link
+          href="/signup"
+          className="flex w-full items-center justify-center rounded-md bg-pink-soft px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep"
+        >
+          {nav("signup")}
+        </Link>
+        <Link
+          href="/order-lookup"
+          className="flex w-full items-center justify-center rounded-md border border-studio-charcoal/20 bg-white px-4 py-3 text-sm font-semibold text-studio-charcoal transition hover:border-studio-charcoal/40"
+        >
+          {nav("orderLookup")}
+        </Link>
+      </div>
+    );
   }
 
   function markDirty() {
