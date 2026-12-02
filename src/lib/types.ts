@@ -261,6 +261,10 @@ export type CommunityCityStat = {
 export type CommunityGroupSummary = {
   id: number;
   city: string;
+  /** K-POP song the group performs; null on groups made before the field existed */
+  song: string | null;
+  /** Music video image found automatically from the song name */
+  image_url: string | null;
   title: string;
   /** ISO date, e.g. 2026-12-20 */
   event_date: string;
@@ -273,6 +277,9 @@ export type CommunityGroupSummary = {
 };
 
 export type CommunityGroupDetail = CommunityGroupSummary & {
+  /** Link to the music video the image was taken from */
+  video_url: string | null;
+  video_title: string | null;
   body: string;
   members: string[];
   created_at: string;

@@ -454,12 +454,13 @@ class BulkOrderOut(BaseModel):
 
 
 class CommunityGroupCreate(BaseModel):
+    song: str = Field(min_length=1, max_length=120)
     title: str = Field(min_length=1, max_length=120)
     event_date: date
     place: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=5000)
 
-    @field_validator("title", "place", "body")
+    @field_validator("song", "title", "place", "body")
     @classmethod
     def strip_required(cls, value: str) -> str:
         value = value.strip()
@@ -478,12 +479,13 @@ class CommunityGroupCreate(BaseModel):
 class CommunityGroupUpdate(BaseModel):
     """Same fields as create, but a past date is allowed so a host can edit an old meetup."""
 
+    song: str = Field(min_length=1, max_length=120)
     title: str = Field(min_length=1, max_length=120)
     event_date: date
     place: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=5000)
 
-    @field_validator("title", "place", "body")
+    @field_validator("song", "title", "place", "body")
     @classmethod
     def strip_required(cls, value: str) -> str:
         value = value.strip()
@@ -501,6 +503,8 @@ class CommunityCityStatOut(BaseModel):
 class CommunityGroupSummaryOut(BaseModel):
     id: int
     city: str
+    song: str | None
+    image_url: str | None
     title: str
     event_date: str
     place: str
@@ -512,6 +516,8 @@ class CommunityGroupSummaryOut(BaseModel):
 
 
 class CommunityGroupDetailOut(CommunityGroupSummaryOut):
+    video_url: str | None
+    video_title: str | None
     body: str
     members: list[str]
     created_at: str

@@ -29,6 +29,23 @@ function GroupCard({ group }: { group: CommunityGroupSummary }) {
           group.is_past ? "border-studio-lavender/50 opacity-70" : "border-studio-lavender/70"
         }`}
       >
+        {group.image_url && (
+          <div className="-mx-4 -mt-4 mb-3 overflow-hidden rounded-t-lg bg-studio-mist md:-mx-5 md:-mt-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={group.image_url}
+              alt={group.song ?? group.title}
+              loading="lazy"
+              className="aspect-video w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.parentElement?.classList.add("hidden");
+              }}
+            />
+          </div>
+        )}
+        {group.song && (
+          <p className="mb-1 text-xs font-semibold text-pink-deep">♪ {group.song}</p>
+        )}
         <div className="flex items-start justify-between gap-3">
           <h3 className="min-w-0 text-base font-semibold leading-snug text-studio-charcoal">
             {group.title}
@@ -68,6 +85,7 @@ export default function CityGroups({ slug }: { slug: string }) {
   const [groups, setGroups] = useState<CommunityGroupSummary[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [open, setOpen] = useState(false);
+  const [song, setSong] = useState("");
   const [title, setTitle] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [place, setPlace] = useState("");
@@ -93,13 +111,14 @@ export default function CityGroups({ slug }: { slug: string }) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (!title.trim() || !eventDate || !place.trim() || !body.trim()) {
+    if (!song.trim() || !title.trim() || !eventDate || !place.trim() || !body.trim()) {
       setError(t("required"));
       return;
     }
     setSubmitting(true);
     try {
       const created = await createCityGroup(slug, {
+        song: song.trim(),
         title: title.trim(),
         event_date: eventDate,
         place: place.trim(),
@@ -164,6 +183,20 @@ export default function CityGroups({ slug }: { slug: string }) {
               className="space-y-4 rounded-lg border border-studio-lavender/70 bg-white p-4 md:p-6"
             >
               <h2 className="text-base font-bold text-studio-charcoal">{t("createTitle")}</h2>
+              <label className="block text-sm">
+                <span className="font-medium text-studio-charcoal">
+                  {t("fieldSong")} <span className="text-pink-deep">*</span>
+                </span>
+                <input
+                  value={song}
+                  onChange={(e) => setSong(e.target.value)}
+                  maxLength={120}
+                  required
+                  placeholder={t("songPlaceholder")}
+                  className={inputClass}
+                />
+                <span className="mt-1 block text-xs text-studio-slate">{t("songHint")}</span>
+              </label>
               <label className="block text-sm">
                 <span className="font-medium text-studio-charcoal">{t("fieldTitle")}</span>
                 <input

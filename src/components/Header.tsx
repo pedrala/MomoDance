@@ -243,16 +243,16 @@ export default function Header() {
             {t("categories")}
           </Link>
           <Link
-            href="/magazine"
-            className="rounded-md px-2 py-2 text-sm font-semibold text-studio-lavender transition hover:text-white"
-          >
-            {t("magazine")}
-          </Link>
-          <Link
             href="/community"
             className="rounded-md px-2 py-2 text-sm font-semibold text-studio-lavender transition hover:text-white"
           >
             {t("community")}
+          </Link>
+          <Link
+            href="/magazine"
+            className="rounded-md px-2 py-2 text-sm font-semibold text-studio-lavender transition hover:text-white"
+          >
+            {t("magazine")}
           </Link>
         </nav>
         <div className="flex items-center gap-1 lg:hidden">
@@ -331,20 +331,20 @@ export default function Header() {
           <span>{t("categories")}</span>
         </Link>
         <Link
-          href="/magazine"
-          onClick={() => setMenuKey("magazine")}
-          className={mobileItemClass}
-        >
-          <MagazineIcon className={mobileIconClass} />
-          <span>{t("magazine")}</span>
-        </Link>
-        <Link
           href="/community"
           onClick={() => setMenuKey("community")}
           className={mobileItemClass}
         >
           <GlobeIcon className={mobileIconClass} />
           <span>{t("community")}</span>
+        </Link>
+        <Link
+          href="/magazine"
+          onClick={() => setMenuKey("magazine")}
+          className={mobileItemClass}
+        >
+          <MagazineIcon className={mobileIconClass} />
+          <span>{t("magazine")}</span>
         </Link>
         <Link
           href="/"

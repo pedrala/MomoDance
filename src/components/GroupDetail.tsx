@@ -34,6 +34,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [song, setSong] = useState("");
   const [title, setTitle] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [place, setPlace] = useState("");
@@ -74,6 +75,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
 
   function startEdit() {
     if (!group) return;
+    setSong(group.song ?? "");
     setTitle(group.title);
     setEventDate(group.event_date);
     setPlace(group.place);
@@ -85,13 +87,14 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   async function onSave(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (!title.trim() || !eventDate || !place.trim() || !body.trim()) {
+    if (!song.trim() || !title.trim() || !eventDate || !place.trim() || !body.trim()) {
       setError(t("required"));
       return;
     }
     setBusy(true);
     try {
       const updated = await updateCommunityGroup(groupId, {
+        song: song.trim(),
         title: title.trim(),
         event_date: eventDate,
         place: place.trim(),
@@ -154,6 +157,20 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 className="mt-4 space-y-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7"
               >
                 <h2 className="text-base font-bold text-studio-charcoal">{t("editTitle")}</h2>
+                <label className="block text-sm">
+                  <span className="font-medium text-studio-charcoal">
+                    {t("fieldSong")} <span className="text-pink-deep">*</span>
+                  </span>
+                  <input
+                    value={song}
+                    onChange={(e) => setSong(e.target.value)}
+                    maxLength={120}
+                    required
+                    placeholder={t("songPlaceholder")}
+                    className={inputClass}
+                  />
+                  <span className="mt-1 block text-xs text-studio-slate">{t("songHint")}</span>
+                </label>
                 <label className="block text-sm">
                   <span className="font-medium text-studio-charcoal">{t("fieldTitle")}</span>
                   <input
@@ -221,7 +238,35 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 </div>
               </form>
             ) : (
-            <article className="mt-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
+            <article className="mt-4 overflow-hidden rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
+              {group.image_url && (
+                <figure className="-mx-5 -mt-5 mb-5 bg-studio-mist md:-mx-7 md:-mt-7">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={group.image_url}
+                    alt={group.song ?? group.title}
+                    className="aspect-video w-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.parentElement?.classList.add("hidden");
+                    }}
+                  />
+                </figure>
+              )}
+              {group.song && (
+                <p className="mb-1.5 flex flex-wrap items-center gap-x-3 text-sm font-semibold text-pink-deep">
+                  <span>♪ {group.song}</span>
+                  {group.video_url && (
+                    <a
+                      href={group.video_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-studio-slate underline transition hover:text-pink-deep"
+                    >
+                      {t("watchMv")}
+                    </a>
+                  )}
+                </p>
+              )}
               <h1 className="text-xl font-bold leading-snug text-studio-charcoal md:text-2xl">
                 {group.title}
               </h1>

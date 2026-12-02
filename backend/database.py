@@ -26,6 +26,15 @@ class Base(DeclarativeBase):
     pass
 
 
+# Columns added to community_groups after the table first shipped.
+_COMMUNITY_GROUP_COLUMNS = {
+    "song": "VARCHAR(120)",
+    "image_url": "VARCHAR(500)",
+    "video_id": "VARCHAR(20)",
+    "video_title": "VARCHAR(200)",
+}
+
+
 def ensure_schema() -> None:
     """Add new columns to existing DBs (create_all won't alter)."""
     with engine.begin() as conn:
@@ -39,6 +48,13 @@ def ensure_schema() -> None:
                     """
                 )
             )
+            for name, col_type in _COMMUNITY_GROUP_COLUMNS.items():
+                conn.execute(
+                    text(
+                        f"ALTER TABLE community_groups "
+                        f"ADD COLUMN IF NOT EXISTS {name} {col_type}"
+                    )
+                )
             return
         # SQLite path below
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
@@ -152,6 +168,17 @@ def ensure_schema() -> None:
                         "ADD COLUMN is_public BOOLEAN DEFAULT 1"
                     )
                 )
+
+        group_rows = conn.execute(
+            text("PRAGMA table_info(community_groups)")
+        ).fetchall()
+        if group_rows:
+            group_cols = {row[1] for row in group_rows}
+            for name, col_type in _COMMUNITY_GROUP_COLUMNS.items():
+                if name not in group_cols:
+                    conn.execute(
+                        text(f"ALTER TABLE community_groups ADD COLUMN {name} {col_type}")
+                    )
 
 
 def get_db():

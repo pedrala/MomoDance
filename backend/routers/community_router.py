@@ -14,6 +14,7 @@ from models import (
     CommunityMember,
     User,
 )
+from mv_image import find_mv_image
 from routers.product_feedback_router import mask_name
 from schemas import (
     CommunityChatMessageIn,
@@ -51,6 +52,8 @@ def _summary(group: CommunityGroup, viewer: User | None) -> dict:
     return {
         "id": group.id,
         "city": group.city,
+        "song": group.song,
+        "image_url": group.image_url,
         "title": group.title,
         "event_date": group.event_date.isoformat(),
         "place": group.place,
@@ -61,6 +64,18 @@ def _summary(group: CommunityGroup, viewer: User | None) -> dict:
         "is_mine": viewer is not None and group.author_id == viewer.id,
         "is_past": group.event_date < cutoff_date(),
     }
+
+
+def _apply_mv_image(group: CommunityGroup, song: str) -> None:
+    """Look the song up on the internet and store its music video image on the group.
+
+    Clears the old image when nothing is found, so a group never shows the picture of
+    a previous song.
+    """
+    found = find_mv_image(song)
+    group.image_url = found.image_url if found else None
+    group.video_id = found.video_id if found else None
+    group.video_title = found.video_title if found else None
 
 
 def ensure_chat_rooms(db: Session) -> None:
@@ -135,6 +150,10 @@ def _chat_out(room: CommunityChatRoom, user: User) -> CommunityChatOut:
 def _detail(group: CommunityGroup, viewer: User | None) -> CommunityGroupDetailOut:
     return CommunityGroupDetailOut(
         **_summary(group, viewer),
+        video_url=(
+            f"https://www.youtube.com/watch?v={group.video_id}" if group.video_id else None
+        ),
+        video_title=group.video_title,
         body=group.body,
         # The author joins first, so the host is listed first.
         members=[mask_name(m.user.name) for m in group.members],
@@ -197,12 +216,14 @@ def create_group(
     _assert_city(city)
     group = CommunityGroup(
         city=city,
+        song=body.song,
         title=body.title,
         event_date=body.event_date,
         place=body.place,
         body=body.body,
         author_id=user.id,
     )
+    _apply_mv_image(group, body.song)
     db.add(group)
     db.flush()
     # The host is the first member, so the count starts at 1.
@@ -282,6 +303,11 @@ def update_group(
     # Keep an already-past date, but do not let the host move the meetup into the past.
     if body.event_date < cutoff_date() and body.event_date != group.event_date:
         raise HTTPException(status_code=400, detail="모임 날짜는 오늘 이후로 선택해 주세요.")
+    song_changed = (group.song or "").casefold() != body.song.casefold()
+    group.song = body.song
+    # Search again only when the song changed, or when an earlier search found nothing.
+    if song_changed or not group.image_url:
+        _apply_mv_image(group, body.song)
     group.title = body.title
     group.event_date = body.event_date
     group.place = body.place

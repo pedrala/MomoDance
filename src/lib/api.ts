@@ -868,7 +868,13 @@ export function getCityGroups(city: string): Promise<CommunityGroupSummary[]> {
 
 export function createCityGroup(
   city: string,
-  input: { title: string; event_date: string; place: string; body: string },
+  input: {
+    song: string;
+    title: string;
+    event_date: string;
+    place: string;
+    body: string;
+  },
 ): Promise<CommunityGroupDetail> {
   return apiFetch<CommunityGroupDetail>(
     `/api/community/cities/${encodeURIComponent(city)}/groups`,
@@ -931,7 +937,13 @@ export function sendGroupChatMessage(groupId: number, body: string): Promise<Com
 
 export function updateCommunityGroup(
   groupId: number,
-  input: { title: string; event_date: string; place: string; body: string },
+  input: {
+    song: string;
+    title: string;
+    event_date: string;
+    place: string;
+    body: string;
+  },
 ): Promise<CommunityGroupDetail> {
   return apiFetch<CommunityGroupDetail>(
     `/api/community/groups/${groupId}`,

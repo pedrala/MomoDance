@@ -294,6 +294,12 @@ class CommunityGroup(Base):
     event_date: Mapped[date] = mapped_column(Date, index=True)
     place: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
+    # K-POP song the group performs (required for new groups; None on older ones)
+    song: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # Music video image found automatically from the song name (see mv_image.py)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    video_id: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    video_title: Mapped[str | None] = mapped_column(String(200), nullable=True)
     author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
