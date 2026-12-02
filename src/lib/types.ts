@@ -277,3 +277,18 @@ export type CommunityGroupDetail = CommunityGroupSummary & {
   members: string[];
   created_at: string;
 };
+
+export type CommunityChatMessage = {
+  id: number;
+  author_name: string;
+  body: string;
+  /** ISO datetime in UTC, e.g. 2026-12-11T03:15:00Z */
+  created_at: string;
+  is_mine: boolean;
+};
+
+export type CommunityChat = {
+  in_room: boolean;
+  present: string[];
+  messages: CommunityChatMessage[];
+};

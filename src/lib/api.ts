@@ -19,6 +19,7 @@ import type {
   AdminInquiry,
   AdminInquiryList,
   CommunityCityStat,
+  CommunityChat,
   CommunityGroupDetail,
   CommunityGroupSummary,
   ProductInquiry,
@@ -896,6 +897,45 @@ export function leaveCommunityGroup(groupId: number): Promise<CommunityGroupDeta
   return apiFetch<CommunityGroupDetail>(
     `/api/community/groups/${groupId}/join`,
     { method: "DELETE" },
+    true,
+  );
+}
+
+export function getGroupChat(groupId: number): Promise<CommunityChat> {
+  return apiFetch<CommunityChat>(`/api/community/groups/${groupId}/chat`, {}, true);
+}
+
+export function enterGroupChat(groupId: number): Promise<CommunityChat> {
+  return apiFetch<CommunityChat>(
+    `/api/community/groups/${groupId}/chat/enter`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function leaveGroupChat(groupId: number): Promise<CommunityChat> {
+  return apiFetch<CommunityChat>(
+    `/api/community/groups/${groupId}/chat/enter`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function sendGroupChatMessage(groupId: number, body: string): Promise<CommunityChat> {
+  return apiFetch<CommunityChat>(
+    `/api/community/groups/${groupId}/chat/messages`,
+    { method: "POST", body: JSON.stringify({ body }) },
+    true,
+  );
+}
+
+export function updateCommunityGroup(
+  groupId: number,
+  input: { title: string; event_date: string; place: string; body: string },
+): Promise<CommunityGroupDetail> {
+  return apiFetch<CommunityGroupDetail>(
+    `/api/community/groups/${groupId}`,
+    { method: "PATCH", body: JSON.stringify(input) },
     true,
   );
 }

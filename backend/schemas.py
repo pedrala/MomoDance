@@ -475,6 +475,23 @@ class CommunityGroupCreate(BaseModel):
         return value
 
 
+class CommunityGroupUpdate(BaseModel):
+    """Same fields as create, but a past date is allowed so a host can edit an old meetup."""
+
+    title: str = Field(min_length=1, max_length=120)
+    event_date: date
+    place: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("title", "place", "body")
+    @classmethod
+    def strip_required(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("필수 항목을 입력해 주세요.")
+        return value
+
+
 class CommunityCityStatOut(BaseModel):
     city: str
     group_count: int
@@ -498,3 +515,29 @@ class CommunityGroupDetailOut(CommunityGroupSummaryOut):
     body: str
     members: list[str]
     created_at: str
+
+
+class CommunityChatMessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("body")
+    @classmethod
+    def strip_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("메시지를 입력해 주세요.")
+        return value
+
+
+class CommunityChatMessageOut(BaseModel):
+    id: int
+    author_name: str
+    body: str
+    created_at: str
+    is_mine: bool
+
+
+class CommunityChatOut(BaseModel):
+    in_room: bool
+    present: list[str]
+    messages: list[CommunityChatMessageOut]

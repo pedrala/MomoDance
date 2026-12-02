@@ -6,13 +6,23 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from auth import get_current_user, get_optional_user
 from data.community import COMMUNITY_CITIES, cutoff_date, is_city
 from database import get_db
-from models import CommunityGroup, CommunityMember, User
+from models import (
+    CommunityChatMessage,
+    CommunityChatPresence,
+    CommunityChatRoom,
+    CommunityGroup,
+    CommunityMember,
+    User,
+)
 from routers.product_feedback_router import mask_name
 from schemas import (
+    CommunityChatMessageIn,
+    CommunityChatOut,
     CommunityCityStatOut,
     CommunityGroupCreate,
     CommunityGroupDetailOut,
     CommunityGroupSummaryOut,
+    CommunityGroupUpdate,
 )
 
 router = APIRouter(prefix="/api/community", tags=["community"])
@@ -51,6 +61,75 @@ def _summary(group: CommunityGroup, viewer: User | None) -> dict:
         "is_mine": viewer is not None and group.author_id == viewer.id,
         "is_past": group.event_date < cutoff_date(),
     }
+
+
+def ensure_chat_rooms(db: Session) -> None:
+    """Give every existing group a chat room. New groups get one in create_group."""
+    missing = (
+        db.query(CommunityGroup.id)
+        .outerjoin(CommunityChatRoom, CommunityChatRoom.group_id == CommunityGroup.id)
+        .filter(CommunityChatRoom.id.is_(None))
+        .all()
+    )
+    for (group_id,) in missing:
+        db.add(CommunityChatRoom(group_id=group_id))
+    if missing:
+        db.commit()
+
+
+def _room_for(db: Session, group: CommunityGroup) -> CommunityChatRoom:
+    # Drop cached membership so enter, leave, and new messages show up immediately.
+    db.expire_all()
+    room = (
+        db.query(CommunityChatRoom)
+        .options(
+            selectinload(CommunityChatRoom.messages).joinedload(CommunityChatMessage.user),
+            selectinload(CommunityChatRoom.presence).joinedload(CommunityChatPresence.user),
+        )
+        .filter(CommunityChatRoom.group_id == group.id)
+        .first()
+    )
+    if room:
+        return room
+    room = CommunityChatRoom(group_id=group.id)
+    db.add(room)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+    return _room_for(db, group)
+
+
+def _is_member(group: CommunityGroup, user: User) -> bool:
+    return any(member.user_id == user.id for member in group.members)
+
+
+def _require_member(group: CommunityGroup, user: User) -> None:
+    if not _is_member(group, user):
+        raise HTTPException(
+            status_code=403,
+            detail="모임에 참가한 사람만 채팅방에 들어갈 수 있어요.",
+        )
+
+
+def _chat_out(room: CommunityChatRoom, user: User) -> CommunityChatOut:
+    in_room = any(person.user_id == user.id for person in room.presence)
+    # History stays in the room; only people currently inside can read it.
+    messages = room.messages[-100:] if in_room else []
+    return CommunityChatOut(
+        in_room=in_room,
+        present=[mask_name(person.user.name) for person in room.presence],
+        messages=[
+            {
+                "id": message.id,
+                "author_name": mask_name(message.user.name),
+                "body": message.body,
+                "created_at": message.created_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "is_mine": message.user_id == user.id,
+            }
+            for message in messages
+        ],
+    )
 
 
 def _detail(group: CommunityGroup, viewer: User | None) -> CommunityGroupDetailOut:
@@ -128,6 +207,7 @@ def create_group(
     db.flush()
     # The host is the first member, so the count starts at 1.
     db.add(CommunityMember(group_id=group.id, user_id=user.id))
+    db.add(CommunityChatRoom(group_id=group.id))
     db.commit()
     return _detail(_get_group(db, group.id), user)
 
@@ -175,8 +255,102 @@ def leave_group(
     member = next((m for m in group.members if m.user_id == user.id), None)
     if member:
         db.delete(member)
+        room = (
+            db.query(CommunityChatRoom)
+            .filter(CommunityChatRoom.group_id == group.id)
+            .first()
+        )
+        if room:
+            db.query(CommunityChatPresence).filter(
+                CommunityChatPresence.room_id == room.id,
+                CommunityChatPresence.user_id == user.id,
+            ).delete()
         db.commit()
     return _detail(_get_group(db, group_id), user)
+
+
+@router.patch("/groups/{group_id}", response_model=CommunityGroupDetailOut)
+def update_group(
+    group_id: int,
+    body: CommunityGroupUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityGroupDetailOut:
+    group = _get_group(db, group_id)
+    if group.author_id != user.id:
+        raise HTTPException(status_code=403, detail="모임을 만든 사람만 수정할 수 있어요.")
+    # Keep an already-past date, but do not let the host move the meetup into the past.
+    if body.event_date < cutoff_date() and body.event_date != group.event_date:
+        raise HTTPException(status_code=400, detail="모임 날짜는 오늘 이후로 선택해 주세요.")
+    group.title = body.title
+    group.event_date = body.event_date
+    group.place = body.place
+    group.body = body.body
+    db.commit()
+    return _detail(_get_group(db, group_id), user)
+
+
+@router.get("/groups/{group_id}/chat", response_model=CommunityChatOut)
+def get_chat(
+    group_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityChatOut:
+    group = _get_group(db, group_id)
+    _require_member(group, user)
+    return _chat_out(_room_for(db, group), user)
+
+
+@router.post("/groups/{group_id}/chat/enter", response_model=CommunityChatOut)
+def enter_chat(
+    group_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityChatOut:
+    group = _get_group(db, group_id)
+    _require_member(group, user)
+    room = _room_for(db, group)
+    if not any(person.user_id == user.id for person in room.presence):
+        db.add(CommunityChatPresence(room_id=room.id, user_id=user.id))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+    return _chat_out(_room_for(db, group), user)
+
+
+@router.delete("/groups/{group_id}/chat/enter", response_model=CommunityChatOut)
+def leave_chat(
+    group_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityChatOut:
+    group = _get_group(db, group_id)
+    _require_member(group, user)
+    room = _room_for(db, group)
+    db.query(CommunityChatPresence).filter(
+        CommunityChatPresence.room_id == room.id,
+        CommunityChatPresence.user_id == user.id,
+    ).delete()
+    db.commit()
+    return _chat_out(_room_for(db, group), user)
+
+
+@router.post("/groups/{group_id}/chat/messages", response_model=CommunityChatOut)
+def post_chat_message(
+    group_id: int,
+    body: CommunityChatMessageIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityChatOut:
+    group = _get_group(db, group_id)
+    _require_member(group, user)
+    room = _room_for(db, group)
+    if not any(person.user_id == user.id for person in room.presence):
+        raise HTTPException(status_code=403, detail="채팅방에 들어간 뒤에 메시지를 보낼 수 있어요.")
+    db.add(CommunityChatMessage(room_id=room.id, user_id=user.id, body=body.body))
+    db.commit()
+    return _chat_out(_room_for(db, group), user)
 
 
 @router.delete("/groups/{group_id}", status_code=204)

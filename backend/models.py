@@ -303,6 +303,11 @@ class CommunityGroup(Base):
         cascade="all, delete-orphan",
         order_by="CommunityMember.id",
     )
+    chat_room: Mapped["CommunityChatRoom | None"] = relationship(
+        back_populates="group",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
 
 class CommunityMember(Base):
@@ -321,4 +326,61 @@ class CommunityMember(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     group: Mapped["CommunityGroup"] = relationship(back_populates="members")
+    user: Mapped["User"] = relationship()
+
+
+class CommunityChatRoom(Base):
+    """One chat room per community group, created together with the group."""
+
+    __tablename__ = "community_chat_rooms"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("community_groups.id", ondelete="CASCADE"), unique=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    group: Mapped["CommunityGroup"] = relationship(back_populates="chat_room")
+    messages: Mapped[list["CommunityChatMessage"]] = relationship(
+        back_populates="room",
+        cascade="all, delete-orphan",
+        order_by="CommunityChatMessage.id",
+    )
+    presence: Mapped[list["CommunityChatPresence"]] = relationship(
+        back_populates="room",
+        cascade="all, delete-orphan",
+    )
+
+
+class CommunityChatMessage(Base):
+    __tablename__ = "community_chat_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    room_id: Mapped[int] = mapped_column(
+        ForeignKey("community_chat_rooms.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    room: Mapped["CommunityChatRoom"] = relationship(back_populates="messages")
+    user: Mapped["User"] = relationship()
+
+
+class CommunityChatPresence(Base):
+    """A group member who is currently inside the chat room."""
+
+    __tablename__ = "community_chat_presence"
+    __table_args__ = (
+        UniqueConstraint("room_id", "user_id", name="uq_community_chat_presence"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    room_id: Mapped[int] = mapped_column(
+        ForeignKey("community_chat_rooms.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    room: Mapped["CommunityChatRoom"] = relationship(back_populates="presence")
     user: Mapped["User"] = relationship()

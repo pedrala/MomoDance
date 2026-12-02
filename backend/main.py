@@ -57,6 +57,7 @@ _db = SessionLocal()
 try:
     seed_products(_db)
     seed_sample_reviews(_db)
+    community_router.ensure_chat_rooms(_db)
 finally:
     _db.close()
 

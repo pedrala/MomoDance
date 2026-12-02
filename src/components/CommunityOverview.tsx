@@ -7,9 +7,11 @@ import { getCommunityCities } from "@/lib/api";
 import { COMMUNITY_CITIES, type CommunityRegion } from "@/lib/communityCities";
 import CommunityGlobe, { type GlobeCityStat } from "./CommunityGlobe";
 
-const REGIONS: { region: CommunityRegion; labelKey: "regionUs" | "regionEu" }[] = [
+const REGIONS: { region: CommunityRegion; labelKey: "regionUs" | "regionEu" | "regionAsia" | "regionOceania" }[] = [
   { region: "us", labelKey: "regionUs" },
   { region: "eu", labelKey: "regionEu" },
+  { region: "asia", labelKey: "regionAsia" },
+  { region: "oceania", labelKey: "regionOceania" },
 ];
 
 export default function CommunityOverview() {

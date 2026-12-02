@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
@@ -9,9 +9,19 @@ import {
   getCommunityGroup,
   joinCommunityGroup,
   leaveCommunityGroup,
+  updateCommunityGroup,
 } from "@/lib/api";
 import { findCommunityCity, formatEventDate } from "@/lib/communityCities";
 import type { CommunityGroupDetail } from "@/lib/types";
+import GroupChat from "./GroupChat";
+
+const inputClass =
+  "mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2";
+
+function localToday() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
 
 export default function GroupDetail({ groupId }: { groupId: number }) {
   const t = useTranslations("community");
@@ -23,6 +33,11 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [place, setPlace] = useState("");
+  const [body, setBody] = useState("");
 
   const signedIn = Boolean(user);
 
@@ -50,6 +65,40 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
     try {
       const result = await action();
       if (result) setGroup(result);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : t("actionFail"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startEdit() {
+    if (!group) return;
+    setTitle(group.title);
+    setEventDate(group.event_date);
+    setPlace(group.place);
+    setBody(group.body);
+    setError("");
+    setEditing(true);
+  }
+
+  async function onSave(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!title.trim() || !eventDate || !place.trim() || !body.trim()) {
+      setError(t("required"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const updated = await updateCommunityGroup(groupId, {
+        title: title.trim(),
+        event_date: eventDate,
+        place: place.trim(),
+        body: body.trim(),
+      });
+      setGroup(updated);
+      setEditing(false);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t("actionFail"));
     } finally {
@@ -99,6 +148,79 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
               {t("groupBack", { city: cityKnown ? t(`cities.${group.city}`) : "" })}
             </Link>
 
+            {editing ? (
+              <form
+                onSubmit={onSave}
+                className="mt-4 space-y-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7"
+              >
+                <h2 className="text-base font-bold text-studio-charcoal">{t("editTitle")}</h2>
+                <label className="block text-sm">
+                  <span className="font-medium text-studio-charcoal">{t("fieldTitle")}</span>
+                  <input
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={120}
+                    className={inputClass}
+                  />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm">
+                    <span className="font-medium text-studio-charcoal">{t("fieldDate")}</span>
+                    <input
+                      type="date"
+                      value={eventDate}
+                      min={eventDate < localToday() ? eventDate : localToday()}
+                      onChange={(e) => setEventDate(e.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-medium text-studio-charcoal">{t("fieldPlace")}</span>
+                    <input
+                      value={place}
+                      onChange={(e) => setPlace(e.target.value)}
+                      maxLength={200}
+                      className={inputClass}
+                    />
+                  </label>
+                </div>
+                <label className="block text-sm">
+                  <span className="font-medium text-studio-charcoal">{t("fieldBody")}</span>
+                  <textarea
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    maxLength={5000}
+                    rows={6}
+                    className={inputClass}
+                  />
+                </label>
+                {error && (
+                  <p role="alert" className="text-sm font-medium text-pink-deep">
+                    {error}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                  >
+                    {busy ? t("saving") : t("save")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setEditing(false);
+                      setError("");
+                    }}
+                    className="rounded-md border border-studio-lavender px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-studio-mist disabled:opacity-60"
+                  >
+                    {t("cancel")}
+                  </button>
+                </div>
+              </form>
+            ) : (
             <article className="mt-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
               <h1 className="text-xl font-bold leading-snug text-studio-charcoal md:text-2xl">
                 {group.title}
@@ -115,6 +237,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 {group.body}
               </p>
             </article>
+            )}
 
             <div className="mt-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,7 +294,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 <p className="mt-3 text-sm font-medium text-pink-deep">{t("joinedState")}</p>
               )}
 
-              {error && (
+              {error && !editing && (
                 <p role="alert" className="mt-3 text-sm font-medium text-pink-deep">
                   {error}
                 </p>
@@ -192,10 +315,23 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                   </li>
                 ))}
               </ul>
+              {user && !group.joined && (
+                <p className="mt-4 text-sm text-studio-slate">{t("chatMembersOnly")}</p>
+              )}
             </div>
 
-            {group.is_mine && (
-              <div className="mt-4 text-right">
+            {group.joined && <GroupChat groupId={groupId} />}
+
+            {group.is_mine && !editing && (
+              <div className="mt-4 flex justify-end gap-4">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={startEdit}
+                  className="text-sm font-semibold text-studio-charcoal underline transition hover:text-pink-deep disabled:opacity-60"
+                >
+                  {t("editGroup")}
+                </button>
                 <button
                   type="button"
                   disabled={busy}

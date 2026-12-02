@@ -19,6 +19,19 @@ COMMUNITY_CITIES: tuple[str, ...] = (
     "berlin",
     "madrid",
     "rome",
+    # Asia
+    "seoul",
+    "busan",
+    "tokyo",
+    "osaka",
+    "shanghai",
+    "singapore",
+    "manila",
+    "bangkok",
+    "bali",
+    # Oceania
+    "sydney",
+    "melbourne",
 )
 
 
