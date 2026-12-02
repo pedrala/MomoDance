@@ -53,12 +53,12 @@ export default function CategoryShop({ products, id = "products" }: Props) {
   }
 
   return (
-    <section id={id} className="scroll-mt-24 bg-studio-white px-5 py-20 md:px-8 md:py-28">
-      <div className="sticky top-[4.75rem] z-30 -mx-5 border-b border-studio-lavender/60 bg-studio-white/95 px-5 backdrop-blur-sm md:top-[5.25rem] md:-mx-8 md:px-8">
+    <section id={id} className="scroll-mt-20 bg-studio-white px-5 pb-20 pt-0 md:px-8 md:pb-28 lg:scroll-mt-[5.3125rem]">
+      <div className="sticky top-20 z-30 -mx-5 border-b border-studio-lavender/60 bg-studio-white/95 backdrop-blur-sm md:-mx-8 lg:top-[5.3125rem]">
         <div
           role="tablist"
           aria-label={tShop("title")}
-          className="mx-auto flex max-w-6xl gap-1 overflow-x-auto pb-px [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex w-full overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {categories.map((key) => {
             const isActive = key === selected;
@@ -69,7 +69,7 @@ export default function CategoryShop({ products, id = "products" }: Props) {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActive(key)}
-                className={`shrink-0 px-4 py-3 text-sm font-semibold transition md:px-5 md:text-base ${
+                className={`min-w-max flex-1 whitespace-nowrap px-2 py-3 text-center text-sm font-semibold transition md:px-3 md:text-base ${
                   isActive
                     ? "border-b-2 border-studio-charcoal text-studio-charcoal"
                     : "border-b-2 border-transparent text-studio-slate hover:text-studio-charcoal"
