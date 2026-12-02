@@ -18,6 +18,9 @@ import type {
   NaverPayReserveResult,
   AdminInquiry,
   AdminInquiryList,
+  CommunityCityStat,
+  CommunityGroupDetail,
+  CommunityGroupSummary,
   ProductInquiry,
   ProductInquiryList,
   ProductReview,
@@ -67,7 +70,11 @@ async function apiFetch<T>(
     let detail = `요청 실패 (${res.status})`;
     try {
       const data = await res.json();
-      if (typeof data?.detail === "string") detail = data.detail;
+      if (typeof data?.detail === "string") {
+        detail = data.detail;
+      } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
+        detail = String(data.detail[0].msg).replace(/^Value error, /, "");
+      }
     } catch {
       /* ignore */
     }
@@ -843,6 +850,58 @@ export function answerAdminInquiry(
     },
     true,
   );
+}
+
+export function getCommunityCities(): Promise<CommunityCityStat[]> {
+  return apiFetch<CommunityCityStat[]>("/api/community/cities");
+}
+
+export function getCityGroups(city: string): Promise<CommunityGroupSummary[]> {
+  // Pass the token when present so the server can mark the groups the viewer joined.
+  return apiFetch<CommunityGroupSummary[]>(
+    `/api/community/cities/${encodeURIComponent(city)}/groups`,
+    {},
+    Boolean(getToken()),
+  );
+}
+
+export function createCityGroup(
+  city: string,
+  input: { title: string; event_date: string; place: string; body: string },
+): Promise<CommunityGroupDetail> {
+  return apiFetch<CommunityGroupDetail>(
+    `/api/community/cities/${encodeURIComponent(city)}/groups`,
+    { method: "POST", body: JSON.stringify(input) },
+    true,
+  );
+}
+
+export function getCommunityGroup(groupId: number): Promise<CommunityGroupDetail> {
+  return apiFetch<CommunityGroupDetail>(
+    `/api/community/groups/${groupId}`,
+    {},
+    Boolean(getToken()),
+  );
+}
+
+export function joinCommunityGroup(groupId: number): Promise<CommunityGroupDetail> {
+  return apiFetch<CommunityGroupDetail>(
+    `/api/community/groups/${groupId}/join`,
+    { method: "POST" },
+    true,
+  );
+}
+
+export function leaveCommunityGroup(groupId: number): Promise<CommunityGroupDetail> {
+  return apiFetch<CommunityGroupDetail>(
+    `/api/community/groups/${groupId}/join`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function deleteCommunityGroup(groupId: number): Promise<void> {
+  return apiFetch<void>(`/api/community/groups/${groupId}`, { method: "DELETE" }, true);
 }
 
 export function formatPrice(price: number): string {

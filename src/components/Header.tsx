@@ -11,6 +11,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 function menuFromPath(pathname: string, hash: string) {
   if (pathname === "/") return hash === "#products" ? "categories" : "home";
   if (pathname.startsWith("/magazine")) return "magazine";
+  if (pathname.startsWith("/community")) return "community";
   if (pathname.startsWith("/wishlist")) return "wishlist";
   if (pathname.startsWith("/profile")) return "profile";
   if (pathname.startsWith("/order-lookup")) return "orderLookup";
@@ -69,6 +70,25 @@ function MagazineIcon({ className = "h-6 w-6" }: { className?: string }) {
       <path d="M12 6.5C10.2 5.2 7.8 4.8 4.5 5.2V18c3.3-.4 5.7 0 7.5 1.3" />
       <path d="M12 6.5c1.8-1.3 4.2-1.7 7.5-1.3V18c-3.3-.4-5.7 0-7.5 1.3" />
       <path d="M12 6.5V19.3" />
+    </svg>
+  );
+}
+
+function GlobeIcon({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <path d="M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.1-3.5-8.5S9.7 5.8 12 3.5z" />
     </svg>
   );
 }
@@ -228,6 +248,12 @@ export default function Header() {
           >
             {t("magazine")}
           </Link>
+          <Link
+            href="/community"
+            className="rounded-md px-2 py-2 text-sm font-semibold text-studio-lavender transition hover:text-white"
+          >
+            {t("community")}
+          </Link>
         </nav>
         <div className="flex items-center gap-1 lg:hidden">
           <LanguageSwitcher variant="dark" />
@@ -294,7 +320,7 @@ export default function Header() {
 
       <nav
         aria-label={t("menu")}
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[5.25rem] grid-cols-5 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid h-[5.25rem] grid-cols-6 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden"
       >
         <Link
           href="/#products"
@@ -311,6 +337,14 @@ export default function Header() {
         >
           <MagazineIcon className={mobileIconClass} />
           <span>{t("magazine")}</span>
+        </Link>
+        <Link
+          href="/community"
+          onClick={() => setMenuKey("community")}
+          className={mobileItemClass}
+        >
+          <GlobeIcon className={mobileIconClass} />
+          <span>{t("community")}</span>
         </Link>
         <Link
           href="/"

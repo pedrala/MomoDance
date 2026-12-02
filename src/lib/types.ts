@@ -251,3 +251,29 @@ export type AdminInquiryList = {
   items: AdminInquiry[];
   total_count: number;
 };
+
+export type CommunityCityStat = {
+  city: string;
+  group_count: number;
+  member_count: number;
+};
+
+export type CommunityGroupSummary = {
+  id: number;
+  city: string;
+  title: string;
+  /** ISO date, e.g. 2026-12-20 */
+  event_date: string;
+  place: string;
+  author_name: string;
+  member_count: number;
+  joined: boolean;
+  is_mine: boolean;
+  is_past: boolean;
+};
+
+export type CommunityGroupDetail = CommunityGroupSummary & {
+  body: string;
+  members: string[];
+  created_at: string;
+};

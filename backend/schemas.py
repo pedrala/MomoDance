@@ -1,4 +1,8 @@
+from datetime import date
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from data.community import cutoff_date
 
 from size_utils import ALLOWED_SIZES, normalize_usual_size
 
@@ -447,3 +451,50 @@ class BulkOrderCreate(BaseModel):
 
 class BulkOrderOut(BaseModel):
     id: int
+
+
+class CommunityGroupCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    event_date: date
+    place: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("title", "place", "body")
+    @classmethod
+    def strip_required(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("필수 항목을 입력해 주세요.")
+        return value
+
+    @field_validator("event_date")
+    @classmethod
+    def validate_event_date(cls, value: date) -> date:
+        if value < cutoff_date():
+            raise ValueError("모임 날짜는 오늘 이후로 선택해 주세요.")
+        return value
+
+
+class CommunityCityStatOut(BaseModel):
+    city: str
+    group_count: int
+    member_count: int
+
+
+class CommunityGroupSummaryOut(BaseModel):
+    id: int
+    city: str
+    title: str
+    event_date: str
+    place: str
+    author_name: str
+    member_count: int
+    joined: bool
+    is_mine: bool
+    is_past: bool
+
+
+class CommunityGroupDetailOut(CommunityGroupSummaryOut):
+    body: str
+    members: list[str]
+    created_at: str

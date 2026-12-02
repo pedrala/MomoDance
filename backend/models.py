@@ -1,7 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean,
+    Date,
     DateTime,
     ForeignKey,
     Integer,
@@ -279,3 +280,45 @@ class BulkOrderRequest(Base):
     cash_receipt: Mapped[bool] = mapped_column(Boolean, default=False)
     tax_invoice: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class CommunityGroup(Base):
+    """A K-POP street performance meetup a member posts for one of the community cities."""
+
+    __tablename__ = "community_groups"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    # Slug from data/community.py (e.g. "newyork")
+    city: Mapped[str] = mapped_column(String(30), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    event_date: Mapped[date] = mapped_column(Date, index=True)
+    place: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    author: Mapped["User"] = relationship()
+    members: Mapped[list["CommunityMember"]] = relationship(
+        back_populates="group",
+        cascade="all, delete-orphan",
+        order_by="CommunityMember.id",
+    )
+
+
+class CommunityMember(Base):
+    """A member who joined a community group (the author joins automatically)."""
+
+    __tablename__ = "community_group_members"
+    __table_args__ = (
+        UniqueConstraint("group_id", "user_id", name="uq_community_member"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("community_groups.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    group: Mapped["CommunityGroup"] = relationship(back_populates="members")
+    user: Mapped["User"] = relationship()

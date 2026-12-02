@@ -14,6 +14,7 @@ from routers import (
     auth_router,
     bulk_order_router,
     cart_router,
+    community_router,
     orders_router,
     product_feedback_router,
     tryon_router,
@@ -97,6 +98,7 @@ app.include_router(tryon_router.router)
 app.include_router(product_feedback_router.router)
 app.include_router(admin_router.router)
 app.include_router(bulk_order_router.router)
+app.include_router(community_router.router)
 
 
 @app.get("/health")
