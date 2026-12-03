@@ -153,7 +153,7 @@ export default function CityGroups({ slug }: { slug: string }) {
 
   if (cityMissing) {
     return (
-      <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
+      <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32 lg:flex-1">
         <div className="mx-auto max-w-3xl">
           <Link
             href="/community"
@@ -171,7 +171,7 @@ export default function CityGroups({ slug }: { slug: string }) {
   const past = groups?.filter((g) => g.is_past) ?? [];
 
   return (
-    <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
+    <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32 lg:flex-1">
       <div className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-bold leading-tight text-studio-charcoal md:text-3xl">
           {t("cityHeading", { city })}

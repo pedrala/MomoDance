@@ -13,7 +13,8 @@ export default function CommunityCityPage({ params }: Props) {
   if (!findCommunityCity(params.city) && !isCustomCitySlug(params.city)) notFound();
 
   return (
-    <main>
+    // On desktop the footer sits at the bottom of the window even when the list is short.
+    <main className="lg:flex lg:min-h-screen lg:flex-col">
       <Header />
       <CityGroups slug={params.city} />
       <Footer />
