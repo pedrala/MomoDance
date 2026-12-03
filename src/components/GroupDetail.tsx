@@ -219,7 +219,10 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
               </div>
             </div>
             {chatFill ? (
-              <GroupChat groupId={groupId} />
+              // Same column width as the other tabs on desktop; full width on mobile.
+              <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col md:px-8">
+                <GroupChat groupId={groupId} />
+              </div>
             ) : (
             <div className="mx-auto max-w-3xl px-5 md:px-8">
             {tab === "about" && (
