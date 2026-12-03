@@ -55,25 +55,6 @@ function MenuIcon({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
-function MagazineIcon({ className = "h-6 w-6" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 6.5C10.2 5.2 7.8 4.8 4.5 5.2V18c3.3-.4 5.7 0 7.5 1.3" />
-      <path d="M12 6.5c1.8-1.3 4.2-1.7 7.5-1.3V18c-3.3-.4-5.7 0-7.5 1.3" />
-      <path d="M12 6.5V19.3" />
-    </svg>
-  );
-}
-
 function GlobeIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg
@@ -320,7 +301,7 @@ export default function Header() {
 
       <nav
         aria-label={t("menu")}
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[5.25rem] grid-cols-6 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid h-[5.25rem] grid-cols-5 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden"
       >
         <Link
           href="/#products"
@@ -337,14 +318,6 @@ export default function Header() {
         >
           <GlobeIcon className={mobileIconClass} />
           <span>{t("community")}</span>
-        </Link>
-        <Link
-          href="/magazine"
-          onClick={() => setMenuKey("magazine")}
-          className={mobileItemClass}
-        >
-          <MagazineIcon className={mobileIconClass} />
-          <span>{t("magazine")}</span>
         </Link>
         <Link
           href="/"
