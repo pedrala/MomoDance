@@ -438,20 +438,36 @@ export default function ProductDetailTabs({
               className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
             />
             <div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-studio-lavender/70 bg-white px-3 py-2 text-sm font-medium text-studio-charcoal transition hover:bg-studio-mist">
-                <span aria-hidden>📷</span>
-                {t("reviewPhotoAdd")}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  className="sr-only"
-                  onChange={(e) => {
-                    onPickReviewPhotos(e.target.files);
-                    e.target.value = "";
+              <div className="flex items-center justify-between gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-studio-lavender/70 bg-white px-3 py-2 text-sm font-medium text-studio-charcoal transition hover:bg-studio-mist">
+                  <span aria-hidden>📷</span>
+                  {t("reviewPhotoAdd")}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      onPickReviewPhotos(e.target.files);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={reviewBusy}
+                  onClick={(e) => {
+                    // Runs before form validation, so the notice shows even with an empty form.
+                    if (canReview === false) {
+                      e.preventDefault();
+                      window.alert(t("reviewNotPurchased"));
+                    }
                   }}
-                />
-              </label>
+                  className="shrink-0 rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
+                >
+                  {reviewBusy ? t("reviewSubmitting") : t("reviewSubmit")}
+                </button>
+              </div>
               <p className="mt-1.5 text-xs text-studio-slate">
                 {t("reviewPhotoHint")}
               </p>
@@ -487,20 +503,6 @@ export default function ProductDetailTabs({
                 {reviewError}
               </p>
             )}
-            <button
-              type="submit"
-              disabled={reviewBusy}
-              onClick={(e) => {
-                // Runs before form validation, so the notice shows even with an empty form.
-                if (canReview === false) {
-                  e.preventDefault();
-                  window.alert(t("reviewNotPurchased"));
-                }
-              }}
-              className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
-            >
-              {reviewBusy ? t("reviewSubmitting") : t("reviewSubmit")}
-            </button>
           </form>
         )}
 

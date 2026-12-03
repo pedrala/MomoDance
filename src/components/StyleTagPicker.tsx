@@ -34,10 +34,10 @@ export default function StyleTagPicker({ value, onChange, onTouch }: Props) {
               type="button"
               aria-pressed={selected}
               onClick={() => toggle(tag)}
-              className={`rounded-full px-3 py-1.5 text-sm transition ${
+              className={`rounded-full border border-studio-charcoal px-3 py-1.5 text-sm transition ${
                 selected
                   ? "bg-studio-charcoal text-white"
-                  : "bg-studio-mist text-studio-slate hover:bg-studio-lavender/40"
+                  : "bg-white text-studio-charcoal hover:bg-studio-mist"
               }`}
             >
               #{t(`tags.${tag}`)}

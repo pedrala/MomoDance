@@ -601,6 +601,31 @@ class CommunityBoardPostOut(BaseModel):
     can_delete: bool
 
 
+class CommunityTutorialNoteIn(BaseModel):
+    # Where in the tutorial video the explanation belongs (up to 12 hours)
+    seconds: int = Field(ge=0, le=43200)
+    body: str = Field(min_length=1, max_length=200)
+
+    @field_validator("body")
+    @classmethod
+    def strip_body(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("동작 설명을 입력해 주세요.")
+        return value
+
+
+class CommunityTutorialNoteOut(BaseModel):
+    id: int
+    seconds: int
+    body: str
+    author_name: str
+    profile_photo_url: str | None = None
+    avatar_color: str | None = None
+    is_mine: bool
+    can_delete: bool
+
+
 class CommunityPhotoOut(BaseModel):
     id: int
     url: str

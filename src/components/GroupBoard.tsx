@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import CornerAction from "./CornerAction";
-import TutorialPlayer from "./TutorialPlayer";
+import TutorialSection from "./TutorialSection";
 import { createGroupPost, deleteGroupPost, getGroupPosts } from "@/lib/api";
 import type { CommunityBoardPost } from "@/lib/types";
 
@@ -86,32 +86,7 @@ export default function GroupBoard({
 
   return (
     <div className="mt-4">
-      {tutorial && (
-        <section className="mb-4 overflow-hidden rounded-lg border border-studio-lavender/70 bg-white">
-          <h2 className="px-4 pt-4 text-sm font-bold text-studio-charcoal md:px-5">
-            {t("boardTutorialHeading")}
-          </h2>
-          <TutorialPlayer
-            videoId={tutorial.id}
-            title={tutorial.title ?? t("boardTutorialHeading")}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 md:px-5">
-            {tutorial.title && (
-              <p className="min-w-0 flex-1 truncate text-sm text-studio-charcoal">{tutorial.title}</p>
-            )}
-            {tutorial.url && (
-              <a
-                href={tutorial.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 text-xs font-medium text-studio-slate underline transition hover:text-pink-deep"
-              >
-                {t("boardTutorialOpen")}
-              </a>
-            )}
-          </div>
-        </section>
-      )}
+      {tutorial && <TutorialSection groupId={groupId} canWrite={canWrite} tutorial={tutorial} />}
       {canWrite && writing && (
         <form
           onSubmit={onSubmit}

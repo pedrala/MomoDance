@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { MutableRefObject, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+
+export type TutorialControl = {
+  seekTo(seconds: number): void;
+};
 
 /** The small part of the YouTube IFrame Player API this component uses. */
 type YTPlayer = {
@@ -81,7 +85,19 @@ const chipActive = "border-pink-deep bg-pink-deep text-white";
  * The iframe is rendered straight away so the video shows the moment the tab opens.
  * Controls attach to that same iframe once the YouTube API script has loaded.
  */
-export default function TutorialPlayer({ videoId, title }: { videoId: string; title: string }) {
+export default function TutorialPlayer({
+  videoId,
+  title,
+  onTime,
+  controlRef,
+}: {
+  videoId: string;
+  title: string;
+  /** Called about four times a second with the current playback time in seconds */
+  onTime?: (seconds: number) => void;
+  /** Lets the parent jump to a time in the video once the player is ready */
+  controlRef?: MutableRefObject<TutorialControl | null>;
+}) {
   const t = useTranslations("community");
   const frameRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -144,6 +160,33 @@ export default function TutorialPlayer({ videoId, title }: { videoId: string; ti
       playerRef.current = null;
     };
   }, [videoId]);
+
+  // Let the parent show things in step with the video (the move notes under it).
+  const onTimeRef = useRef(onTime);
+  useEffect(() => {
+    onTimeRef.current = onTime;
+  }, [onTime]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const player = playerRef.current;
+    if (controlRef) {
+      controlRef.current = {
+        seekTo(seconds) {
+          player?.seekTo(seconds, true);
+          player?.playVideo();
+        },
+      };
+    }
+    const timer = window.setInterval(() => {
+      const current = playerRef.current;
+      if (current) onTimeRef.current?.(current.getCurrentTime());
+    }, 250);
+    return () => {
+      window.clearInterval(timer);
+      if (controlRef) controlRef.current = null;
+    };
+  }, [ready, controlRef]);
 
   // Jump back to the start whenever playback reaches the end of the repeated section.
   useEffect(() => {

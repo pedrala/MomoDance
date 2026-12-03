@@ -329,6 +329,18 @@ export type CommunityBoardPost = {
   can_delete: boolean;
 };
 
+/** A move explanation tied to a time in the group's tutorial video */
+export type CommunityTutorialNote = {
+  id: number;
+  seconds: number;
+  body: string;
+  author_name: string;
+  profile_photo_url?: string | null;
+  avatar_color?: string | null;
+  is_mine: boolean;
+  can_delete: boolean;
+};
+
 export type CommunityPhoto = {
   id: number;
   url: string;

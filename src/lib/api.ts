@@ -22,6 +22,7 @@ import type {
   CommunityCityStat,
   CommunityChat,
   CommunityPhoto,
+  CommunityTutorialNote,
   CommunityGroupDetail,
   CommunityGroupSummary,
   ProductInquiry,
@@ -974,6 +975,33 @@ export function createGroupPost(
 export function deleteGroupPost(groupId: number, postId: number): Promise<void> {
   return apiFetch<void>(
     `/api/community/groups/${groupId}/posts/${postId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function getTutorialNotes(groupId: number): Promise<CommunityTutorialNote[]> {
+  return apiFetch<CommunityTutorialNote[]>(
+    `/api/community/groups/${groupId}/tutorial-notes`,
+    {},
+    Boolean(getToken()),
+  );
+}
+
+export function createTutorialNote(
+  groupId: number,
+  input: { seconds: number; body: string },
+): Promise<CommunityTutorialNote> {
+  return apiFetch<CommunityTutorialNote>(
+    `/api/community/groups/${groupId}/tutorial-notes`,
+    { method: "POST", body: JSON.stringify(input) },
+    true,
+  );
+}
+
+export function deleteTutorialNote(groupId: number, noteId: number): Promise<void> {
+  return apiFetch<void>(
+    `/api/community/groups/${groupId}/tutorial-notes/${noteId}`,
     { method: "DELETE" },
     true,
   );

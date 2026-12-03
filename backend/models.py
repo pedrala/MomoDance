@@ -328,6 +328,9 @@ class CommunityGroup(Base):
     photos: Mapped[list["CommunityPhoto"]] = relationship(
         cascade="all, delete-orphan",
     )
+    tutorial_notes: Mapped[list["CommunityTutorialNote"]] = relationship(
+        cascade="all, delete-orphan",
+    )
 
 
 class CommunityMember(Base):
@@ -418,6 +421,28 @@ class CommunityBoardPost(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     title: Mapped[str] = mapped_column(String(120))
     body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship()
+
+
+class CommunityTutorialNote(Base):
+    """A move explanation tied to a time in the group's tutorial video.
+
+    Any member may add one. While the video plays, the notes show up like chat
+    messages when playback reaches `seconds`. They belong to the stored tutorial
+    video, so they are removed when the group's tutorial video changes.
+    """
+
+    __tablename__ = "community_tutorial_notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("community_groups.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    seconds: Mapped[int] = mapped_column(Integer)
+    body: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship()

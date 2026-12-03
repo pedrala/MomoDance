@@ -17,6 +17,7 @@ from models import (
     CommunityGroup,
     CommunityMember,
     CommunityPhoto,
+    CommunityTutorialNote,
     User,
 )
 from paths import DATA_DIR
@@ -30,6 +31,8 @@ from schemas import (
     CommunityChatMessageIn,
     CommunityChatOut,
     CommunityPhotoOut,
+    CommunityTutorialNoteIn,
+    CommunityTutorialNoteOut,
     CommunityCityStatOut,
     CommunityGroupCreate,
     CommunityGroupDetailOut,
@@ -96,7 +99,11 @@ def _apply_tutorial_video(group: CommunityGroup, song: str) -> None:
     of a previous song.
     """
     found = find_tutorial_video(song)
-    group.tutorial_video_id = found.video_id if found else None
+    new_id = found.video_id if found else None
+    if new_id != group.tutorial_video_id:
+        # The move notes are timed against the old video, so they no longer fit.
+        group.tutorial_notes.clear()
+    group.tutorial_video_id = new_id
     group.tutorial_video_title = found.title if found else None
     group.tutorial_views = found.views if found else None
 
@@ -530,6 +537,102 @@ def delete_post(
         raise HTTPException(status_code=404, detail="글을 찾을 수 없습니다.")
     if row.user_id != user.id and group.author_id != user.id:
         raise HTTPException(status_code=403, detail="자신이 쓴 글만 지울 수 있어요.")
+    db.delete(row)
+    db.commit()
+    return Response(status_code=204)
+
+
+_MAX_TUTORIAL_NOTES = 300
+
+
+def _note_out(
+    row: CommunityTutorialNote, group: CommunityGroup, viewer: User | None
+) -> CommunityTutorialNoteOut:
+    return CommunityTutorialNoteOut(
+        id=row.id,
+        seconds=row.seconds,
+        body=row.body,
+        author_name=mask_name(row.user.name),
+        is_mine=viewer is not None and row.user_id == viewer.id,
+        can_delete=viewer is not None
+        and (row.user_id == viewer.id or group.author_id == viewer.id),
+        **public_avatar(row.user),
+    )
+
+
+@router.get(
+    "/groups/{group_id}/tutorial-notes", response_model=list[CommunityTutorialNoteOut]
+)
+def list_tutorial_notes(
+    group_id: int,
+    viewer: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> list[CommunityTutorialNoteOut]:
+    group = _get_group(db, group_id)
+    rows = (
+        db.query(CommunityTutorialNote)
+        .options(joinedload(CommunityTutorialNote.user))
+        .filter(CommunityTutorialNote.group_id == group.id)
+        .order_by(CommunityTutorialNote.seconds.asc(), CommunityTutorialNote.id.asc())
+        .all()
+    )
+    return [_note_out(row, group, viewer) for row in rows]
+
+
+@router.post(
+    "/groups/{group_id}/tutorial-notes",
+    response_model=CommunityTutorialNoteOut,
+    status_code=201,
+)
+def create_tutorial_note(
+    group_id: int,
+    body: CommunityTutorialNoteIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityTutorialNoteOut:
+    group = _get_group(db, group_id)
+    if not _is_member(group, user):
+        raise HTTPException(
+            status_code=403, detail="모임에 참가한 사람만 동작 설명을 남길 수 있어요."
+        )
+    if not group.tutorial_video_id:
+        raise HTTPException(status_code=400, detail="튜토리얼 영상이 아직 없어요.")
+    count = (
+        db.query(CommunityTutorialNote)
+        .filter(CommunityTutorialNote.group_id == group.id)
+        .count()
+    )
+    if count >= _MAX_TUTORIAL_NOTES:
+        raise HTTPException(status_code=400, detail="동작 설명을 더 이상 추가할 수 없어요.")
+    row = CommunityTutorialNote(
+        group_id=group.id, user_id=user.id, seconds=body.seconds, body=body.body
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _note_out(row, group, user)
+
+
+@router.delete("/groups/{group_id}/tutorial-notes/{note_id}", status_code=204)
+def delete_tutorial_note(
+    group_id: int,
+    note_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    group = _get_group(db, group_id)
+    row = (
+        db.query(CommunityTutorialNote)
+        .filter(
+            CommunityTutorialNote.id == note_id,
+            CommunityTutorialNote.group_id == group.id,
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="동작 설명을 찾을 수 없습니다.")
+    if row.user_id != user.id and group.author_id != user.id:
+        raise HTTPException(status_code=403, detail="자신이 쓴 설명만 지울 수 있어요.")
     db.delete(row)
     db.commit()
     return Response(status_code=204)
