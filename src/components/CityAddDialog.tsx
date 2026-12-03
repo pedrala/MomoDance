@@ -1,10 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useId, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import { createCommunityCity } from "@/lib/api";
+import { matchesSiteLanguage } from "@/lib/siteLanguage";
 import type { CommunityCityStat } from "@/lib/types";
 
 const inputClass =
@@ -20,6 +21,7 @@ type Props = {
 /** Modal form for adding a city: its name, country and continent. */
 export default function CityAddDialog({ continents, onClose, onCreated }: Props) {
   const t = useTranslations("community");
+  const locale = useLocale();
   const { user, loading: authLoading } = useAuth();
   const listId = useId();
   const [name, setName] = useState("");
@@ -43,16 +45,25 @@ export default function CityAddDialog({ continents, onClose, onCreated }: Props)
       setError(t("cityAddRequired"));
       return;
     }
+    // The page language decides the script: Korean page, Hangul only, and so on.
+    if (![name, country, continent].every((value) => matchesSiteLanguage(value, locale))) {
+      setError(t("cityAddLanguage"));
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await createCommunityCity({
         name: name.trim(),
         country: country.trim(),
         continent: continent.trim(),
+        locale,
       });
       onCreated(created);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("cityAddFail"));
+      const message = err instanceof Error ? err.message : "";
+      if (message === "city_exists") setError(t("cityAddExists"));
+      else if (message === "city_language") setError(t("cityAddLanguage"));
+      else setError(message || t("cityAddFail"));
       setSubmitting(false);
     }
   }

@@ -883,7 +883,9 @@
     "cityAddLoginNeeded": "Log in to add a city.",
     "cityAddDone": "Added {city}.",
     "cityNoMap": "We couldn't find it on the map, so it only appears in the list.",
-    "cityNotFound": "We couldn't find this city."
+    "cityNotFound": "We couldn't find this city.",
+    "cityAddLanguage": "Please type it in English, the language this page is in.",
+    "cityAddExists": "That city is already in the list."
   },
   "orderLookup": {
     "title": "Guest order lookup",

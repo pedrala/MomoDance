@@ -24,9 +24,19 @@ def _search(client: httpx.Client, query: str, limit: int, lang: str | None = Non
     params: dict[str, str | int] = {"q": query, "format": "jsonv2", "limit": limit}
     if lang:
         params["accept-language"] = lang
-    response = client.get(_URL, params=params)
-    response.raise_for_status()
-    return response.json()
+    # One retry covers the one-request-per-second limit and a slow answer.
+    for attempt in range(2):
+        try:
+            response = client.get(_URL, params=params)
+        except httpx.TimeoutException:
+            time.sleep(1.2)
+            continue
+        if response.status_code == 429:
+            time.sleep(1.2)
+            continue
+        response.raise_for_status()
+        return response.json()
+    return []
 
 
 def _point(result: dict) -> tuple[float, float] | None:

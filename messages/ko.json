@@ -883,7 +883,9 @@
     "cityAddLoginNeeded": "도시를 추가하려면 로그인이 필요해요.",
     "cityAddDone": "도시를 추가했어요: {city}",
     "cityNoMap": "지도 위치를 찾지 못해 목록에만 표시돼요.",
-    "cityNotFound": "도시를 찾을 수 없어요."
+    "cityNotFound": "도시를 찾을 수 없어요.",
+    "cityAddLanguage": "지금 보고 있는 언어(한국어)로 입력해 주세요.",
+    "cityAddExists": "이미 목록에 있는 도시예요."
   },
   "orderLookup": {
     "title": "비회원 주문조회",

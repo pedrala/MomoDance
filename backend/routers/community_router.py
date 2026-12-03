@@ -11,10 +11,14 @@ from auth import get_current_user, get_optional_user
 from data.community import (
     COMMUNITY_CITIES,
     cutoff_date,
+    CITY_POINTS,
+    STATIC_CITY_NAMES,
     is_city,
-    is_static_city_name,
+    matches_site_language,
+    name_cores,
     region_for_continent,
     same_name,
+    same_place,
 )
 from database import get_db
 from geocode import geocode_city
@@ -296,13 +300,22 @@ def create_city(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CommunityCityStatOut:
-    if is_static_city_name(body.name):
-        raise HTTPException(status_code=409, detail="이미 목록에 있는 도시예요.")
+    # Names must be written in the language the page is showing.
+    if not all(
+        matches_site_language(value, body.locale)
+        for value in (body.name, body.country, body.continent)
+    ):
+        raise HTTPException(status_code=400, detail="city_language")
     existing = db.query(CommunityCustomCity).all()
     if len(existing) >= MAX_CUSTOM_CITIES:
         raise HTTPException(status_code=400, detail="더 이상 도시를 추가할 수 없어요.")
-    if any(same_name(c.name, body.name) and same_name(c.country, body.country) for c in existing):
-        raise HTTPException(status_code=409, detail="이미 목록에 있는 도시예요.")
+    # Same name, a "서울시" style suffix of it, or a known built-in city.
+    cores = name_cores(body.name)
+    known = set(STATIC_CITY_NAMES)
+    for city in existing:
+        known.update(name_cores(city.name))
+    if cores & known:
+        raise HTTPException(status_code=409, detail="city_exists")
     since = datetime.utcnow() - timedelta(days=1)
     recent = sum(1 for c in existing if c.user_id == user.id and c.created_at >= since)
     if recent >= MAX_CITIES_PER_USER_PER_DAY:
@@ -322,6 +335,12 @@ def create_city(
                 break
 
     coords = geocode_city(body.name, body.country)
+    # A different spelling of a city already on the globe ("토론토" after "Toronto").
+    if coords and (
+        any(same_place(coords, point) for point in CITY_POINTS.values())
+        or any(c.lat is not None and c.lng is not None and same_place(coords, (c.lat, c.lng)) for c in existing)
+    ):
+        raise HTTPException(status_code=409, detail="city_exists")
     city = CommunityCustomCity(
         slug=f"tmp-{uuid.uuid4().hex}",
         name=body.name,

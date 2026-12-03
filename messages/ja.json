@@ -883,7 +883,9 @@
     "cityAddLoginNeeded": "都市を追加するにはログインが必要です。",
     "cityAddDone": "都市を追加しました: {city}",
     "cityNoMap": "地図上の位置が見つからなかったため、一覧にのみ表示されます。",
-    "cityNotFound": "都市が見つかりません。"
+    "cityNotFound": "都市が見つかりません。",
+    "cityAddLanguage": "今表示している言語（日本語）で入力してください。",
+    "cityAddExists": "その都市はすでに一覧にあります。"
   },
   "orderLookup": {
     "title": "ゲスト注文照会",

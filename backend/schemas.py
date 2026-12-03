@@ -526,6 +526,8 @@ class CommunityCityCreate(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     country: str = Field(min_length=1, max_length=60)
     continent: str = Field(min_length=1, max_length=60)
+    # The language the page is showing, so the names can be required to match it.
+    locale: str = Field(min_length=2, max_length=5)
 
     @field_validator("name", "country", "continent")
     @classmethod
@@ -533,6 +535,14 @@ class CommunityCityCreate(BaseModel):
         value = " ".join(value.split())
         if not value:
             raise ValueError("필수 항목을 입력해 주세요.")
+        return value
+
+    @field_validator("locale")
+    @classmethod
+    def locale_known(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in ("ko", "en", "ja"):
+            raise ValueError("지원하지 않는 언어예요.")
         return value
 
 

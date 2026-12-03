@@ -870,6 +870,7 @@ export function createCommunityCity(input: {
   name: string;
   country: string;
   continent: string;
+  locale: string;
 }): Promise<CommunityCityStat> {
   return apiFetch<CommunityCityStat>(
     "/api/community/cities",
