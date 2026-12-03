@@ -200,15 +200,18 @@ export default function CityGroups({ slug }: { slug: string }) {
               </div>
             </div>
           ) : !open ? (
-            <CornerAction>
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:opacity-90"
-              >
-                {t("createButton")}
-              </button>
-            </CornerAction>
+            // Wait for the group list so the button is placed once, against the final page height.
+            groups !== null || loadError ? (
+              <CornerAction>
+                <button
+                  type="button"
+                  onClick={() => setOpen(true)}
+                  className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:opacity-90"
+                >
+                  {t("createButton")}
+                </button>
+              </CornerAction>
+            ) : null
           ) : (
             <form
               onSubmit={onSubmit}

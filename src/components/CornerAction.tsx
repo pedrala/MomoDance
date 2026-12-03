@@ -27,8 +27,13 @@ export default function CornerAction({ children }: { children: ReactNode }) {
 
     update();
     const footer = document.querySelector("footer");
+    // The footer moves when the content above it grows (a list that loads late), without
+    // the footer itself changing size, so the page container is watched too.
     const observer = footer ? new ResizeObserver(update) : null;
-    observer?.observe(footer as Element);
+    if (footer) {
+      observer?.observe(footer);
+      if (footer.parentElement) observer?.observe(footer.parentElement);
+    }
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
