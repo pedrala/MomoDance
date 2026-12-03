@@ -16,7 +16,7 @@ import {
 } from "@/lib/api";
 import type { Product, ProductInquiry, ProductReview } from "@/lib/types";
 
-type TabId = "info" | "reviews" | "related" | "inquiry";
+type TabId = "info" | "reviews" | "related" | "recommend" | "inquiry";
 
 type Props = {
   productId: number;
@@ -25,9 +25,11 @@ type Props = {
   description: string;
   fabric: string;
   related: Product[];
+  /** Whole catalog, so one product can be picked from the viewer's saved styles. */
+  catalog: Product[];
 };
 
-const TABS: TabId[] = ["info", "reviews", "related", "inquiry"];
+const TABS: TabId[] = ["info", "reviews", "related", "recommend", "inquiry"];
 
 const REVIEW_PHOTO_MAX = 3;
 const REVIEW_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -40,6 +42,7 @@ export default function ProductDetailTabs({
   description,
   fabric,
   related,
+  catalog,
 }: Props) {
   const t = useTranslations("products");
   const { user, loading: authLoading } = useAuth();
@@ -64,6 +67,7 @@ export default function ProductDetailTabs({
     info: null,
     reviews: null,
     related: null,
+    recommend: null,
     inquiry: null,
   });
 
@@ -142,8 +146,24 @@ export default function ProductDetailTabs({
     info: t("tabInfo"),
     reviews: t("tabReviews", { count: reviews.length }),
     related: t("tabRelated"),
+    recommend: t("tabRecommend"),
     inquiry: t("tabInquiry", { count: inquiries.length }),
   };
+
+  // One product that shares a saved style tag, preferring the closest match.
+  const recommendation = useMemo(() => {
+    const saved = user?.style_tags ?? [];
+    if (saved.length === 0) return null;
+    const mine = new Set(saved);
+    const ranked = catalog
+      .map((item) => ({
+        item,
+        score: (item.style_tags ?? []).filter((tag) => mine.has(tag)).length,
+      }))
+      .filter((entry) => entry.item.id !== productId && entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.item.id - b.item.id);
+    return ranked[0]?.item ?? null;
+  }, [catalog, productId, user?.style_tags]);
 
   useEffect(() => {
     let cancelled = false;
@@ -583,6 +603,39 @@ export default function ProductDetailTabs({
           </div>
         ) : (
           <p className="mt-6 text-sm text-studio-slate">{t("relatedEmpty")}</p>
+        )}
+      </section>
+
+      <section
+        id="product-recommend"
+        ref={(el) => {
+          sectionRefs.current.recommend = el;
+        }}
+        className="scroll-mt-36 border-b border-studio-lavender/40 py-12 md:py-16"
+      >
+        <h2 className="font-display text-xl font-bold text-studio-charcoal md:text-2xl">
+          {t("tabRecommend")}
+        </h2>
+        {authLoading ? null : !user ? (
+          <p className="mt-6 text-sm text-studio-slate">
+            {t("recommendLogin")}{" "}
+            <Link href="/login" className="font-semibold underline">
+              {t("loginLink")}
+            </Link>
+          </p>
+        ) : (user.style_tags ?? []).length === 0 ? (
+          <p className="mt-6 text-sm text-studio-slate">
+            {t("recommendNoTags")}{" "}
+            <Link href="/profile" className="font-semibold underline">
+              {t("recommendProfile")}
+            </Link>
+          </p>
+        ) : recommendation ? (
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 lg:grid-cols-3">
+            <ProductCard product={recommendation} />
+          </div>
+        ) : (
+          <p className="mt-6 text-sm text-studio-slate">{t("recommendEmpty")}</p>
         )}
       </section>
 

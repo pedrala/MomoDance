@@ -25,7 +25,13 @@
     "gallery": [
       "/products/street-denim-look.jpg"
     ],
-    "look_tag": "월수금 기본셋"
+    "look_tag": "월수금 기본셋",
+    "style_tags": [
+      "overfit",
+      "street",
+      "kpop",
+      "minimal"
+    ]
   },
   {
     "id": 7,
@@ -52,7 +58,13 @@
     "gallery": [
       "/products/studio-gray-set.jpg"
     ],
-    "look_tag": "월수금 기본셋"
+    "look_tag": "월수금 기본셋",
+    "style_tags": [
+      "overfit",
+      "kpop",
+      "minimal",
+      "sporty"
+    ]
   },
   {
     "id": 15,
@@ -79,7 +91,13 @@
     "gallery": [
       "/products/khaki-cargo-look.jpg"
     ],
-    "look_tag": "카고 스트릿"
+    "look_tag": "카고 스트릿",
+    "style_tags": [
+      "cargo",
+      "street",
+      "overfit",
+      "hiphop"
+    ]
   },
   {
     "id": 16,
@@ -106,7 +124,13 @@
     "gallery": [
       "/products/metallic-track-set.jpg"
     ],
-    "look_tag": "트랙 트레이닝"
+    "look_tag": "트랙 트레이닝",
+    "style_tags": [
+      "crop",
+      "sporty",
+      "y2k",
+      "hiphop"
+    ]
   },
   {
     "id": 17,
@@ -132,7 +156,14 @@
     "gallery": [
       "/products/black-cargo-street.jpg"
     ],
-    "look_tag": "카고 스트릿"
+    "look_tag": "카고 스트릿",
+    "style_tags": [
+      "cargo",
+      "street",
+      "allblack",
+      "crop",
+      "hiphop"
+    ]
   },
   {
     "id": 18,
@@ -159,7 +190,13 @@
     "gallery": [
       "/products/lavender-zip-short.jpg"
     ],
-    "look_tag": "라벤더 레이어"
+    "look_tag": "라벤더 레이어",
+    "style_tags": [
+      "lovely",
+      "girly",
+      "sporty",
+      "kpop"
+    ]
   },
   {
     "id": 19,
@@ -186,7 +223,13 @@
     "gallery": [
       "/products/lavender-longsleeve-wide.jpg"
     ],
-    "look_tag": "라벤더 레이어"
+    "look_tag": "라벤더 레이어",
+    "style_tags": [
+      "lovely",
+      "girly",
+      "kpop",
+      "y2k"
+    ]
   },
   {
     "id": 20,
@@ -213,7 +256,12 @@
     "gallery": [
       "/products/lavender-wide-pants.jpg"
     ],
-    "look_tag": "라벤더 레이어"
+    "look_tag": "라벤더 레이어",
+    "style_tags": [
+      "lovely",
+      "girly",
+      "kpop"
+    ]
   },
   {
     "id": 21,
@@ -240,7 +288,12 @@
     "gallery": [
       "/products/leopard-wide-pants.jpg"
     ],
-    "look_tag": "패턴 와이드"
+    "look_tag": "패턴 와이드",
+    "style_tags": [
+      "y2k",
+      "street",
+      "hiphop"
+    ]
   },
   {
     "id": 23,
@@ -267,7 +320,13 @@
     "gallery": [
       "/products/moonstar-training-set.jpg"
     ],
-    "look_tag": "트랙 트레이닝"
+    "look_tag": "트랙 트레이닝",
+    "style_tags": [
+      "sporty",
+      "kpop",
+      "y2k",
+      "hiphop"
+    ]
   },
   {
     "id": 24,
@@ -294,7 +353,12 @@
     "gallery": [
       "/products/slate-cargo-look.jpg"
     ],
-    "look_tag": "카고 스트릿"
+    "look_tag": "카고 스트릿",
+    "style_tags": [
+      "cargo",
+      "street",
+      "minimal"
+    ]
   },
   {
     "id": 25,
@@ -320,7 +384,13 @@
     "gallery": [
       "/products/a20-neon-racing-jacket.jpg"
     ],
-    "look_tag": "A20-NEON"
+    "look_tag": "A20-NEON",
+    "style_tags": [
+      "crop",
+      "y2k",
+      "sporty",
+      "street"
+    ]
   },
   {
     "id": 26,
@@ -328,8 +398,16 @@
     "name": "카키 그래픽 카고 룩",
     "category": "오버핏",
     "price": 47000,
-    "colors": ["카키", "베이지"],
-    "sizes": ["S", "M", "L", "XL"],
+    "colors": [
+      "카키",
+      "베이지"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
     "size_tip": "루즈 카고 — 평소 +1 사이즈",
     "size_up": true,
     "summary": "블랙 탱크와 맞춘 와이드 그래픽 카고",
@@ -340,7 +418,12 @@
       "/products/khaki-graphic-cargo-look.jpg",
       "/products/khaki-graphic-cargo-detail.jpg"
     ],
-    "look_tag": "카고 스트릿"
+    "look_tag": "카고 스트릿",
+    "style_tags": [
+      "cargo",
+      "street",
+      "hiphop"
+    ]
   },
   {
     "id": 27,
@@ -348,8 +431,15 @@
     "name": "카모 큐빅 와이드 팬츠",
     "category": "하의",
     "price": 47000,
-    "colors": ["카모"],
-    "sizes": ["S", "M", "L", "XL"],
+    "colors": [
+      "카모"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
     "size_tip": "사이즈표 기준 — 평소 사이즈",
     "size_up": false,
     "summary": "옆선 큐빅과 글리터 원단의 카모 와이드",
@@ -363,7 +453,13 @@
       "/products/camo-cubic-wide-detail.jpg",
       "/products/camo-cubic-wide-size.jpg"
     ],
-    "look_tag": "카모 트레이닝"
+    "look_tag": "카모 트레이닝",
+    "style_tags": [
+      "sporty",
+      "hiphop",
+      "y2k",
+      "street"
+    ]
   },
   {
     "id": 28,
@@ -371,8 +467,15 @@
     "name": "핑크 자수 와이드 카고",
     "category": "하의",
     "price": 39000,
-    "colors": ["블랙"],
-    "sizes": ["S", "M", "L", "XL"],
+    "colors": [
+      "블랙"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
     "size_tip": "사이즈표 기준 — 평소 사이즈",
     "size_up": false,
     "summary": "핑크 입체 자수와 사이드 포켓의 와이드 카고",
@@ -384,6 +487,12 @@
       "/products/pink-embroidery-cargo-detail.jpg",
       "/products/pink-embroidery-cargo-size.jpg"
     ],
-    "look_tag": "자수 카고"
+    "look_tag": "자수 카고",
+    "style_tags": [
+      "cargo",
+      "girly",
+      "lovely",
+      "kpop"
+    ]
   }
 ]

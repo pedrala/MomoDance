@@ -38,6 +38,8 @@ class Product(Base):
     image: Mapped[str] = mapped_column(String(500))
     gallery_json: Mapped[str] = mapped_column(Text, default="[]")
     look_tag: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # 스타일 태그 (콤마로 구분한 id, 예: "street,cargo"; style_tags.py 참고)
+    style_tags: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
 
 class User(Base):

@@ -61,6 +61,9 @@ def ensure_schema() -> None:
             conn.execute(
                 text("ALTER TABLE users ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
             )
+            conn.execute(
+                text("ALTER TABLE products ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
+            )
             return
         # SQLite path below
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
@@ -80,6 +83,10 @@ def ensure_schema() -> None:
         for name, col_type in alterations.items():
             if name not in columns:
                 conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {col_type}"))
+
+        product_rows = conn.execute(text("PRAGMA table_info(products)")).fetchall()
+        if product_rows and "style_tags" not in {row[1] for row in product_rows}:
+            conn.execute(text("ALTER TABLE products ADD COLUMN style_tags VARCHAR(255)"))
         conn.execute(
             text(
                 "UPDATE users SET auth_provider = 'email' "

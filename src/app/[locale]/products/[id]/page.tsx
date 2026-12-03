@@ -30,15 +30,22 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const categoryKey = product.category;
   let related: Product[] = [];
+  let catalog: Product[] = [];
   try {
-    const all = await getProducts(categoryKey);
-    related = all.filter((p) => p.id !== product.id).slice(0, 6);
+    const [inCategory, all] = await Promise.all([
+      getProducts(categoryKey),
+      getProducts(),
+    ]);
+    related = inCategory.filter((p) => p.id !== product.id).slice(0, 6);
+    catalog = all;
   } catch {
     related = [];
+    catalog = [];
   }
 
   const localized = localizeProduct(product, t);
   const relatedLocalized = related.map((p) => localizeProduct(p, t));
+  const catalogLocalized = catalog.map((p) => localizeProduct(p, t));
   const detailImages = localized.gallery.filter((src) => src !== localized.image);
 
   return (
@@ -112,6 +119,7 @@ export default async function ProductDetailPage({ params }: Props) {
             description={localized.description}
             fabric={localized.fabric}
             related={relatedLocalized}
+            catalog={catalogLocalized}
           />
         </div>
       </div>

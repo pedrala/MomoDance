@@ -367,13 +367,21 @@ PRODUCTS: list[dict[str, Any]] = [
 ]
 
 
+def _with_styles(product: dict[str, Any]) -> dict[str, Any]:
+    from data.product_styles import styles_for
+
+    return {**product, "style_tags": styles_for(product["id"])}
+
+
 def get_all() -> list[dict[str, Any]]:
-    return PRODUCTS
+    return [_with_styles(product) for product in PRODUCTS]
 
 
 def get_by_id(product_id: int) -> dict[str, Any] | None:
-    return next((p for p in PRODUCTS if p["id"] == product_id), None)
+    product = next((p for p in PRODUCTS if p["id"] == product_id), None)
+    return _with_styles(product) if product else None
 
 
 def get_by_slug(slug: str) -> dict[str, Any] | None:
-    return next((p for p in PRODUCTS if p["slug"] == slug), None)
+    product = next((p for p in PRODUCTS if p["slug"] == slug), None)
+    return _with_styles(product) if product else None

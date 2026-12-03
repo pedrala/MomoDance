@@ -6,8 +6,10 @@ import json
 
 from sqlalchemy.orm import Session
 
+from data.product_styles import styles_for
 from data.products import PRODUCTS
 from models import Product
+from style_tags import parse_style_tags, serialize_style_tags
 
 
 def product_to_dict(row: Product) -> dict:
@@ -27,6 +29,7 @@ def product_to_dict(row: Product) -> dict:
         "image": row.image,
         "gallery": json.loads(row.gallery_json or "[]"),
         "look_tag": row.look_tag,
+        "style_tags": parse_style_tags(row.style_tags),
     }
 
 
@@ -49,6 +52,7 @@ def seed_products(db: Session) -> int:
             "image": item["image"],
             "gallery_json": json.dumps(item.get("gallery") or [], ensure_ascii=False),
             "look_tag": item.get("look_tag"),
+            "style_tags": serialize_style_tags(styles_for(item["id"])),
         }
         if row is None:
             db.add(Product(id=item["id"], **payload))

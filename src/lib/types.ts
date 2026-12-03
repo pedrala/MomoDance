@@ -14,6 +14,8 @@ export type Product = {
   image: string;
   gallery: string[];
   look_tag: string | null;
+  /** Style tag ids this product fits (see src/lib/styleTags.ts). */
+  style_tags?: string[];
 };
 
 export type UserPhoto = {
