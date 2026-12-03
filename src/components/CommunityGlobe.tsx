@@ -30,6 +30,8 @@ const PAD = 80;
 // view for visitors whose location cannot be detected; everyone else starts facing home.
 const INITIAL_ROTATION: [number, number] = [42, -36];
 const SPIN_MS = 1100;
+const MIN_SCALE = 1;
+const MAX_SCALE = 4;
 
 type Rotation = [number, number];
 
@@ -57,6 +59,10 @@ export default function CommunityGlobe({ stats }: Props) {
   const router = useRouter();
   const uid = useId().replace(/:/g, "");
   const [rotation, setRotation] = useState<Rotation>(INITIAL_ROTATION);
+  // 1 is the whole globe; pinch or the +/- buttons zoom toward the city under the pointer.
+  const [scale, setScale] = useState(1);
+  const scaleRef = useRef(1);
+  scaleRef.current = scale;
   // Where "reset" returns to: the visitor's own region once it is detected.
   const [home, setHome] = useState<Rotation>(INITIAL_ROTATION);
   const rotationRef = useRef<Rotation>(INITIAL_ROTATION);
@@ -71,6 +77,11 @@ export default function CommunityGlobe({ stats }: Props) {
     active: boolean;
   } | null>(null);
   const dragged = useRef(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const pinch = useRef<{ distance: number; scale: number } | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  // The wheel listener is attached once, so it reads the latest zoom through this ref.
+  const zoomByRef = useRef<(factor: number, anchor?: { x: number; y: number }) => void>(() => {});
 
   const stopSpin = useCallback(() => {
     if (spin.current !== null) cancelAnimationFrame(spin.current);
@@ -113,7 +124,7 @@ export default function CommunityGlobe({ stats }: Props) {
   }, [spinTo, stopSpin]);
 
   const projection = geoOrthographic()
-    .scale(RADIUS)
+    .scale(RADIUS * scale)
     .translate([CENTER, CENTER])
     .rotate([rotation[0], rotation[1]])
     .clipAngle(90);
@@ -132,9 +143,52 @@ export default function CommunityGlobe({ stats }: Props) {
     router.push(`/community/${slug}`);
   }
 
+  // Zoom toward a point given in SVG viewBox coordinates, so that point stays put.
+  function zoomBy(factor: number, anchor?: { x: number; y: number }) {
+    const current = scaleRef.current;
+    const next = clamp(current * factor, MIN_SCALE, MAX_SCALE);
+    if (next === current) return;
+    const [lambda, phi] = rotationRef.current;
+    const ax = anchor?.x ?? CENTER;
+    const ay = anchor?.y ?? CENTER;
+    const before = projection.invert?.([ax, ay]);
+    const zoomed = geoOrthographic()
+      .scale(RADIUS * next)
+      .translate([CENTER, CENTER])
+      .rotate([lambda, phi])
+      .clipAngle(90);
+    const after = before ? zoomed.invert?.([ax, ay]) : null;
+    if (before && after) {
+      // Rotating by the difference puts the same place back under the fingers.
+      setRotation([
+        lambda + (after[0] - before[0]),
+        clamp(phi - (after[1] - before[1]), -80, 80),
+      ]);
+    }
+    setScale(next);
+  }
+  zoomByRef.current = zoomBy;
+
+  function viewPoint(e: { clientX: number; clientY: number }) {
+    const svg = svgRef.current;
+    if (!svg) return { x: CENTER, y: CENTER };
+    const rect = svg.getBoundingClientRect();
+    const k = (SIZE + PAD * 2) / rect.width;
+    return { x: (e.clientX - rect.left) * k - PAD, y: (e.clientY - rect.top) * k };
+  }
+
   function onPointerDown(e: React.PointerEvent<SVGSVGElement>) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     stopSpin();
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      // A second finger starts a pinch; the drag ends so it cannot fight the zoom.
+      const [a, b] = Array.from(pointers.current.values());
+      pinch.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), scale: scaleRef.current };
+      drag.current = null;
+      dragged.current = true;
+      return;
+    }
     dragged.current = false;
     drag.current = {
       x: e.clientX,
@@ -147,6 +201,19 @@ export default function CommunityGlobe({ stats }: Props) {
   }
 
   function onPointerMove(e: React.PointerEvent<SVGSVGElement>) {
+    if (pointers.current.has(e.pointerId)) {
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    const pinching = pinch.current;
+    if (pinching && pointers.current.size >= 2) {
+      const [a, b] = Array.from(pointers.current.values());
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinching.distance > 0) {
+        const target = clamp((pinching.scale * distance) / pinching.distance, MIN_SCALE, MAX_SCALE);
+        zoomBy(target / scaleRef.current, viewPoint({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }));
+      }
+      return;
+    }
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.x;
@@ -169,8 +236,23 @@ export default function CommunityGlobe({ stats }: Props) {
   }
 
   function endDrag(e: React.PointerEvent<SVGSVGElement>) {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
     if (drag.current?.pointerId === e.pointerId) drag.current = null;
   }
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    // A plain React onWheel listener is passive, so it cannot stop the page from scrolling.
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      stopSpin();
+      zoomByRef.current(Math.exp(-e.deltaY * 0.0015), viewPoint(e));
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, [stopSpin]);
 
   return (
     <div className="mx-auto w-full max-w-[40rem]">
@@ -178,7 +260,8 @@ export default function CommunityGlobe({ stats }: Props) {
         viewBox={`${-PAD} 0 ${SIZE + PAD * 2} ${SIZE}`}
         role="group"
         aria-label={t("globeLabel")}
-        className="h-auto w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        ref={svgRef}
+        className="h-auto w-full cursor-grab touch-none select-none active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -298,13 +381,33 @@ export default function CommunityGlobe({ stats }: Props) {
 
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-white/55">
         <p>{t("globeHint")}</p>
-        <button
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            aria-label={t("globeZoomOut")}
+            disabled={scale <= MIN_SCALE}
+            onClick={() => zoomBy(1 / 1.6, { x: CENTER, y: CENTER })}
+            className="rounded-md border border-white/20 px-2.5 py-1.5 text-base font-medium leading-none text-white/80 transition hover:border-white/40 hover:text-white disabled:opacity-40"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label={t("globeZoomIn")}
+            disabled={scale >= MAX_SCALE}
+            onClick={() => zoomBy(1.6, { x: CENTER, y: CENTER })}
+            className="rounded-md border border-white/20 px-2.5 py-1.5 text-base font-medium leading-none text-white/80 transition hover:border-white/40 hover:text-white disabled:opacity-40"
+          >
+            +
+          </button>
+          <button
           type="button"
           onClick={() => spinTo(home)}
           className="shrink-0 rounded-md border border-white/20 px-2.5 py-1.5 font-medium text-white/80 transition hover:border-white/40 hover:text-white"
         >
           {t("globeReset")}
         </button>
+        </div>
       </div>
     </div>
   );
