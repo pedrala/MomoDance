@@ -13,7 +13,6 @@ IMG_LAV_ZIP = "/products/lavender-zip-short.jpg"
 IMG_LAV_LS = "/products/lavender-longsleeve-wide.jpg"
 IMG_LAV_WIDE = "/products/lavender-wide-pants.jpg"
 IMG_LEOPARD = "/products/leopard-wide-pants.jpg"
-IMG_CAMO = "/products/camo-wide-pants.jpg"
 IMG_MOONSTAR = "/products/moonstar-training-set.jpg"
 IMG_SLATE_CARGO = "/products/slate-cargo-look.jpg"
 IMG_A20_NEON = "/products/a20-neon-racing-jacket.jpg"
@@ -223,28 +222,6 @@ PRODUCTS: list[dict[str, Any]] = [
         "fabric": "폴리에스터 · 면 혼방",
         "image": IMG_LEOPARD,
         "gallery": [IMG_LEOPARD],
-        "look_tag": "패턴 와이드",
-    },
-    {
-        "id": 22,
-        "slug": "camo-wide-pants",
-        "name": "카모 와이드 팬츠",
-        "category": "하의",
-        "price": 47000,
-        "colors": ["카모", "올리브"],
-        "sizes": ["S", "M", "L", "XL"],
-        "size_tip": "와이드 — 평소 +1 사이즈",
-        "size_up": True,
-        "summary": "우드랜드 카모의 오버사이즈 팬츠",
-        "description": (
-            "클래식 우드랜드 카모의 와이드 팬츠예요. "
-            "긴 드로스트링과 밑단 그래픽이 스트릿 무드를 살리고, "
-            "여유 실루엣이라 스텝·턴이 편해요. "
-            "크롭 니트나 볼레로와 매치하면 연습실 포인트 코디가 됩니다."
-        ),
-        "fabric": "면 · 폴리에스터",
-        "image": IMG_CAMO,
-        "gallery": [IMG_CAMO],
         "look_tag": "패턴 와이드",
     },
     {
