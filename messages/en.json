@@ -741,6 +741,8 @@
     "regionAsia": "Asia",
     "regionOceania": "Oceania",
     "groupCount": "{count, plural, =1 {1 group} other {# groups}}",
+    "groupSummaryTitle": "Open groups",
+    "groupSummaryTotal": "{count, plural, =1 {1 group in total} other {# groups in total}}",
     "memberCount": "{count, plural, =1 {1 member} other {# members}}",
     "cities": {
       "newyork": "New York",

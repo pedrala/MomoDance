@@ -741,6 +741,8 @@
     "regionAsia": "アジア",
     "regionOceania": "オセアニア",
     "groupCount": "グループ{count}件",
+    "groupSummaryTitle": "開設中のグループ",
+    "groupSummaryTotal": "合計{count}件",
     "memberCount": "参加{count}人",
     "cities": {
       "newyork": "ニューヨーク",

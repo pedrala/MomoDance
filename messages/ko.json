@@ -741,6 +741,8 @@
     "regionAsia": "아시아",
     "regionOceania": "오세아니아",
     "groupCount": "모임 {count}개",
+    "groupSummaryTitle": "개설된 모임",
+    "groupSummaryTotal": "총 {count}개",
     "memberCount": "참가 {count}명",
     "cities": {
       "newyork": "뉴욕",

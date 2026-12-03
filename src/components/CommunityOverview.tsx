@@ -25,6 +25,7 @@ type Section = { key: string; label: string; cities: CityEntry[] };
 export default function CommunityOverview() {
   const t = useTranslations("community");
   const [rows, setRows] = useState<CommunityCityStat[]>([]);
+  const [countsReady, setCountsReady] = useState(false);
   const [viewer, setViewer] = useState<ViewerCity | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<{ slug: string; name: string; onMap: boolean } | null>(null);
@@ -37,7 +38,10 @@ export default function CommunityOverview() {
     let cancelled = false;
     getCommunityCities()
       .then((data) => {
-        if (!cancelled) setRows(data);
+        if (!cancelled) {
+          setRows(data);
+          setCountsReady(true);
+        }
       })
       // The globe and list still work without counts.
       .catch(() => {});
@@ -94,6 +98,16 @@ export default function CommunityOverview() {
   }, [rows, t]);
 
   const continents = useMemo(() => sections.map((section) => section.label), [sections]);
+
+  const openedGroups = useMemo(() => {
+    const cities = sections.flatMap((section) =>
+      section.cities.flatMap((city) => {
+        const count = stats[city.slug]?.groupCount ?? 0;
+        return count > 0 ? [{ slug: city.slug, name: city.name, count }] : [];
+      }),
+    );
+    return { cities, total: cities.reduce((sum, city) => sum + city.count, 0) };
+  }, [sections, stats]);
 
   // Built-in cities always exist. A timezone city that is not on the globe counts only
   // when a member has added a city with the same name.
@@ -208,6 +222,31 @@ export default function CommunityOverview() {
               </div>
             ))}
           </div>
+          {countsReady && (
+            <div className="mt-14 border-t border-studio-lavender/70 pt-8">
+              <h2 className="text-lg font-bold text-studio-charcoal md:text-xl">
+                {t("groupSummaryTitle")}
+              </h2>
+              {openedGroups.cities.length > 0 && (
+                <ul className="mt-4 divide-y divide-studio-lavender/50 border-y border-studio-lavender/50">
+                  {openedGroups.cities.map((city) => (
+                    <li
+                      key={city.slug}
+                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                    >
+                      <span className="font-medium text-studio-charcoal">{city.name}</span>
+                      <span className="shrink-0 text-studio-slate">
+                        {t("groupCount", { count: city.count })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-4 text-base font-bold text-studio-charcoal">
+                {t("groupSummaryTotal", { count: openedGroups.total })}
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
