@@ -357,6 +357,25 @@
     "openGuide": "Size Guide",
     "closeGuide": "닫기"
   },
+  "styleTags": {
+    "title": "내 스타일",
+    "optional": "선택",
+    "hint": "좋아하는 스타일을 태그로 골라 저장해 두세요. 여러 개 선택할 수 있어요.",
+    "tags": {
+      "overfit": "오버핏",
+      "street": "스트릿",
+      "hiphop": "힙합",
+      "kpop": "K팝",
+      "girly": "걸리시",
+      "cargo": "카고",
+      "crop": "크롭",
+      "allblack": "올블랙",
+      "lovely": "러블리",
+      "sporty": "스포티",
+      "y2k": "Y2K",
+      "minimal": "미니멀"
+    }
+  },
   "auth": {
     "loginTitle": "로그인",
     "signupTitle": "회원가입",

@@ -51,6 +51,8 @@ class User(Base):
     provider_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     # 평소 옷 사이즈 (댄스 여유핏 추천의 기준)
     usual_size: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    # 스타일 태그 (콤마로 구분한 id, 예: "street,hiphop"; style_tags.py 참고)
+    style_tags: Mapped[str | None] = mapped_column(String(255), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
     address: Mapped[str | None] = mapped_column(String(255), nullable=True)
     address_detail: Mapped[str | None] = mapped_column(String(255), nullable=True)

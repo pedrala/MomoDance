@@ -123,6 +123,7 @@ export function signup(input: {
   name: string;
   password: string;
   usual_size?: string | null;
+  style_tags?: string[];
 }): Promise<AuthResponse> {
   return apiFetch<AuthResponse>("/api/auth/signup", {
     method: "POST",
@@ -214,6 +215,7 @@ export function getMe(): Promise<User> {
 
 export function updateMe(input: {
   usual_size?: string | null;
+  style_tags?: string[];
   name?: string;
   phone?: string | null;
   address?: string | null;

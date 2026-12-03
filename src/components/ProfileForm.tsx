@@ -8,6 +8,7 @@ import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 import AddressSearchFields from "@/components/AddressSearchFields";
 import ProfilePhotos from "@/components/ProfilePhotos";
+import StyleTagPicker from "@/components/StyleTagPicker";
 
 export default function ProfileForm() {
   const t = useTranslations("profile");
@@ -15,6 +16,7 @@ export default function ProfileForm() {
   const { user, loading, updateProfile, logout } = useAuth();
   const [name, setName] = useState("");
   const [usualSize, setUsualSize] = useState("");
+  const [styleTags, setStyleTags] = useState<string[]>([]);
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [addressDetail, setAddressDetail] = useState("");
@@ -34,6 +36,7 @@ export default function ProfileForm() {
     }
     setName(user.name);
     setUsualSize(user.usual_size ?? "");
+    setStyleTags(user.style_tags ?? []);
     setPhone(formatPhoneInput(user.phone ?? ""));
     setAddress(user.address ?? "");
     setAddressDetail(user.address_detail ?? "");
@@ -96,6 +99,7 @@ export default function ProfileForm() {
       await updateProfile({
         name: trimmed,
         usual_size: usualSize || null,
+        style_tags: styleTags,
         phone: phone.trim() || null,
         address: address.trim() || null,
         address_detail: addressDetail.trim() || null,
@@ -213,6 +217,8 @@ export default function ProfileForm() {
             ))}
           </div>
         </div>
+
+        <StyleTagPicker value={styleTags} onChange={setStyleTags} onTouch={markDirty} />
 
         <div className="space-y-4 border-t border-studio-lavender/50 pt-5">
           <div>

@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getAuthProviders } from "@/lib/api";
 import type { AuthProvider } from "@/lib/types";
 import PasswordField from "@/components/PasswordField";
+import StyleTagPicker from "@/components/StyleTagPicker";
 
 type Mode = "login" | "signup";
 
@@ -24,6 +25,7 @@ export default function AuthForm({ mode }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [styleTags, setStyleTags] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [socialBusy, setSocialBusy] = useState<string | null>(null);
@@ -69,6 +71,7 @@ export default function AuthForm({ mode }: Props) {
           name,
           email,
           password,
+          style_tags: styleTags,
         });
       } else {
         await login(email, password);
@@ -163,6 +166,8 @@ export default function AuthForm({ mode }: Props) {
           showLabel={t("showPassword")}
           hideLabel={t("hidePassword")}
         />
+
+        {isSignup && <StyleTagPicker value={styleTags} onChange={setStyleTags} />}
 
         {error && (
           <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm text-studio-charcoal">

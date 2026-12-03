@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from models import User, UserPhoto
 from paths import DATA_DIR
 from schemas import UserOut, UserPhotoOut
+from style_tags import parse_style_tags
 
 UPLOAD_ROOT = DATA_DIR / "uploads" / "photos"
 MAX_PHOTOS = 3
@@ -46,6 +47,7 @@ def user_to_out(user: User) -> UserOut:
         name=user.name,
         auth_provider=user.auth_provider or "email",
         usual_size=user.usual_size,
+        style_tags=parse_style_tags(user.style_tags),
         phone=user.phone,
         address=user.address,
         address_detail=user.address_detail,

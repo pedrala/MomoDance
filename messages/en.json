@@ -357,6 +357,25 @@
     "openGuide": "Size Guide",
     "closeGuide": "Close"
   },
+  "styleTags": {
+    "title": "My style",
+    "optional": "Optional",
+    "hint": "Pick tags for the styles you like and save them. You can choose several.",
+    "tags": {
+      "overfit": "Oversized",
+      "street": "Street",
+      "hiphop": "Hip-hop",
+      "kpop": "K-pop",
+      "girly": "Girly",
+      "cargo": "Cargo",
+      "crop": "Crop",
+      "allblack": "All black",
+      "lovely": "Lovely",
+      "sporty": "Sporty",
+      "y2k": "Y2K",
+      "minimal": "Minimal"
+    }
+  },
   "auth": {
     "loginTitle": "Log in",
     "signupTitle": "Sign up",

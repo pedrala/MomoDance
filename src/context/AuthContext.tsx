@@ -42,6 +42,7 @@ type SignupInput = {
   email: string;
   password: string;
   usual_size?: string | null;
+  style_tags?: string[];
 };
 
 type AuthContextValue = {
@@ -69,6 +70,7 @@ type AuthContextValue = {
   updateProfile: (input: {
     name?: string;
     usual_size?: string | null;
+    style_tags?: string[];
     phone?: string | null;
     address?: string | null;
     address_detail?: string | null;
@@ -234,6 +236,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (input: {
       name?: string;
       usual_size?: string | null;
+      style_tags?: string[];
       phone?: string | null;
       address?: string | null;
       address_detail?: string | null;

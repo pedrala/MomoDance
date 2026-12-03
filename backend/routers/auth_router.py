@@ -17,6 +17,7 @@ from database import get_db
 from models import User
 import oauth
 from photos import delete_user_photo, save_user_photo, set_profile_photo, user_to_out
+from style_tags import serialize_style_tags
 from schemas import (
     AuthProviderOut,
     ChangePasswordRequest,
@@ -120,6 +121,7 @@ def signup(body: SignupRequest, db: Session = Depends(get_db)) -> TokenResponse:
         auth_provider="email",
         provider_id=None,
         usual_size=body.usual_size,
+        style_tags=serialize_style_tags(body.style_tags),
     )
     db.add(user)
     db.commit()
@@ -407,6 +409,9 @@ def update_me(
     ):
         if field in data:
             setattr(user, field, data[field])
+    # An empty list clears the tags; leaving the field out keeps them as they are.
+    if data.get("style_tags") is not None:
+        user.style_tags = serialize_style_tags(data["style_tags"])
     db.commit()
     db.refresh(user)
     return user_to_out(user)

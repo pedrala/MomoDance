@@ -58,12 +58,16 @@ def ensure_schema() -> None:
                         f"ADD COLUMN IF NOT EXISTS {name} {col_type}"
                     )
                 )
+            conn.execute(
+                text("ALTER TABLE users ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
+            )
             return
         # SQLite path below
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
         columns = {row[1] for row in rows}
         alterations = {
             "usual_size": "VARCHAR(10)",
+            "style_tags": "VARCHAR(255)",
             "phone": "VARCHAR(30)",
             "address": "VARCHAR(255)",
             "address_detail": "VARCHAR(255)",

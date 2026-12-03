@@ -357,6 +357,25 @@
     "openGuide": "Size Guide",
     "closeGuide": "閉じる"
   },
+  "styleTags": {
+    "title": "マイスタイル",
+    "optional": "任意",
+    "hint": "好きなスタイルをタグで選んで保存できます。複数選択できます。",
+    "tags": {
+      "overfit": "オーバーフィット",
+      "street": "ストリート",
+      "hiphop": "ヒップホップ",
+      "kpop": "K-POP",
+      "girly": "ガーリー",
+      "cargo": "カーゴ",
+      "crop": "クロップ",
+      "allblack": "オールブラック",
+      "lovely": "ラブリー",
+      "sporty": "スポーティ",
+      "y2k": "Y2K",
+      "minimal": "ミニマル"
+    }
+  },
   "auth": {
     "loginTitle": "ログイン",
     "signupTitle": "会員登録",

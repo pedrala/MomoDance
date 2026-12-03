@@ -39,6 +39,8 @@ export type User = {
   name: string;
   auth_provider?: string;
   usual_size: string | null;
+  /** Style tag ids the member saved (see src/lib/styleTags.ts) */
+  style_tags?: string[];
   phone: string | null;
   address: string | null;
   address_detail: string | null;

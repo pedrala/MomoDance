@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from data.community import cutoff_date
 
 from size_utils import ALLOWED_SIZES, normalize_usual_size
+from style_tags import normalize_style_tags
 
 
 class SignupRequest(BaseModel):
@@ -12,6 +13,7 @@ class SignupRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=6, max_length=128)
     usual_size: str | None = None
+    style_tags: list[str] = Field(default_factory=list, max_length=20)
 
     @field_validator("usual_size")
     @classmethod
@@ -20,6 +22,11 @@ class SignupRequest(BaseModel):
             return normalize_usual_size(value)
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
+
+    @field_validator("style_tags")
+    @classmethod
+    def validate_style_tags(cls, value: list[str]) -> list[str]:
+        return normalize_style_tags(value)
 
 
 class LoginRequest(BaseModel):
@@ -82,6 +89,7 @@ class UserOut(BaseModel):
     name: str
     auth_provider: str = "email"
     usual_size: str | None = None
+    style_tags: list[str] = []
     phone: str | None = None
     address: str | None = None
     address_detail: str | None = None
@@ -108,6 +116,7 @@ class AuthProviderOut(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     usual_size: str | None = None
+    style_tags: list[str] | None = Field(default=None, max_length=20)
     name: str | None = Field(default=None, min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=30)
     address: str | None = Field(default=None, max_length=255)
@@ -122,6 +131,11 @@ class UserProfileUpdate(BaseModel):
             return normalize_usual_size(value)
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
+
+    @field_validator("style_tags")
+    @classmethod
+    def validate_style_tags(cls, value: list[str] | None) -> list[str] | None:
+        return None if value is None else normalize_style_tags(value)
 
     @field_validator("phone", "address", "address_detail", "card_number", "card_expiry")
     @classmethod
