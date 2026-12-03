@@ -16,7 +16,13 @@ from auth import (
 from database import get_db
 from models import User
 import oauth
-from photos import delete_user_photo, save_user_photo, set_profile_photo, user_to_out
+from photos import (
+    apply_kakao_profile,
+    delete_user_photo,
+    save_user_photo,
+    set_profile_photo,
+    user_to_out,
+)
 from style_tags import serialize_style_tags
 from schemas import (
     AuthProviderOut,
@@ -68,7 +74,7 @@ def _upsert_oauth_user(db: Session, identity: oauth.OAuthIdentity) -> User:
                 user.email = identity.email
         db.commit()
         db.refresh(user)
-        return user
+        return _with_kakao_profile(db, user, identity)
 
     by_email = db.query(User).filter(User.email == identity.email.lower()).first()
     if by_email:
@@ -79,7 +85,7 @@ def _upsert_oauth_user(db: Session, identity: oauth.OAuthIdentity) -> User:
             by_email.name = identity.name[:100]
         db.commit()
         db.refresh(by_email)
-        return by_email
+        return _with_kakao_profile(db, by_email, identity)
 
     user = User(
         email=identity.email.lower(),
@@ -91,6 +97,12 @@ def _upsert_oauth_user(db: Session, identity: oauth.OAuthIdentity) -> User:
     db.add(user)
     db.commit()
     db.refresh(user)
+    return _with_kakao_profile(db, user, identity)
+
+
+def _with_kakao_profile(db: Session, user: User, identity: oauth.OAuthIdentity) -> User:
+    if identity.provider == "kakao" and identity.picture_url:
+        return apply_kakao_profile(db, user, identity.picture_url)
     return user
 
 

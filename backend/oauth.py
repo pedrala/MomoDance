@@ -26,6 +26,7 @@ class OAuthIdentity:
     provider_id: str
     email: str
     name: str
+    picture_url: str | None = None
 
 
 def _env(*keys: str) -> str | None:
@@ -157,6 +158,8 @@ def authorization_url(provider: str, state: str) -> str:
             "redirect_uri": redirect_uri,
             "response_type": "code",
             "state": state,
+            # Nickname and profile photo, so the site can use the Kakao picture.
+            "scope": "profile_nickname,profile_image",
         }
         return f"https://kauth.kakao.com/oauth/authorize?{urlencode(params)}"
 
@@ -266,7 +269,14 @@ def _exchange_kakao(code: str, redirect_uri: str) -> OAuthIdentity:
     name = str(profile.get("nickname") or "카카오 사용자")
     if not provider_id:
         raise RuntimeError("Kakao user id missing")
-    return OAuthIdentity("kakao", provider_id, email, name)
+    picture = (
+        profile.get("profile_image_url")
+        or profile.get("thumbnail_image_url")
+        or (info.get("properties") or {}).get("profile_image")
+        or (info.get("properties") or {}).get("thumbnail_image")
+    )
+    picture_url = str(picture).strip() if picture else None
+    return OAuthIdentity("kakao", provider_id, email, name, picture_url or None)
 
 
 def _exchange_apple(code: str, redirect_uri: str) -> OAuthIdentity:

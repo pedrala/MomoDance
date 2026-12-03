@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from pathlib import Path
+from urllib.parse import urlparse
 
+import httpx
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
@@ -29,6 +32,14 @@ def ensure_upload_dir() -> None:
 
 def photo_public_url(filename: str) -> str:
     return f"/uploads/photos/{filename}"
+
+
+def is_kakao_profile_filename(filename: str) -> bool:
+    """The picture copied from Kakao. It is the site profile, not a try-on photo."""
+    return filename.startswith("kakao_")
+
+
+logger = logging.getLogger(__name__)
 
 
 # Background colors for the default profile avatar (shown when no photo is uploaded).
@@ -57,8 +68,10 @@ def user_to_out(user: User) -> UserOut:
             is_profile=user.profile_photo_id == photo.id,
         )
         for photo in (user.photos or [])
+        if not is_kakao_profile_filename(photo.filename)
     ]
-    profile_url = next((p.url for p in photos if p.is_profile), None)
+    profile = next((p for p in (user.photos or []) if p.id == user.profile_photo_id), None)
+    profile_url = photo_public_url(profile.filename) if profile else None
     return UserOut(
         id=user.id,
         email=user.email,
@@ -79,7 +92,11 @@ def user_to_out(user: User) -> UserOut:
 
 
 async def save_user_photo(db: Session, user: User, file: UploadFile) -> User:
-    count = db.query(UserPhoto).filter(UserPhoto.user_id == user.id).count()
+    count = (
+        db.query(UserPhoto)
+        .filter(UserPhoto.user_id == user.id, ~UserPhoto.filename.like("kakao_%"))
+        .count()
+    )
     if count >= MAX_PHOTOS:
         raise HTTPException(
             status_code=400,
@@ -173,4 +190,75 @@ def set_profile_photo(db: Session, user: User, photo_id: int) -> User:
     user.profile_photo_id = photo.id
     db.commit()
     db.refresh(user)
+    return user
+
+
+def _image_ext(data: bytes, content_type: str) -> str | None:
+    kind = content_type.split(";")[0].strip().lower()
+    if kind in ALLOWED_CONTENT:
+        return ALLOWED_CONTENT[kind]
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
+def _allowed_kakao_image_url(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return host == "kakaocdn.net" or host.endswith(".kakaocdn.net") or host.endswith(".kakao.com")
+
+
+def apply_kakao_profile(db: Session, user: User, image_url: str) -> User:
+    """Copy the Kakao profile image and use it as this member's site profile.
+
+    Replaces the previously copied Kakao image instead of adding another photo.
+    A download problem leaves the account as it was so login still succeeds.
+    """
+    if not _allowed_kakao_image_url(image_url):
+        logger.warning("Rejected Kakao profile image host for user %s", user.id)
+        return user
+    try:
+        with httpx.Client(timeout=10, follow_redirects=True) as client:
+            response = client.get(image_url)
+            response.raise_for_status()
+            final_url = str(response.url)
+            data = response.content
+            content_type = response.headers.get("content-type", "")
+    except Exception:
+        logger.warning("Kakao profile image download failed for user %s", user.id, exc_info=True)
+        return user
+    if not _allowed_kakao_image_url(final_url):
+        logger.warning("Rejected redirected Kakao profile image for user %s", user.id)
+        return user
+    ext = _image_ext(data, content_type)
+    if not ext or not data or len(data) > MAX_BYTES:
+        logger.warning("Kakao profile image was empty or not a supported image")
+        return user
+
+    ensure_upload_dir()
+    existing = (
+        db.query(UserPhoto)
+        .filter(UserPhoto.user_id == user.id, UserPhoto.filename.like("kakao_%"))
+        .order_by(UserPhoto.id.asc())
+        .first()
+    )
+    filename = f"kakao_{user.id}_{uuid.uuid4().hex}{ext}"
+    (UPLOAD_ROOT / filename).write_bytes(data)
+    if existing:
+        old_path = UPLOAD_ROOT / existing.filename
+        if old_path.is_file() and old_path.name != filename:
+            old_path.unlink()
+        existing.filename = filename
+        photo = existing
+    else:
+        photo = UserPhoto(user_id=user.id, filename=filename)
+        db.add(photo)
+        db.flush()
+    user.profile_photo_id = photo.id
+    db.commit()
+    db.refresh(user)
+    db.expire(user, ["photos"])
     return user
