@@ -13,6 +13,7 @@ import {
 } from "@/lib/api";
 import { findCommunityCity, formatEventDate } from "@/lib/communityCities";
 import type { CommunityGroupDetail } from "@/lib/types";
+import Avatar from "./Avatar";
 import GroupBoard from "./GroupBoard";
 import GroupChat from "./GroupChat";
 import GroupPhotos from "./GroupPhotos";
@@ -351,8 +352,9 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                   {group.members.map((member, index) => (
                     <li
                       key={`${member.name}-${index}`}
-                      className="flex items-center gap-2 py-2.5 text-sm text-studio-charcoal"
+                      className="flex items-center gap-2.5 py-2.5 text-sm text-studio-charcoal"
                     >
+                      <Avatar user={member} size={40} />
                       <span className={member.is_me ? "font-semibold" : undefined}>{member.name}</span>
                       {member.is_me && (
                         <span className="rounded-full bg-pink-soft/70 px-2 py-0.5 text-xs font-semibold">

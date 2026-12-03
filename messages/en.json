@@ -443,7 +443,7 @@
     "sub": "Save size, shipping, and card details to autofill your next purchase.",
     "loading": "Loading profile…",
     "photosTitle": "My photos (for virtual try-on)",
-    "photosHint": "Upload up to 3 photos. Select one to use as your profile picture.",
+    "photosHint": "Upload up to 3 photos. Select one to use as your round profile picture. Without a photo, a colored avatar with your name is shown.",
     "uploadPhoto": "Upload photo ({remaining} left)",
     "photoLimit": "You've uploaded 3 photos",
     "photoBusy": "Working…",

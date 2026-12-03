@@ -98,6 +98,7 @@ class UserOut(BaseModel):
     photos: list[UserPhotoOut] = []
     profile_photo_url: str | None = None
     profile_photo_id: int | None = None
+    avatar_color: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -533,6 +534,8 @@ class CommunityMemberOut(BaseModel):
     name: str
     is_host: bool
     is_me: bool
+    profile_photo_url: str | None = None
+    avatar_color: str | None = None
 
 
 class CommunityGroupDetailOut(CommunityGroupSummaryOut):
@@ -565,6 +568,8 @@ class CommunityChatMessageOut(BaseModel):
     body: str
     created_at: str
     is_mine: bool
+    profile_photo_url: str | None = None
+    avatar_color: str | None = None
 
 
 class CommunityChatOut(BaseModel):

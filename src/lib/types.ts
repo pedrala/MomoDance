@@ -49,6 +49,8 @@ export type User = {
   photos?: UserPhoto[];
   profile_photo_url?: string | null;
   profile_photo_id?: number | null;
+  /** Background color of the default avatar (used when there is no profile photo) */
+  avatar_color?: string | null;
 };
 
 export type AuthProvider = {
@@ -278,6 +280,14 @@ export type CommunityGroupSummary = {
   is_past: boolean;
 };
 
+export type CommunityMember = {
+  name: string;
+  is_host: boolean;
+  is_me: boolean;
+  profile_photo_url?: string | null;
+  avatar_color?: string | null;
+};
+
 export type CommunityGroupDetail = CommunityGroupSummary & {
   /** Link to the music video the image was taken from */
   video_url: string | null;
@@ -287,7 +297,7 @@ export type CommunityGroupDetail = CommunityGroupSummary & {
   tutorial_video_title: string | null;
   tutorial_video_url: string | null;
   body: string;
-  members: { name: string; is_host: boolean; is_me: boolean }[];
+  members: CommunityMember[];
   created_at: string;
 };
 
@@ -298,6 +308,9 @@ export type CommunityChatMessage = {
   /** ISO datetime in UTC, e.g. 2026-12-11T03:15:00Z */
   created_at: string;
   is_mine: boolean;
+  /** The author's profile picture; avatar_color is the default avatar background */
+  profile_photo_url?: string | null;
+  avatar_color?: string | null;
 };
 
 export type CommunityChat = {

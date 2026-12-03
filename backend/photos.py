@@ -31,6 +31,24 @@ def photo_public_url(filename: str) -> str:
     return f"/uploads/photos/{filename}"
 
 
+# Background colors for the default profile avatar (shown when no photo is uploaded).
+AVATAR_COLORS = ("#E5758C", "#6FA86B", "#8B7FD6", "#4FA3C7", "#E39A4F")
+
+
+def default_avatar_color(user_id: int) -> str:
+    """One of the five colors, fixed per member so it never changes between visits."""
+    return AVATAR_COLORS[user_id % len(AVATAR_COLORS)]
+
+
+def public_avatar(user: User) -> dict:
+    """What other members see of a profile picture: the photo, or the default color."""
+    photo = next((p for p in (user.photos or []) if p.id == user.profile_photo_id), None)
+    return {
+        "profile_photo_url": photo_public_url(photo.filename) if photo else None,
+        "avatar_color": default_avatar_color(user.id),
+    }
+
+
 def user_to_out(user: User) -> UserOut:
     photos = [
         UserPhotoOut(
@@ -56,6 +74,7 @@ def user_to_out(user: User) -> UserOut:
         photos=photos,
         profile_photo_url=profile_url,
         profile_photo_id=user.profile_photo_id,
+        avatar_color=default_avatar_color(user.id),
     )
 
 

@@ -20,6 +20,7 @@ from models import (
     User,
 )
 from paths import DATA_DIR
+from photos import public_avatar
 from mv_image import find_mv_image
 from routers.product_feedback_router import mask_name
 from tutorial_video import find_tutorial_video
@@ -163,6 +164,7 @@ def _chat_out(room: CommunityChatRoom, user: User) -> CommunityChatOut:
                 "body": message.body,
                 "created_at": message.created_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "is_mine": message.user_id == user.id,
+                **public_avatar(message.user),
             }
             for message in messages
         ],
@@ -181,6 +183,7 @@ def _member_list(group: CommunityGroup, viewer: User | None) -> list[dict]:
             "name": mask_name(member.user.name),
             "is_host": member.user_id == group.author_id,
             "is_me": viewer is not None and member.user_id == viewer.id,
+            **public_avatar(member.user),
         }
         for member in newest_first
     ]

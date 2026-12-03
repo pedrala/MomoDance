@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { enterGroupChat, getGroupChat, sendGroupChatMessage } from "@/lib/api";
 import type { CommunityChat } from "@/lib/types";
+import Avatar from "./Avatar";
 
 function formatTime(iso: string, locale: string) {
   const date = new Date(iso);
@@ -90,20 +91,33 @@ export default function GroupChat({ groupId }: { groupId: number }) {
               <p className="text-sm text-studio-slate">{t("chatEmpty")}</p>
             )}
             {chat?.messages.map((message) => (
-              <div key={message.id} className={message.is_mine ? "text-right" : "text-left"}>
-                <p className="text-xs text-studio-slate">
-                  {message.author_name}
-                  <span className="ml-2">{formatTime(message.created_at, locale)}</span>
-                </p>
-                <p
-                  className={`mt-1 inline-block max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-left text-sm ${
-                    message.is_mine
-                      ? "bg-pink-deep text-white"
-                      : "bg-white text-studio-charcoal"
-                  }`}
-                >
-                  {message.body}
-                </p>
+              <div
+                key={message.id}
+                className={`flex items-start gap-2 ${message.is_mine ? "flex-row-reverse text-right" : "text-left"}`}
+              >
+                <Avatar
+                  user={{
+                    name: message.author_name,
+                    profile_photo_url: message.profile_photo_url,
+                    avatar_color: message.avatar_color,
+                  }}
+                  size={40}
+                />
+                <div className="min-w-0 max-w-[78%]">
+                  <p className="text-xs text-studio-slate">
+                    {message.author_name}
+                    <span className="ml-2">{formatTime(message.created_at, locale)}</span>
+                  </p>
+                  <p
+                    className={`mt-1 inline-block max-w-full whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-left text-sm ${
+                      message.is_mine
+                        ? "bg-pink-deep text-white"
+                        : "bg-white text-studio-charcoal"
+                    }`}
+                  >
+                    {message.body}
+                  </p>
+                </div>
               </div>
             ))}
           </div>

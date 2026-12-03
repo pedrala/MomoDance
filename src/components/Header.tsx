@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
-import { mediaUrl } from "@/lib/api";
+import Avatar from "./Avatar";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -279,13 +279,14 @@ export default function Header() {
               className="flex max-w-[10rem] items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-studio-charcoal transition hover:bg-studio-mist sm:max-w-[13rem] sm:px-3 sm:py-2 sm:text-sm"
             >
               {user.profile_photo_url ? (
-                <img
-                  src={mediaUrl(user.profile_photo_url) ?? undefined}
-                  alt=""
-                  className="h-6 w-6 shrink-0 rounded-full object-cover sm:h-7 sm:w-7"
-                />
-              ) : null}
-              <span className="truncate">{user.name}</span>
+                <>
+                  <Avatar user={user} size={28} />
+                  <span className="truncate">{user.name}</span>
+                </>
+              ) : (
+                // The default avatar already shows the name in its center.
+                <Avatar user={user} size={44} className="-mx-1" />
+              )}
             </Link>
           ) : (
             <Link

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/context/AuthContext";
 import { mediaUrl } from "@/lib/api";
+import Avatar from "@/components/Avatar";
 
 const MAX_PHOTOS = 3;
 
@@ -68,17 +69,8 @@ export default function ProfilePhotos() {
             {t("photosHint")}
           </p>
         </div>
-        {user.profile_photo_url ? (
-          <img
-            src={mediaUrl(user.profile_photo_url) ?? undefined}
-            alt=""
-            className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-pink-soft"
-          />
-        ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-studio-lavender/40 text-xs text-studio-slate">
-            {t("noProfilePhoto")}
-          </div>
-        )}
+        <Avatar user={user} size={72} />
+
       </div>
 
       <ul className="mt-4 grid grid-cols-3 gap-3">
