@@ -8,7 +8,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import worldData from "world-atlas/countries-110m.json";
 import { useRouter } from "@/i18n/routing";
 import { COMMUNITY_CITIES } from "@/lib/communityCities";
-import { detectViewerPoint, type GeoPoint } from "@/lib/viewerLocation";
+import { detectViewerCity, detectViewerPoint, type GeoPoint } from "@/lib/viewerLocation";
 
 type World = Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 const world = worldData as unknown as World;
@@ -60,13 +60,15 @@ export type GlobeCustomCity = { slug: string; name: string; lat: number; lng: nu
 type Props = {
   stats: Record<string, GlobeCityStat>;
   customCities?: GlobeCustomCity[];
+  /** Slug of the visitor's city when that city exists on the globe. */
+  selectedSlug?: string | null;
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export default function CommunityGlobe({ stats, customCities = [] }: Props) {
+export default function CommunityGlobe({ stats, customCities = [], selectedSlug = null }: Props) {
   const t = useTranslations("community");
   const router = useRouter();
   const uid = useId().replace(/:/g, "");
@@ -77,6 +79,8 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
   scaleRef.current = scale;
   // Where "reset" returns to: the visitor's own region once it is detected.
   const [home, setHome] = useState<Rotation>(INITIAL_ROTATION);
+  // Filled after mount: the server does not know the visitor's timezone.
+  const [viewerCity, setViewerCity] = useState<string | null>(null);
   const rotationRef = useRef<Rotation>(INITIAL_ROTATION);
   rotationRef.current = rotation;
   const spin = useRef<number | null>(null);
@@ -134,6 +138,14 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
     }
     return stopSpin;
   }, [spinTo, stopSpin]);
+
+  useEffect(() => {
+    const city = detectViewerCity();
+    if (!city) return;
+    setViewerCity(
+      city.kind === "community" ? t(`cities.${city.slug}`) : t(`viewerCities.${city.id}`),
+    );
+  }, [t]);
 
   const projection = geoOrthographic()
     .scale(RADIUS * scale)
@@ -330,6 +342,7 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
         {markers.map(({ city, x, y }) => {
           const stat = stats[city.slug];
           const count = stat?.groupCount ?? 0;
+          const selected = city.slug === selectedSlug;
           const name = city.name;
           const side = city.labelSide;
           const label =
@@ -347,6 +360,7 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
               role="link"
               tabIndex={0}
               aria-label={`${name}, ${t("groupCount", { count })}`}
+              aria-current={selected ? "true" : undefined}
               className="group/marker cursor-pointer outline-none"
               onClick={() => go(city.slug)}
               onKeyDown={(e) => {
@@ -357,6 +371,7 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
               }}
             >
               <circle r="20" fill="transparent" />
+              {selected && <circle r="16" fill="none" stroke="#ffffff" strokeWidth="2.5" />}
               {count > 0 && (
                 <circle r="8" fill="none" stroke="#F4A7B9" strokeWidth="2" className="motion-reduce:hidden">
                   <animate attributeName="r" from="8" to="22" dur="2.2s" repeatCount="indefinite" />
@@ -364,9 +379,9 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
                 </circle>
               )}
               <circle
-                r="7"
-                fill="#F4A7B9"
-                stroke="#0e0e0e"
+                r={selected ? 9 : 7}
+                fill={selected ? "#ffffff" : "#F4A7B9"}
+                stroke={selected ? "#F4A7B9" : "#0e0e0e"}
                 strokeWidth="2.5"
                 className="transition group-hover/marker:fill-white group-focus-visible/marker:stroke-white"
               />
@@ -394,6 +409,12 @@ export default function CommunityGlobe({ stats, customCities = [] }: Props) {
           );
         })}
       </svg>
+
+      {viewerCity && (
+        <p className="mt-3 text-center text-sm font-semibold text-white md:text-base">
+          {t("viewerCity", { city: viewerCity })}
+        </p>
+      )}
 
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-white/55">
         <p>{t("globeHint")}</p>

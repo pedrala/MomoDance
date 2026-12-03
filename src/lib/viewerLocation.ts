@@ -102,11 +102,109 @@ export function pointForTimezone(timeZone: string): GeoPoint | null {
   return continent ? { lat: continent[1][0], lng: continent[1][1] } : null;
 }
 
+/** Timezones that name a city already on the globe. Value is community.cities.<slug>. */
+const COMMUNITY_ZONE: Record<string, string> = {
+  "Asia/Seoul": "seoul",
+  "Asia/Tokyo": "tokyo",
+  "Asia/Shanghai": "shanghai",
+  "Asia/Singapore": "singapore",
+  "Asia/Manila": "manila",
+  "Asia/Bangkok": "bangkok",
+  "Asia/Makassar": "bali",
+  "Asia/Ujung_Pandang": "bali",
+  "Australia/Sydney": "sydney",
+  "Australia/Melbourne": "melbourne",
+  "America/New_York": "newyork",
+  "America/Chicago": "chicago",
+  "America/Los_Angeles": "losangeles",
+  "Europe/London": "london",
+  "Europe/Paris": "paris",
+  "Europe/Berlin": "berlin",
+  "Europe/Madrid": "madrid",
+  "Europe/Rome": "rome",
+};
+
+/** Other named timezones. Value is community.viewerCities.<id>. */
+const OTHER_ZONE: Record<string, string> = {
+  "Asia/Hong_Kong": "hongkong",
+  "Asia/Macau": "macau",
+  "Asia/Taipei": "taipei",
+  "Asia/Chongqing": "chongqing",
+  "Asia/Harbin": "harbin",
+  "Asia/Kuala_Lumpur": "kualalumpur",
+  "Asia/Jakarta": "jakarta",
+  "Asia/Ho_Chi_Minh": "hochiminh",
+  "Asia/Saigon": "hochiminh",
+  "Asia/Phnom_Penh": "phnompenh",
+  "Asia/Yangon": "yangon",
+  "Asia/Rangoon": "yangon",
+  "Asia/Kolkata": "kolkata",
+  "Asia/Calcutta": "kolkata",
+  "Asia/Dhaka": "dhaka",
+  "Asia/Karachi": "karachi",
+  "Asia/Dubai": "dubai",
+  "Asia/Ulaanbaatar": "ulaanbaatar",
+  "Australia/Brisbane": "brisbane",
+  "Australia/Perth": "perth",
+  "Australia/Adelaide": "adelaide",
+  "Australia/Hobart": "hobart",
+  "Pacific/Auckland": "auckland",
+  "Pacific/Honolulu": "honolulu",
+  "America/Toronto": "toronto",
+  "America/Detroit": "detroit",
+  "America/Denver": "denver",
+  "America/Phoenix": "phoenix",
+  "America/Vancouver": "vancouver",
+  "America/Anchorage": "anchorage",
+  "America/Mexico_City": "mexicocity",
+  "America/Sao_Paulo": "saopaulo",
+  "America/Argentina/Buenos_Aires": "buenosaires",
+  "Europe/Amsterdam": "amsterdam",
+  "Europe/Brussels": "brussels",
+  "Europe/Vienna": "vienna",
+  "Europe/Zurich": "zurich",
+  "Europe/Stockholm": "stockholm",
+  "Europe/Lisbon": "lisbon",
+  "Europe/Dublin": "dublin",
+  "Europe/Warsaw": "warsaw",
+  "Europe/Athens": "athens",
+  "Europe/Istanbul": "istanbul",
+  "Europe/Moscow": "moscow",
+  "Europe/Kyiv": "kyiv",
+  "Europe/Kiev": "kyiv",
+  "Africa/Cairo": "cairo",
+  "Africa/Johannesburg": "johannesburg",
+  "Africa/Lagos": "lagos",
+  "Africa/Nairobi": "nairobi",
+};
+
+export type ViewerCity =
+  | { kind: "community"; slug: string }
+  | { kind: "other"; id: string };
+
+/** The city the visitor's timezone is named after, or null for a continent-only zone. */
+export function cityForTimezone(timeZone: string): ViewerCity | null {
+  const slug = COMMUNITY_ZONE[timeZone];
+  if (slug) return { kind: "community", slug };
+  const id = OTHER_ZONE[timeZone];
+  return id ? { kind: "other", id } : null;
+}
+
 /** The visitor's rough position, or null when the timezone gives no hint. Browser only. */
 export function detectViewerPoint(): GeoPoint | null {
   try {
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return timeZone ? pointForTimezone(timeZone) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The visitor's city from the device timezone, or null when it names no city. Browser only. */
+export function detectViewerCity(): ViewerCity | null {
+  try {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return timeZone ? cityForTimezone(timeZone) : null;
   } catch {
     return null;
   }

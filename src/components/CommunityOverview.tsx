@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { getCommunityCities } from "@/lib/api";
 import { COMMUNITY_CITIES, type CommunityRegion } from "@/lib/communityCities";
+import { detectViewerCity, type ViewerCity } from "@/lib/viewerLocation";
 import type { CommunityCityStat } from "@/lib/types";
 import CityAddDialog from "./CityAddDialog";
 import CommunityGlobe, { type GlobeCityStat } from "./CommunityGlobe";
@@ -24,8 +25,13 @@ type Section = { key: string; label: string; cities: CityEntry[] };
 export default function CommunityOverview() {
   const t = useTranslations("community");
   const [rows, setRows] = useState<CommunityCityStat[]>([]);
+  const [viewer, setViewer] = useState<ViewerCity | null>(null);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<{ slug: string; name: string; onMap: boolean } | null>(null);
+
+  useEffect(() => {
+    setViewer(detectViewerCity());
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,6 +95,15 @@ export default function CommunityOverview() {
 
   const continents = useMemo(() => sections.map((section) => section.label), [sections]);
 
+  // Built-in cities always exist. A timezone city that is not on the globe counts only
+  // when a member has added a city with the same name.
+  const viewerSlug = useMemo(() => {
+    if (!viewer) return null;
+    if (viewer.kind === "community") return viewer.slug;
+    const name = t(`viewerCities.${viewer.id}`);
+    return rows.find((row) => row.name === name)?.city ?? null;
+  }, [viewer, rows, t]);
+
   const onCreated = useCallback((city: CommunityCityStat) => {
     // Show it right away, no reload.
     setRows((prev) => [...prev.filter((row) => row.city !== city.city), city]);
@@ -126,7 +141,7 @@ export default function CommunityOverview() {
             </p>
           </div>
           <div className="mt-6 md:mt-8">
-            <CommunityGlobe stats={stats} customCities={customCities} />
+            <CommunityGlobe stats={stats} customCities={customCities} selectedSlug={viewerSlug} />
           </div>
         </div>
       </section>
@@ -155,12 +170,14 @@ export default function CommunityOverview() {
                     const groupCount = stat?.groupCount ?? 0;
                     const memberCount = stat?.memberCount ?? 0;
                     const fresh = added?.slug === city.slug;
+                    const selected = city.slug === viewerSlug;
                     return (
                       <li key={city.slug} id={`city-${city.slug}`}>
                         <Link
                           href={`/community/${city.slug}`}
+                          aria-current={selected ? "true" : undefined}
                           className={`flex items-center justify-between gap-3 rounded-lg border bg-white px-4 py-3.5 transition hover:border-pink-deep/50 hover:bg-studio-mist ${
-                            fresh
+                            fresh || selected
                               ? "border-pink-deep ring-2 ring-pink-soft"
                               : "border-studio-lavender/70"
                           }`}
