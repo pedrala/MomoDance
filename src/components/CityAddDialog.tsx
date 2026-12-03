@@ -162,7 +162,7 @@ export default function CityAddDialog({ continents, onClose, onCreated }: Props)
                 {error}
               </p>
             )}
-            <div className="flex gap-2">
+            <div className="flex justify-center gap-2">
               <button
                 type="submit"
                 disabled={submitting}
