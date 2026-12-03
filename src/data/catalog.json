@@ -4,7 +4,7 @@
     "slug": "overfit-tee-black",
     "name": "오버핏 댄스 티",
     "category": "상의",
-    "price": 29000,
+    "price": 47000,
     "colors": [
       "블랙",
       "화이트",
@@ -32,7 +32,7 @@
     "slug": "class-set-basic",
     "name": "수업룩 베이직 세트",
     "category": "세트",
-    "price": 62000,
+    "price": 47000,
     "colors": [
       "블랙",
       "핑크"
@@ -59,7 +59,7 @@
     "slug": "khaki-cargo-street-look",
     "name": "카키 루즈 카고 룩",
     "category": "오버핏",
-    "price": 54000,
+    "price": 47000,
     "colors": [
       "카키",
       "블랙"
@@ -86,7 +86,7 @@
     "slug": "metallic-track-set",
     "name": "메탈릭 트랙 세트",
     "category": "트레이닝룩",
-    "price": 108000,
+    "price": 47000,
     "colors": [
       "실버",
       "그레이"
@@ -113,7 +113,7 @@
     "slug": "black-cargo-street-look",
     "name": "블랙 카고 스트릿 룩",
     "category": "오버핏",
-    "price": 56000,
+    "price": 47000,
     "colors": [
       "블랙"
     ],
@@ -139,7 +139,7 @@
     "slug": "lavender-zip-short-set",
     "name": "라벤더 집업 숏 세트",
     "category": "세트",
-    "price": 72000,
+    "price": 47000,
     "colors": [
       "라벤더",
       "그레이"
@@ -166,7 +166,7 @@
     "slug": "lavender-longsleeve-wide-look",
     "name": "라벤더 롱슬리브 와이드 룩",
     "category": "오버핏",
-    "price": 48000,
+    "price": 47000,
     "colors": [
       "라벤더",
       "화이트"
@@ -193,7 +193,7 @@
     "slug": "lavender-wide-pants",
     "name": "라벤더 와이드 팬츠",
     "category": "하의",
-    "price": 46000,
+    "price": 47000,
     "colors": [
       "라벤더",
       "퍼플"
@@ -220,7 +220,7 @@
     "slug": "leopard-wide-sweatpants",
     "name": "레오파드 와이드 스웻팬츠",
     "category": "하의",
-    "price": 49000,
+    "price": 47000,
     "colors": [
       "레오파드",
       "브라운"
@@ -274,7 +274,7 @@
     "slug": "moonstar-training-set",
     "name": "문스타 트레이닝 세트",
     "category": "트레이닝룩",
-    "price": 118000,
+    "price": 47000,
     "colors": [
       "오트밀",
       "블랙"
@@ -301,7 +301,7 @@
     "slug": "slate-cargo-street-look",
     "name": "슬레이트 카고 룩",
     "category": "오버핏",
-    "price": 52000,
+    "price": 47000,
     "colors": [
       "슬레이트",
       "블루그레이"
@@ -328,7 +328,7 @@
     "slug": "a20-neon-racing-jacket",
     "name": "A20-NEON 레이싱 크롭 자켓",
     "category": "K팝 댄스웨어",
-    "price": 89000,
+    "price": 47000,
     "colors": [
       "화이트·블랙"
     ],
@@ -354,7 +354,7 @@
     "slug": "khaki-graphic-cargo-look",
     "name": "카키 그래픽 카고 룩",
     "category": "오버핏",
-    "price": 55000,
+    "price": 47000,
     "colors": ["카키", "베이지"],
     "sizes": ["S", "M", "L", "XL"],
     "size_tip": "루즈 카고 — 평소 +1 사이즈",
@@ -374,7 +374,7 @@
     "slug": "camo-cubic-wide-pants",
     "name": "카모 큐빅 와이드 팬츠",
     "category": "하의",
-    "price": 45000,
+    "price": 47000,
     "colors": ["카모"],
     "sizes": ["S", "M", "L", "XL"],
     "size_tip": "사이즈표 기준 — 평소 사이즈",
