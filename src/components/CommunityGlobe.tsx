@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
@@ -8,6 +8,7 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import worldData from "world-atlas/countries-110m.json";
 import { useRouter } from "@/i18n/routing";
 import { COMMUNITY_CITIES } from "@/lib/communityCities";
+import { detectViewerPoint, type GeoPoint } from "@/lib/viewerLocation";
 
 type World = Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 const world = worldData as unknown as World;
@@ -25,8 +26,21 @@ const RADIUS = 268;
 const PAD = 80;
 
 // d3 rotates the sphere, so the view is centred on [-lambda, -phi]:
-// this one looks at the Atlantic and keeps all ten cities on the near side.
+// this one looks at the Atlantic and keeps the US and Europe on the near side. It is the
+// view for visitors whose location cannot be detected; everyone else starts facing home.
 const INITIAL_ROTATION: [number, number] = [42, -36];
+const SPIN_MS = 1100;
+
+type Rotation = [number, number];
+
+/** The rotation that puts a point in the middle of the globe. */
+function rotationFor(point: GeoPoint): Rotation {
+  return [-point.lng, clamp(-point.lat, -80, 80)];
+}
+
+function easeInOut(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 export type GlobeCityStat = { groupCount: number; memberCount: number };
 
@@ -42,7 +56,12 @@ export default function CommunityGlobe({ stats }: Props) {
   const t = useTranslations("community");
   const router = useRouter();
   const uid = useId().replace(/:/g, "");
-  const [rotation, setRotation] = useState<[number, number]>(INITIAL_ROTATION);
+  const [rotation, setRotation] = useState<Rotation>(INITIAL_ROTATION);
+  // Where "reset" returns to: the visitor's own region once it is detected.
+  const [home, setHome] = useState<Rotation>(INITIAL_ROTATION);
+  const rotationRef = useRef<Rotation>(INITIAL_ROTATION);
+  rotationRef.current = rotation;
+  const spin = useRef<number | null>(null);
   const drag = useRef<{
     x: number;
     y: number;
@@ -52,6 +71,46 @@ export default function CommunityGlobe({ stats }: Props) {
     active: boolean;
   } | null>(null);
   const dragged = useRef(false);
+
+  const stopSpin = useCallback(() => {
+    if (spin.current !== null) cancelAnimationFrame(spin.current);
+    spin.current = null;
+  }, []);
+
+  // Turns the globe to a rotation the short way round, unless the visitor prefers no motion.
+  const spinTo = useCallback(
+    (target: Rotation) => {
+      stopSpin();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setRotation(target);
+        return;
+      }
+      const from = rotationRef.current;
+      const dLambda = ((((target[0] - from[0]) % 360) + 540) % 360) - 180;
+      const dPhi = target[1] - from[1];
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / SPIN_MS);
+        const e = easeInOut(t);
+        setRotation([from[0] + dLambda * e, from[1] + dPhi * e]);
+        spin.current = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      spin.current = requestAnimationFrame(step);
+    },
+    [stopSpin],
+  );
+
+  // Face the visitor's own part of the world. Done after mount because the server cannot
+  // know the visitor's timezone, and the page is rendered there first.
+  useEffect(() => {
+    const point = detectViewerPoint();
+    if (point) {
+      const target = rotationFor(point);
+      setHome(target);
+      spinTo(target);
+    }
+    return stopSpin;
+  }, [spinTo, stopSpin]);
 
   const projection = geoOrthographic()
     .scale(RADIUS)
@@ -75,6 +134,7 @@ export default function CommunityGlobe({ stats }: Props) {
 
   function onPointerDown(e: React.PointerEvent<SVGSVGElement>) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    stopSpin();
     dragged.current = false;
     drag.current = {
       x: e.clientX,
@@ -125,13 +185,20 @@ export default function CommunityGlobe({ stats }: Props) {
         onPointerCancel={endDrag}
       >
         <defs>
+          {/* Ocean: lit from the upper left, deeper blue toward the edge. */}
           <radialGradient id={`${uid}-ocean`} cx="38%" cy="32%" r="80%">
-            <stop offset="0%" stopColor="#2b2431" />
-            <stop offset="100%" stopColor="#0b0a0d" />
+            <stop offset="0%" stopColor="#3f8fd2" />
+            <stop offset="55%" stopColor="#1d5fa3" />
+            <stop offset="100%" stopColor="#0b2f5c" />
+          </radialGradient>
+          <radialGradient id={`${uid}-land`} cx="38%" cy="32%" r="80%">
+            <stop offset="0%" stopColor="#9bbf6a" />
+            <stop offset="60%" stopColor="#5f8f45" />
+            <stop offset="100%" stopColor="#3f6b33" />
           </radialGradient>
           <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="50%">
-            <stop offset="88%" stopColor="#F4A7B9" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#F4A7B9" stopOpacity="0" />
+            <stop offset="88%" stopColor="#7fb8ff" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#7fb8ff" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -144,12 +211,13 @@ export default function CommunityGlobe({ stats }: Props) {
           strokeOpacity="0.07"
           strokeWidth="0.8"
         />
-        <path d={path(land) ?? ""} fill="#4a4152" />
+        {/* Land: green lowlands, with the same light direction as the ocean. */}
+        <path d={path(land) ?? ""} fill={`url(#${uid}-land)`} />
         <path
           d={path(borders) ?? ""}
           fill="none"
-          stroke="#0e0e0e"
-          strokeOpacity="0.55"
+          stroke="#2c4a22"
+          strokeOpacity="0.45"
           strokeWidth="0.6"
         />
         <path
@@ -232,7 +300,7 @@ export default function CommunityGlobe({ stats }: Props) {
         <p>{t("globeHint")}</p>
         <button
           type="button"
-          onClick={() => setRotation(INITIAL_ROTATION)}
+          onClick={() => spinTo(home)}
           className="shrink-0 rounded-md border border-white/20 px-2.5 py-1.5 font-medium text-white/80 transition hover:border-white/40 hover:text-white"
         >
           {t("globeReset")}
