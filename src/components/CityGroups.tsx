@@ -200,7 +200,7 @@ export default function CityGroups({ slug }: { slug: string }) {
               </div>
             </div>
           ) : !open ? (
-            <CornerAction fixedBottom>
+            <CornerAction>
               <button
                 type="button"
                 onClick={() => setOpen(true)}

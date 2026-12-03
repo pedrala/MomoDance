@@ -4,17 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const GAP = 20;
 
-/**
- * Fixed corner control. On desktop it stays above the footer instead of covering it,
- * unless `fixedBottom` pins it to the bottom-right corner at all times.
- */
-export default function CornerAction({
-  children,
-  fixedBottom = false,
-}: {
-  children: ReactNode;
-  fixedBottom?: boolean;
-}) {
+/** Fixed corner control. On desktop it stays above the footer instead of covering it. */
+export default function CornerAction({ children }: { children: ReactNode }) {
   const [bottom, setBottom] = useState<number | null>(null);
 
   useEffect(() => {
@@ -22,10 +13,6 @@ export default function CornerAction({
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
       if (!desktop) {
         setBottom(null);
-        return;
-      }
-      if (fixedBottom) {
-        setBottom(GAP);
         return;
       }
       const footer = document.querySelector("footer");
@@ -49,7 +36,7 @@ export default function CornerAction({
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [fixedBottom]);
+  }, []);
 
   return (
     <div
