@@ -22,6 +22,7 @@ from models import (
 from paths import DATA_DIR
 from mv_image import find_mv_image
 from routers.product_feedback_router import mask_name
+from tutorial_video import find_tutorial_video
 from schemas import (
     CommunityBoardPostIn,
     CommunityBoardPostOut,
@@ -85,6 +86,18 @@ def _apply_mv_image(group: CommunityGroup, song: str) -> None:
     group.image_url = found.image_url if found else None
     group.video_id = found.video_id if found else None
     group.video_title = found.video_title if found else None
+
+
+def _apply_tutorial_video(group: CommunityGroup, song: str) -> None:
+    """Look the song up on YouTube and store its most watched dance tutorial.
+
+    Clears the old video when nothing is found, so a group never shows the tutorial
+    of a previous song.
+    """
+    found = find_tutorial_video(song)
+    group.tutorial_video_id = found.video_id if found else None
+    group.tutorial_video_title = found.title if found else None
+    group.tutorial_views = found.views if found else None
 
 
 def ensure_chat_rooms(db: Session) -> None:
@@ -180,6 +193,13 @@ def _detail(group: CommunityGroup, viewer: User | None) -> CommunityGroupDetailO
             f"https://www.youtube.com/watch?v={group.video_id}" if group.video_id else None
         ),
         video_title=group.video_title,
+        tutorial_video_id=group.tutorial_video_id,
+        tutorial_video_title=group.tutorial_video_title,
+        tutorial_video_url=(
+            f"https://www.youtube.com/watch?v={group.tutorial_video_id}"
+            if group.tutorial_video_id
+            else None
+        ),
         body=group.body,
         # The author joins first, so the host is listed first.
         members=_member_list(group, viewer),
@@ -250,6 +270,7 @@ def create_group(
         author_id=user.id,
     )
     _apply_mv_image(group, body.song)
+    _apply_tutorial_video(group, body.song)
     db.add(group)
     db.flush()
     # The host is the first member, so the count starts at 1.
@@ -334,6 +355,8 @@ def update_group(
     # Search again only when the song changed, or when an earlier search found nothing.
     if song_changed or not group.image_url:
         _apply_mv_image(group, body.song)
+    if song_changed or not group.tutorial_video_id:
+        _apply_tutorial_video(group, body.song)
     group.title = body.title
     group.event_date = body.event_date
     group.place = body.place

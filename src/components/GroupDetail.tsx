@@ -449,7 +449,21 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
             )}
             </>
             )}
-            {tab === "board" && <GroupBoard groupId={groupId} canWrite={group.joined} />}
+            {tab === "board" && (
+              <GroupBoard
+                groupId={groupId}
+                canWrite={group.joined}
+                tutorial={
+                  group.tutorial_video_id
+                    ? {
+                        id: group.tutorial_video_id,
+                        title: group.tutorial_video_title,
+                        url: group.tutorial_video_url,
+                      }
+                    : null
+                }
+              />
+            )}
             {tab === "photos" && <GroupPhotos groupId={groupId} canUpload={Boolean(user)} />}
             {tab === "chat" && (
               <p className="mt-4 text-sm text-studio-slate">{t("chatMembersOnly")}</p>

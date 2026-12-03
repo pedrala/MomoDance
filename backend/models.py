@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Date,
     DateTime,
@@ -300,6 +301,11 @@ class CommunityGroup(Base):
     image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     video_id: Mapped[str | None] = mapped_column(String(20), nullable=True)
     video_title: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # Most watched dance tutorial / choreography video, shown on the board tab
+    # (see tutorial_video.py)
+    tutorial_video_id: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    tutorial_video_title: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    tutorial_views: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     author_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 

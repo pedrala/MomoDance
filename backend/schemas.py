@@ -524,6 +524,10 @@ class CommunityMemberOut(BaseModel):
 class CommunityGroupDetailOut(CommunityGroupSummaryOut):
     video_url: str | None
     video_title: str | None
+    # Most watched dance tutorial for the song, shown on top of the board tab
+    tutorial_video_id: str | None
+    tutorial_video_title: str | None
+    tutorial_video_url: str | None
     body: str
     members: list[CommunityMemberOut]
     created_at: str

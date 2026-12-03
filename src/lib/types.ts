@@ -280,6 +280,10 @@ export type CommunityGroupDetail = CommunityGroupSummary & {
   /** Link to the music video the image was taken from */
   video_url: string | null;
   video_title: string | null;
+  /** Most watched dance tutorial / choreography video for the song */
+  tutorial_video_id: string | null;
+  tutorial_video_title: string | null;
+  tutorial_video_url: string | null;
   body: string;
   members: { name: string; is_host: boolean; is_me: boolean }[];
   created_at: string;

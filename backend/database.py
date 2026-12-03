@@ -32,6 +32,9 @@ _COMMUNITY_GROUP_COLUMNS = {
     "image_url": "VARCHAR(500)",
     "video_id": "VARCHAR(20)",
     "video_title": "VARCHAR(200)",
+    "tutorial_video_id": "VARCHAR(20)",
+    "tutorial_video_title": "VARCHAR(200)",
+    "tutorial_views": "BIGINT",
 }
 
 
