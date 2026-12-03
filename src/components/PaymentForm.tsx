@@ -13,6 +13,7 @@ import {
   formatPrice,
   getGuestOrder,
   getOrder,
+  getOrders,
   payGuestOrder,
   payOrder,
   readyGuestKakaoPay,
@@ -21,6 +22,12 @@ import {
   reserveNaverPayOrder,
 } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import PurchaseLimitModal from "./PurchaseLimitModal";
+import {
+  isPurchaseLimitError,
+  orderedUnits,
+  PURCHASE_UNIT_LIMIT,
+} from "@/lib/purchaseLimit";
 import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
 import type { Order } from "@/lib/types";
 
@@ -46,6 +53,7 @@ export default function PaymentForm({ orderId }: Props) {
   const [busy, setBusy] = useState(false);
   const [bootError, setBootError] = useState("");
   const [cardPrefillDone, setCardPrefillDone] = useState(false);
+  const [limitOpen, setLimitOpen] = useState(false);
 
   const guestFromQuery = searchParams.get("guest");
   const guestToken = useMemo(() => {
@@ -234,6 +242,23 @@ export default function PaymentForm({ orderId }: Props) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    if (!order) return;
+    const adding = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    if (!user && adding >= PURCHASE_UNIT_LIMIT) {
+      setLimitOpen(true);
+      return;
+    }
+    if (user) {
+      try {
+        const orders = await getOrders();
+        if (orderedUnits(orders) >= PURCHASE_UNIT_LIMIT) {
+          setLimitOpen(true);
+          return;
+        }
+      } catch {
+        // The payment request is refused by the server when the limit is passed.
+      }
+    }
     setBusy(true);
     try {
       if (method === "kakaopay") {
@@ -296,7 +321,8 @@ export default function PaymentForm({ orderId }: Props) {
           : `/orders/${paid.id}?paid=1`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
+      if (isPurchaseLimitError(err)) setLimitOpen(true);
+      else setError(err instanceof Error ? err.message : "Error");
       setBusy(false);
     }
   }
@@ -503,6 +529,7 @@ export default function PaymentForm({ orderId }: Props) {
           </div>
         </aside>
       </form>
+      {limitOpen && <PurchaseLimitModal onClose={() => setLimitOpen(false)} />}
     </div>
   );
 }

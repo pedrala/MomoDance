@@ -4,8 +4,10 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { formatPrice } from "@/lib/api";
+import { formatPrice, getOrders } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import PurchaseLimitModal from "./PurchaseLimitModal";
+import { orderedUnits, overPurchaseLimit } from "@/lib/purchaseLimit";
 import type { Cart } from "@/lib/types";
 
 export default function CartView() {
@@ -16,10 +18,28 @@ export default function CartView() {
   const [localCart, setLocalCart] = useState<Cart | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [ordered, setOrdered] = useState(0);
+  const [limitOpen, setLimitOpen] = useState(false);
 
   useEffect(() => {
     setLocalCart(cart);
   }, [cart]);
+
+  useEffect(() => {
+    if (!user) {
+      setOrdered(0);
+      return;
+    }
+    let cancelled = false;
+    getOrders()
+      .then((orders) => {
+        if (!cancelled) setOrdered(orderedUnits(orders));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   if (loading) {
     return <p className="text-sm text-studio-slate">{t("loading")}</p>;
@@ -168,7 +188,13 @@ export default function CartView() {
             </div>
             <button
               type="button"
-              onClick={() => router.push("/checkout")}
+              onClick={() => {
+                if (overPurchaseLimit(ordered, view.total_quantity)) {
+                  setLimitOpen(true);
+                  return;
+                }
+                router.push("/checkout");
+              }}
               className="shrink-0 rounded-md bg-studio-charcoal px-6 py-3 text-sm font-semibold text-white transition hover:bg-studio-black lg:mt-5 lg:w-full lg:px-4"
             >
               {user ? t("checkout") : t("guestCheckout")}
@@ -176,6 +202,7 @@ export default function CartView() {
           </aside>
         </div>
       )}
+      {limitOpen && <PurchaseLimitModal onClose={() => setLimitOpen(false)} />}
     </div>
   );
 }

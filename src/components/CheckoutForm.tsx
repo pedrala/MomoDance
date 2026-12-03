@@ -4,8 +4,10 @@ import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { createGuestOrder, createOrder, formatPrice } from "@/lib/api";
+import { createGuestOrder, createOrder, formatPrice, getOrders } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import PurchaseLimitModal from "./PurchaseLimitModal";
+import { isPurchaseLimitError, orderedUnits, overPurchaseLimit } from "@/lib/purchaseLimit";
 import { saveGuestOrderToken } from "@/lib/guestCart";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
@@ -26,7 +28,25 @@ export default function CheckoutForm() {
   const [usualSize, setUsualSize] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [ordered, setOrdered] = useState(0);
+  const [limitOpen, setLimitOpen] = useState(false);
   const prefilled = useRef(false);
+
+  useEffect(() => {
+    if (!user) {
+      setOrdered(0);
+      return;
+    }
+    let cancelled = false;
+    getOrders()
+      .then((orders) => {
+        if (!cancelled) setOrdered(orderedUnits(orders));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user || prefilled.current) return;
@@ -81,6 +101,10 @@ export default function CheckoutForm() {
       setError(t("guestEmailRequired"));
       return;
     }
+    if (overPurchaseLimit(ordered, activeCart.total_quantity)) {
+      setLimitOpen(true);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -121,7 +145,8 @@ export default function CheckoutForm() {
         router.push(`/orders/${order.id}/pay`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error");
+      if (isPurchaseLimitError(err)) setLimitOpen(true);
+      else setError(err instanceof Error ? err.message : "Error");
     } finally {
       setSubmitting(false);
     }
@@ -315,6 +340,7 @@ export default function CheckoutForm() {
           </div>
         </aside>
       </form>
+      {limitOpen && <PurchaseLimitModal onClose={() => setLimitOpen(false)} />}
     </div>
   );
 }

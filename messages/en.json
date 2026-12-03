@@ -958,5 +958,10 @@
     "replyOrder": "You can find orders under My Page > Orders. Feel free to send your order number.",
     "replyPayment": "We support Kakao Pay and card payments. If something failed, include your order number.",
     "replyDefault": "Thanks for reaching out — we’ll get back to you shortly. You can also ask about shipping, orders, payments, or returns."
+  },
+  "purchaseLimit": {
+    "title": "Purchase notice",
+    "message": "Company policy doesn't allow one customer to buy 5 or more items.",
+    "close": "OK"
   }
 }

@@ -2,7 +2,8 @@ import secrets
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload, object_session
 
 from auth import get_current_user
 from data.products import get_by_id
@@ -34,6 +35,44 @@ from schemas import (
 )
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
+
+# A member (or the same guest email) cannot buy 5 or more units in total.
+PURCHASE_UNIT_LIMIT = 5
+
+
+def _ordered_units(
+    db: Session,
+    *,
+    user_id: int | None = None,
+    guest_email: str | None = None,
+) -> int:
+    """Units already ordered and not cancelled. Pending orders count too."""
+    query = (
+        db.query(func.coalesce(func.sum(OrderItem.quantity), 0))
+        .join(Order, OrderItem.order_id == Order.id)
+        .filter(Order.status != "cancelled")
+    )
+    if user_id is not None:
+        query = query.filter(Order.user_id == user_id)
+    elif guest_email:
+        query = query.filter(
+            Order.user_id.is_(None),
+            Order.guest_email == guest_email.strip().lower(),
+        )
+    else:
+        return 0
+    return int(query.scalar() or 0)
+
+
+def _assert_purchase_limit(
+    db: Session,
+    *,
+    user_id: int | None = None,
+    guest_email: str | None = None,
+    extra: int = 0,
+) -> None:
+    if _ordered_units(db, user_id=user_id, guest_email=guest_email) + extra >= PURCHASE_UNIT_LIMIT:
+        raise HTTPException(status_code=400, detail="purchase_limit")
 
 
 def _serialize_order(order: Order, *, include_guest_token: bool = False) -> OrderOut:
@@ -139,6 +178,13 @@ def _assert_payable(order: Order) -> None:
         raise HTTPException(status_code=400, detail="취소된 주문입니다.")
     if order.status != "pending_payment":
         raise HTTPException(status_code=400, detail="결제할 수 없는 주문 상태입니다.")
+    db = object_session(order)
+    if db is not None:
+        _assert_purchase_limit(
+            db,
+            user_id=order.user_id,
+            guest_email=order.guest_email,
+        )
 
 
 def _apply_payment(order: Order, body: PayRequest, user: User | None) -> None:
@@ -437,6 +483,11 @@ def create_order(
     lines = [
         (item.product_id, item.size, item.color, item.quantity) for item in cart_items
     ]
+    _assert_purchase_limit(
+        db,
+        user_id=user.id,
+        extra=sum(item.quantity for item in cart_items),
+    )
     order_items, total_price = _build_order_items_from_lines(lines)
 
     order = Order(
@@ -472,12 +523,18 @@ def create_guest_order(
     lines = [
         (item.product_id, item.size, item.color, item.quantity) for item in body.items
     ]
+    guest_email = str(body.guest_email).lower().strip()
+    _assert_purchase_limit(
+        db,
+        guest_email=guest_email,
+        extra=sum(item.quantity for item in body.items),
+    )
     order_items, total_price = _build_order_items_from_lines(lines)
     token = secrets.token_urlsafe(24)
 
     order = Order(
         user_id=None,
-        guest_email=str(body.guest_email).lower().strip(),
+        guest_email=guest_email,
         guest_token=token,
         status="pending_payment",
         recipient_name=body.recipient_name.strip(),
