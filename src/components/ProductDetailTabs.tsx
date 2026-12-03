@@ -670,43 +670,45 @@ export default function ProductDetailTabs({
               placeholder={t("inquiryPlaceholder")}
               className="w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2"
             />
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-studio-charcoal">
-                {t("inquiryVisibility")}
-              </legend>
-              <div className="flex flex-wrap gap-4 text-sm text-studio-slate">
-                <label className="inline-flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="inquiry-visibility"
-                    checked={inquiryPublic}
-                    onChange={() => setInquiryPublic(true)}
-                  />
-                  {t("inquiryPublic")}
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="inquiry-visibility"
-                    checked={!inquiryPublic}
-                    onChange={() => setInquiryPublic(false)}
-                  />
-                  {t("inquiryPrivate")}
-                </label>
-              </div>
-            </fieldset>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium text-studio-charcoal">
+                  {t("inquiryVisibility")}
+                </legend>
+                <div className="flex flex-wrap gap-4 text-sm text-studio-slate">
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="inquiry-visibility"
+                      checked={inquiryPublic}
+                      onChange={() => setInquiryPublic(true)}
+                    />
+                    {t("inquiryPublic")}
+                  </label>
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="inquiry-visibility"
+                      checked={!inquiryPublic}
+                      onChange={() => setInquiryPublic(false)}
+                    />
+                    {t("inquiryPrivate")}
+                  </label>
+                </div>
+              </fieldset>
+              <button
+                type="submit"
+                disabled={inquiryBusy}
+                className="ml-auto rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
+              >
+                {inquiryBusy ? t("inquirySubmitting") : t("inquirySubmit")}
+              </button>
+            </div>
             {inquiryError && (
               <p className="rounded-md bg-pink-soft/25 px-3 py-2 text-sm">
                 {inquiryError}
               </p>
             )}
-            <button
-              type="submit"
-              disabled={inquiryBusy}
-              className="rounded-md bg-studio-charcoal px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
-            >
-              {inquiryBusy ? t("inquirySubmitting") : t("inquirySubmit")}
-            </button>
           </form>
         )}
 
