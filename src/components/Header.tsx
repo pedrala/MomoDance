@@ -276,13 +276,11 @@ export default function Header() {
           ) : user ? (
             <Link
               href="/profile"
-              className="flex max-w-[10rem] items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-studio-charcoal transition hover:bg-studio-mist sm:max-w-[13rem] sm:px-3 sm:py-2 sm:text-sm"
+              aria-label={user.name}
+              className="flex shrink-0 items-center justify-center rounded-full transition hover:opacity-80"
             >
               {user.profile_photo_url ? (
-                <>
-                  <Avatar user={user} size={28} />
-                  <span className="truncate">{user.name}</span>
-                </>
+                <Avatar user={user} size={36} />
               ) : (
                 // The default avatar already shows the name in its center.
                 <Avatar user={user} size={44} className="-mx-1" />

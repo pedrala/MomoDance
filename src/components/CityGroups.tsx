@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import CornerAction from "./CornerAction";
-import { createCityGroup, getCityGroups } from "@/lib/api";
-import { formatEventDate } from "@/lib/communityCities";
+import { createCityGroup, getCityGroups, getCommunityCity } from "@/lib/api";
+import { formatEventDate, isCustomCitySlug } from "@/lib/communityCities";
 import type { CommunityGroupSummary } from "@/lib/types";
 
 const inputClass =
@@ -81,7 +81,11 @@ export default function CityGroups({ slug }: { slug: string }) {
   const t = useTranslations("community");
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const city = t(`cities.${slug}`);
+  // Built-in cities are named by the translations; member-added ones by the API.
+  const custom = isCustomCitySlug(slug);
+  const [customName, setCustomName] = useState<string | null>(null);
+  const [cityMissing, setCityMissing] = useState(false);
+  const city = custom ? (customName ?? "") : t(`cities.${slug}`);
 
   const [groups, setGroups] = useState<CommunityGroupSummary[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -95,6 +99,21 @@ export default function CityGroups({ slug }: { slug: string }) {
   const [submitting, setSubmitting] = useState(false);
 
   const signedIn = Boolean(user);
+
+  useEffect(() => {
+    if (!custom) return;
+    let cancelled = false;
+    getCommunityCity(slug)
+      .then((row) => {
+        if (!cancelled) setCustomName(row.name ?? "");
+      })
+      .catch(() => {
+        if (!cancelled) setCityMissing(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [custom, slug]);
 
   const load = useCallback(() => {
     setLoadError(false);
@@ -130,6 +149,22 @@ export default function CityGroups({ slug }: { slug: string }) {
       setError(err instanceof Error ? err.message : t("submitFail"));
       setSubmitting(false);
     }
+  }
+
+  if (cityMissing) {
+    return (
+      <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
+        <div className="mx-auto max-w-3xl">
+          <Link
+            href="/community"
+            className="text-sm font-medium text-studio-slate transition hover:text-studio-charcoal"
+          >
+            {t("back")}
+          </Link>
+          <p className="mt-6 text-sm text-studio-slate">{t("cityNotFound")}</p>
+        </div>
+      </section>
+    );
   }
 
   const upcoming = groups?.filter((g) => !g.is_past) ?? [];

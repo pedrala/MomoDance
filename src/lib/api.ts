@@ -862,6 +862,22 @@ export function getCommunityCities(): Promise<CommunityCityStat[]> {
   return apiFetch<CommunityCityStat[]>("/api/community/cities");
 }
 
+export function getCommunityCity(city: string): Promise<CommunityCityStat> {
+  return apiFetch<CommunityCityStat>(`/api/community/cities/${encodeURIComponent(city)}`);
+}
+
+export function createCommunityCity(input: {
+  name: string;
+  country: string;
+  continent: string;
+}): Promise<CommunityCityStat> {
+  return apiFetch<CommunityCityStat>(
+    "/api/community/cities",
+    { method: "POST", body: JSON.stringify(input) },
+    true,
+  );
+}
+
 export function getCityGroups(city: string): Promise<CommunityGroupSummary[]> {
   // Pass the token when present so the server can mark the groups the viewer joined.
   return apiFetch<CommunityGroupSummary[]>(

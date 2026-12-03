@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
@@ -7,13 +8,22 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from auth import get_current_user, get_optional_user
-from data.community import COMMUNITY_CITIES, cutoff_date, is_city
+from data.community import (
+    COMMUNITY_CITIES,
+    cutoff_date,
+    is_city,
+    is_static_city_name,
+    region_for_continent,
+    same_name,
+)
 from database import get_db
+from geocode import geocode_city
 from models import (
     CommunityBoardPost,
     CommunityChatMessage,
     CommunityChatPresence,
     CommunityChatRoom,
+    CommunityCustomCity,
     CommunityGroup,
     CommunityMember,
     CommunityPhoto,
@@ -33,6 +43,7 @@ from schemas import (
     CommunityPhotoOut,
     CommunityTutorialNoteIn,
     CommunityTutorialNoteOut,
+    CommunityCityCreate,
     CommunityCityStatOut,
     CommunityGroupCreate,
     CommunityGroupDetailOut,
@@ -43,8 +54,11 @@ from schemas import (
 router = APIRouter(prefix="/api/community", tags=["community"])
 
 
-def _assert_city(city: str) -> None:
-    if not is_city(city):
+def _assert_city(db: Session, city: str) -> None:
+    if is_city(city):
+        return
+    exists = db.query(CommunityCustomCity.id).filter(CommunityCustomCity.slug == city).first()
+    if not exists:
         raise HTTPException(status_code=404, detail="도시를 찾을 수 없습니다.")
 
 
@@ -232,7 +246,7 @@ def list_cities(db: Session = Depends(get_db)) -> list[CommunityCityStatOut]:
         .all()
     )
     stats = {city: (int(groups), int(members)) for city, groups, members in rows}
-    return [
+    result = [
         CommunityCityStatOut(
             city=slug,
             group_count=stats.get(slug, (0, 0))[0],
@@ -240,6 +254,90 @@ def list_cities(db: Session = Depends(get_db)) -> list[CommunityCityStatOut]:
         )
         for slug in COMMUNITY_CITIES
     ]
+    # Member-added cities follow in the order they were added, which also gives the
+    # order of the new continents at the bottom of the list.
+    customs = db.query(CommunityCustomCity).order_by(CommunityCustomCity.id.asc()).all()
+    result.extend(_custom_stat(c, stats.get(c.slug, (0, 0))) for c in customs)
+    return result
+
+
+def _custom_stat(city: CommunityCustomCity, stat: tuple[int, int]) -> CommunityCityStatOut:
+    return CommunityCityStatOut(
+        city=city.slug,
+        group_count=stat[0],
+        member_count=stat[1],
+        name=city.name,
+        country=city.country,
+        continent=city.continent,
+        region=city.region,
+        lat=city.lat,
+        lng=city.lng,
+    )
+
+
+@router.get("/cities/{city}", response_model=CommunityCityStatOut)
+def get_city(city: str, db: Session = Depends(get_db)) -> CommunityCityStatOut:
+    """One city (built-in or member-added), mostly so the page can show a custom name."""
+    if is_city(city):
+        return CommunityCityStatOut(city=city, group_count=0, member_count=0)
+    custom = db.query(CommunityCustomCity).filter(CommunityCustomCity.slug == city).first()
+    if not custom:
+        raise HTTPException(status_code=404, detail="도시를 찾을 수 없습니다.")
+    return _custom_stat(custom, (0, 0))
+
+
+MAX_CUSTOM_CITIES = 300
+MAX_CITIES_PER_USER_PER_DAY = 5
+
+
+@router.post("/cities", response_model=CommunityCityStatOut, status_code=201)
+def create_city(
+    body: CommunityCityCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityCityStatOut:
+    if is_static_city_name(body.name):
+        raise HTTPException(status_code=409, detail="이미 목록에 있는 도시예요.")
+    existing = db.query(CommunityCustomCity).all()
+    if len(existing) >= MAX_CUSTOM_CITIES:
+        raise HTTPException(status_code=400, detail="더 이상 도시를 추가할 수 없어요.")
+    if any(same_name(c.name, body.name) and same_name(c.country, body.country) for c in existing):
+        raise HTTPException(status_code=409, detail="이미 목록에 있는 도시예요.")
+    since = datetime.utcnow() - timedelta(days=1)
+    recent = sum(1 for c in existing if c.user_id == user.id and c.created_at >= since)
+    if recent >= MAX_CITIES_PER_USER_PER_DAY:
+        raise HTTPException(
+            status_code=429,
+            detail="하루에 추가할 수 있는 도시 수를 넘었어요. 내일 다시 시도해 주세요.",
+        )
+
+    # Reuse the spelling of a continent that already exists so "Africa" and "africa"
+    # do not become two sections.
+    region = region_for_continent(body.continent)
+    continent = body.continent
+    if region is None:
+        for c in existing:
+            if c.region is None and same_name(c.continent, body.continent):
+                continent = c.continent
+                break
+
+    coords = geocode_city(body.name, body.country)
+    city = CommunityCustomCity(
+        slug=f"tmp-{uuid.uuid4().hex}",
+        name=body.name,
+        country=body.country,
+        continent=continent,
+        region=region,
+        lat=coords[0] if coords else None,
+        lng=coords[1] if coords else None,
+        user_id=user.id,
+    )
+    db.add(city)
+    db.flush()
+    city.slug = f"custom-{city.id}"
+    db.commit()
+    db.refresh(city)
+    return _custom_stat(city, (0, 0))
 
 
 @router.get("/cities/{city}/groups", response_model=list[CommunityGroupSummaryOut])
@@ -248,7 +346,7 @@ def list_city_groups(
     viewer: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ) -> list[CommunityGroupSummaryOut]:
-    _assert_city(city)
+    _assert_city(db, city)
     groups = (
         _group_query(db)
         .filter(CommunityGroup.city == city)
@@ -269,7 +367,7 @@ def create_group(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CommunityGroupDetailOut:
-    _assert_city(city)
+    _assert_city(db, city)
     group = CommunityGroup(
         city=city,
         song=body.song,

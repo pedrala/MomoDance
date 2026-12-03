@@ -6,12 +6,13 @@ import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
 import {
   deleteCommunityGroup,
+  getCommunityCity,
   getCommunityGroup,
   joinCommunityGroup,
   leaveCommunityGroup,
   updateCommunityGroup,
 } from "@/lib/api";
-import { findCommunityCity, formatEventDate } from "@/lib/communityCities";
+import { findCommunityCity, formatEventDate, isCustomCitySlug } from "@/lib/communityCities";
 import type { CommunityGroupDetail } from "@/lib/types";
 import Avatar from "./Avatar";
 import GroupBoard from "./GroupBoard";
@@ -128,7 +129,23 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
     }
   }
 
-  const cityKnown = group ? Boolean(findCommunityCity(group.city)) : false;
+  const builtInCity = group ? Boolean(findCommunityCity(group.city)) : false;
+  const customSlug = group && isCustomCitySlug(group.city) ? group.city : null;
+  const [customCityName, setCustomCityName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!customSlug) return;
+    let cancelled = false;
+    getCommunityCity(customSlug)
+      .then((row) => {
+        if (!cancelled) setCustomCityName(row.name ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [customSlug]);
+  const cityKnown = builtInCity || Boolean(customSlug);
+  const cityName = builtInCity && group ? t(`cities.${group.city}`) : (customCityName ?? "");
   const backHref = group && cityKnown ? `/community/${group.city}` : "/community";
   const chatFill = status === "ready" && tab === "chat" && Boolean(group?.joined);
 
@@ -172,8 +189,8 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
             <div
               className={
                 chatFill
-                  ? "z-40 shrink-0 border-b border-pink-deep bg-pink-soft"
-                  : "sticky top-20 z-40 border-b border-pink-deep bg-pink-soft"
+                  ? "z-40 shrink-0 border-b border-studio-lavender/60 bg-white"
+                  : "sticky top-20 z-40 border-b border-studio-lavender/60 bg-white lg:top-[5.3125rem]"
               }
             >
               <div className="mx-auto grid max-w-3xl grid-cols-4">
@@ -190,10 +207,10 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                     type="button"
                     onClick={() => setTab(key)}
                     aria-current={tab === key ? "page" : undefined}
-                    className={`px-1 py-3 text-sm font-semibold transition ${
+                    className={`px-2 py-3 text-center text-sm font-semibold transition md:px-3 md:text-base ${
                       tab === key
                         ? "border-b-2 border-studio-charcoal text-studio-charcoal"
-                        : "border-b-2 border-transparent text-studio-charcoal/70 hover:text-studio-charcoal"
+                        : "border-b-2 border-transparent text-studio-slate hover:text-studio-charcoal"
                     }`}
                   >
                     {t(label)}
@@ -211,7 +228,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
               href={backHref}
               className="text-sm font-medium text-studio-slate transition hover:text-studio-charcoal"
             >
-              {t("groupBack", { city: cityKnown ? t(`cities.${group.city}`) : "" })}
+              {t("groupBack", { city: cityName })}
             </Link>
 
             {editing ? (

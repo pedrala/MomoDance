@@ -5,6 +5,7 @@ from sqlalchemy import (
     Boolean,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     LargeBinary,
@@ -446,6 +447,29 @@ class CommunityTutorialNote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     user: Mapped["User"] = relationship()
+
+
+class CommunityCustomCity(Base):
+    """A city added by a member on top of the built-in globe cities.
+
+    `region` is one of the built-in regions (us/eu/asia/oceania) when the typed
+    continent matches one, otherwise it is NULL and `continent` is shown as its
+    own section at the bottom of the list. `lat`/`lng` come from a best-effort
+    geocoder and may be NULL (the city then only shows in the list).
+    """
+
+    __tablename__ = "community_custom_cities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    slug: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    country: Mapped[str] = mapped_column(String(60))
+    continent: Mapped[str] = mapped_column(String(60))
+    region: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class CommunityPhoto(Base):

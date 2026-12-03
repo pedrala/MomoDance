@@ -54,3 +54,8 @@ export function formatEventDate(iso: string, locale: string) {
     timeZone: "UTC",
   }).format(date);
 }
+
+/** Slugs of member-added cities look like `custom-12`. */
+export function isCustomCitySlug(slug: string): boolean {
+  return /^custom-\d+$/.test(slug);
+}

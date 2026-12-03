@@ -1,36 +1,37 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { getCommunityCities } from "@/lib/api";
 import { COMMUNITY_CITIES, type CommunityRegion } from "@/lib/communityCities";
+import type { CommunityCityStat } from "@/lib/types";
+import CityAddDialog from "./CityAddDialog";
 import CommunityGlobe, { type GlobeCityStat } from "./CommunityGlobe";
+import CornerAction from "./CornerAction";
 
+// Display order of the city list: Asia first, then the rest.
 const REGIONS: { region: CommunityRegion; labelKey: "regionUs" | "regionEu" | "regionAsia" | "regionOceania" }[] = [
+  { region: "asia", labelKey: "regionAsia" },
   { region: "us", labelKey: "regionUs" },
   { region: "eu", labelKey: "regionEu" },
-  { region: "asia", labelKey: "regionAsia" },
   { region: "oceania", labelKey: "regionOceania" },
 ];
 
+type CityEntry = { slug: string; name: string; country?: string };
+type Section = { key: string; label: string; cities: CityEntry[] };
+
 export default function CommunityOverview() {
   const t = useTranslations("community");
-  const [stats, setStats] = useState<Record<string, GlobeCityStat>>({});
+  const [rows, setRows] = useState<CommunityCityStat[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState<{ slug: string; name: string; onMap: boolean } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     getCommunityCities()
-      .then((rows) => {
-        if (cancelled) return;
-        setStats(
-          Object.fromEntries(
-            rows.map((row) => [
-              row.city,
-              { groupCount: row.group_count, memberCount: row.member_count },
-            ]),
-          ),
-        );
+      .then((data) => {
+        if (!cancelled) setRows(data);
       })
       // The globe and list still work without counts.
       .catch(() => {});
@@ -39,14 +40,80 @@ export default function CommunityOverview() {
     };
   }, []);
 
-  const byRegion = useMemo(
+  const stats = useMemo<Record<string, GlobeCityStat>>(
     () =>
-      REGIONS.map(({ region, labelKey }) => ({
-        labelKey,
-        cities: COMMUNITY_CITIES.filter((city) => city.region === region),
-      })),
-    [],
+      Object.fromEntries(
+        rows.map((row) => [
+          row.city,
+          { groupCount: row.group_count, memberCount: row.member_count },
+        ]),
+      ),
+    [rows],
   );
+
+  const customCities = useMemo(
+    () =>
+      rows.flatMap((row) =>
+        row.name && row.lat != null && row.lng != null
+          ? [{ slug: row.city, name: row.name, lat: row.lat, lng: row.lng }]
+          : [],
+      ),
+    [rows],
+  );
+
+  // Built-in regions first, with member-added cities appended to the matching one. A
+  // continent that is not built in becomes a new section after them, in the order it
+  // was first added.
+  const sections = useMemo<Section[]>(() => {
+    const list: Section[] = REGIONS.map(({ region, labelKey }) => ({
+      key: region,
+      label: t(labelKey),
+      cities: COMMUNITY_CITIES.filter((city) => city.region === region).map((city) => ({
+        slug: city.slug,
+        name: t(`cities.${city.slug}`),
+      })),
+    }));
+    for (const row of rows) {
+      if (!row.name) continue;
+      const entry = { slug: row.city, name: row.name, country: row.country ?? undefined };
+      const key = row.region ?? `continent:${row.continent ?? ""}`;
+      let section = list.find((item) => item.key === key);
+      if (!section) {
+        section = { key, label: row.continent ?? "", cities: [] };
+        list.push(section);
+      }
+      section.cities.push(entry);
+    }
+    return list;
+  }, [rows, t]);
+
+  const continents = useMemo(() => sections.map((section) => section.label), [sections]);
+
+  const onCreated = useCallback((city: CommunityCityStat) => {
+    // Show it right away, no reload.
+    setRows((prev) => [...prev.filter((row) => row.city !== city.city), city]);
+    setAdding(false);
+    setAdded({
+      slug: city.city,
+      name: city.name ?? "",
+      onMap: city.lat != null && city.lng != null,
+    });
+  }, []);
+
+  // Bring the new city into view and clear the highlight after a moment.
+  useEffect(() => {
+    if (!added) return;
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById(`city-${added.slug}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    const timer = window.setTimeout(() => setAdded(null), 6000);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [added]);
 
   return (
     <>
@@ -59,7 +126,7 @@ export default function CommunityOverview() {
             </p>
           </div>
           <div className="mt-6 md:mt-8">
-            <CommunityGlobe stats={stats} />
+            <CommunityGlobe stats={stats} customCities={customCities} />
           </div>
         </div>
       </section>
@@ -69,24 +136,43 @@ export default function CommunityOverview() {
           <h2 className="text-lg font-bold text-studio-charcoal md:text-xl">
             {t("cityListTitle")}
           </h2>
+          {added && (
+            <p
+              role="status"
+              className="mt-4 rounded-md bg-pink-soft/40 px-4 py-3 text-sm font-medium text-studio-charcoal"
+            >
+              {t("cityAddDone", { city: added.name })}
+              {!added.onMap && <span className="ml-1 text-studio-slate">{t("cityNoMap")}</span>}
+            </p>
+          )}
           <div className="mt-5 space-y-8">
-            {byRegion.map(({ labelKey, cities }) => (
-              <div key={labelKey}>
-                <h3 className="text-sm font-semibold text-studio-slate">{t(labelKey)}</h3>
+            {sections.map(({ key, label, cities }) => (
+              <div key={key}>
+                <h3 className="text-sm font-semibold text-studio-slate">{label}</h3>
                 <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {cities.map((city) => {
                     const stat = stats[city.slug];
                     const groupCount = stat?.groupCount ?? 0;
                     const memberCount = stat?.memberCount ?? 0;
+                    const fresh = added?.slug === city.slug;
                     return (
-                      <li key={city.slug}>
+                      <li key={city.slug} id={`city-${city.slug}`}>
                         <Link
                           href={`/community/${city.slug}`}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-studio-lavender/70 bg-white px-4 py-3.5 transition hover:border-pink-deep/50 hover:bg-studio-mist"
+                          className={`flex items-center justify-between gap-3 rounded-lg border bg-white px-4 py-3.5 transition hover:border-pink-deep/50 hover:bg-studio-mist ${
+                            fresh
+                              ? "border-pink-deep ring-2 ring-pink-soft"
+                              : "border-studio-lavender/70"
+                          }`}
                         >
                           <span className="min-w-0">
                             <span className="block truncate text-base font-semibold text-studio-charcoal">
-                              {t(`cities.${city.slug}`)}
+                              {city.name}
+                              {city.country && (
+                                <span className="ml-1.5 text-xs font-medium text-studio-slate">
+                                  {city.country}
+                                </span>
+                              )}
                             </span>
                             <span className="mt-1 block text-xs text-studio-slate">
                               {t("groupCount", { count: groupCount })}
@@ -107,6 +193,23 @@ export default function CommunityOverview() {
           </div>
         </div>
       </section>
+
+      <CornerAction>
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:opacity-90"
+        >
+          {t("cityAddButton")}
+        </button>
+      </CornerAction>
+      {adding && (
+        <CityAddDialog
+          continents={continents}
+          onClose={() => setAdding(false)}
+          onCreated={onCreated}
+        />
+      )}
     </>
   );
 }

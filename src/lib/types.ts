@@ -260,6 +260,13 @@ export type CommunityCityStat = {
   city: string;
   group_count: number;
   member_count: number;
+  // Only for member-added cities; built-in cities are named from the translations.
+  name?: string | null;
+  country?: string | null;
+  continent?: string | null;
+  region?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export type CommunityGroupSummary = {

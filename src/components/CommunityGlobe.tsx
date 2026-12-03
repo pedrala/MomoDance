@@ -35,6 +35,14 @@ const MAX_SCALE = 4;
 
 type Rotation = [number, number];
 
+type GlobeCity = {
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+  labelSide: "left" | "right" | "top" | "bottom";
+};
+
 /** The rotation that puts a point in the middle of the globe. */
 function rotationFor(point: GeoPoint): Rotation {
   return [-point.lng, clamp(-point.lat, -80, 80)];
@@ -46,15 +54,19 @@ function easeInOut(t: number) {
 
 export type GlobeCityStat = { groupCount: number; memberCount: number };
 
+/** A member-added city; only those with coordinates can be placed on the globe. */
+export type GlobeCustomCity = { slug: string; name: string; lat: number; lng: number };
+
 type Props = {
   stats: Record<string, GlobeCityStat>;
+  customCities?: GlobeCustomCity[];
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export default function CommunityGlobe({ stats }: Props) {
+export default function CommunityGlobe({ stats, customCities = [] }: Props) {
   const t = useTranslations("community");
   const router = useRouter();
   const uid = useId().replace(/:/g, "");
@@ -131,7 +143,11 @@ export default function CommunityGlobe({ stats }: Props) {
   const path = geoPath(projection);
   const viewCenter: [number, number] = [-rotation[0], -rotation[1]];
 
-  const markers = COMMUNITY_CITIES.flatMap((city) => {
+  const allCities: GlobeCity[] = [
+    ...COMMUNITY_CITIES.map((city) => ({ ...city, name: t(`cities.${city.slug}`) })),
+    ...customCities.map((city) => ({ ...city, labelSide: "right" as const })),
+  ];
+  const markers = allCities.flatMap((city) => {
     // Hide cities on the far side of the globe.
     if (geoDistance([city.lng, city.lat], viewCenter) > Math.PI / 2 - 0.04) return [];
     const point = projection([city.lng, city.lat]);
@@ -314,7 +330,7 @@ export default function CommunityGlobe({ stats }: Props) {
         {markers.map(({ city, x, y }) => {
           const stat = stats[city.slug];
           const count = stat?.groupCount ?? 0;
-          const name = t(`cities.${city.slug}`);
+          const name = city.name;
           const side = city.labelSide;
           const label =
             side === "right"

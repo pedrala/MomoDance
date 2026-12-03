@@ -513,6 +513,27 @@ class CommunityCityStatOut(BaseModel):
     city: str
     group_count: int
     member_count: int
+    # Only set for member-added cities (built-in ones are named by the frontend).
+    name: str | None = None
+    country: str | None = None
+    continent: str | None = None
+    region: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+
+
+class CommunityCityCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    country: str = Field(min_length=1, max_length=60)
+    continent: str = Field(min_length=1, max_length=60)
+
+    @field_validator("name", "country", "continent")
+    @classmethod
+    def strip_required(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("필수 항목을 입력해 주세요.")
+        return value
 
 
 class CommunityGroupSummaryOut(BaseModel):
