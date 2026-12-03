@@ -5,6 +5,7 @@ import StageCarousel from "@/components/StageCarousel";
 import CategoryShop from "@/components/CategoryShop";
 import SizeGuide from "@/components/SizeGuide";
 import Footer from "@/components/Footer";
+import HomeFooter from "@/components/HomeFooter";
 import { getProducts } from "@/lib/api";
 import type { Product } from "@/lib/types";
 
@@ -31,7 +32,9 @@ export default async function Home({ params }: Props) {
       </div>
       <CategoryShop id="products" products={products} />
       <SizeGuide />
-      <Footer />
+      <HomeFooter>
+        <Footer className="" />
+      </HomeFooter>
     </main>
   );
 }

@@ -13,7 +13,11 @@ import {
 } from "@/lib/api";
 import { findCommunityCity, formatEventDate } from "@/lib/communityCities";
 import type { CommunityGroupDetail } from "@/lib/types";
+import GroupBoard from "./GroupBoard";
 import GroupChat from "./GroupChat";
+import GroupPhotos from "./GroupPhotos";
+
+type GroupTab = "about" | "board" | "photos" | "chat";
 
 const inputClass =
   "mt-1.5 w-full rounded-md border border-studio-lavender/70 bg-white px-3 py-2.5 text-sm outline-none ring-pink-soft/40 focus:ring-2";
@@ -33,6 +37,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<GroupTab>("about");
   const [editing, setEditing] = useState(false);
   const [song, setSong] = useState("");
   const [title, setTitle] = useState("");
@@ -124,14 +129,33 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
 
   const cityKnown = group ? Boolean(findCommunityCity(group.city)) : false;
   const backHref = group && cityKnown ? `/community/${group.city}` : "/community";
+  const chatFill = status === "ready" && tab === "chat" && Boolean(group?.joined);
+
+  useEffect(() => {
+    if (!chatFill) return;
+    const html = document.documentElement;
+    const previousHtml = html.style.overflow;
+    const previousBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = previousHtml;
+      document.body.style.overflow = previousBody;
+    };
+  }, [chatFill]);
 
   return (
-    <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
-      <div className="mx-auto max-w-3xl">
-        {status === "loading" && <p className="text-sm text-studio-slate">{t("loading")}</p>}
-        {status === "error" && <p className="text-sm text-studio-slate">{t("loadFail")}</p>}
+    <section
+      className={
+        chatFill
+          ? "flex h-[calc(100dvh-5.25rem)] flex-col overflow-hidden bg-white pt-20 lg:h-[100dvh]"
+          : "bg-studio-mist pb-24 pt-20 lg:flex-1"
+      }
+    >
+        {status === "loading" && <p className="px-5 pt-6 text-sm text-studio-slate">{t("loading")}</p>}
+        {status === "error" && <p className="px-5 pt-6 text-sm text-studio-slate">{t("loadFail")}</p>}
         {status === "missing" && (
-          <div>
+          <div className="px-5 pt-6">
             <p className="text-sm text-studio-charcoal">{t("notFound")}</p>
             <Link
               href="/community"
@@ -144,6 +168,44 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
 
         {status === "ready" && group && (
           <>
+            <div
+              className={
+                chatFill
+                  ? "z-40 shrink-0 border-b border-[#5f8f45] bg-[#9bbf6a]"
+                  : "sticky top-20 z-40 border-b border-[#5f8f45] bg-[#9bbf6a]"
+              }
+            >
+              <div className="mx-auto grid max-w-3xl grid-cols-4">
+                {(
+                  [
+                    ["about", "tabAbout"],
+                    ["board", "tabBoard"],
+                    ["photos", "tabPhotos"],
+                    ["chat", "tabChat"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTab(key)}
+                    aria-current={tab === key ? "page" : undefined}
+                    className={`px-1 py-3 text-sm font-semibold transition ${
+                      tab === key
+                        ? "border-b-2 border-[#2c4a22] text-[#2c4a22]"
+                        : "border-b-2 border-transparent text-[#3f6b33] hover:text-[#2c4a22]"
+                    }`}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {chatFill ? (
+              <GroupChat groupId={groupId} />
+            ) : (
+            <div className="mx-auto max-w-3xl px-5 md:px-8">
+            {tab === "about" && (
+            <>
             <Link
               href={backHref}
               className="text-sm font-medium text-studio-slate transition hover:text-studio-charcoal"
@@ -281,15 +343,34 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
               <p className="mt-6 whitespace-pre-wrap break-words border-t border-studio-lavender/60 pt-6 text-sm leading-relaxed text-studio-charcoal md:text-base">
                 {group.body}
               </p>
+              <div className="mt-6 border-t border-studio-lavender/60 pt-6">
+                <h2 className="text-base font-bold text-studio-charcoal">
+                  {t("membersTitle", { count: group.member_count })}
+                </h2>
+                <ul className="mt-3 divide-y divide-studio-lavender/50">
+                  {group.members.map((member, index) => (
+                    <li
+                      key={`${member.name}-${index}`}
+                      className="flex items-center gap-2 py-2.5 text-sm text-studio-charcoal"
+                    >
+                      <span className={member.is_me ? "font-semibold" : undefined}>{member.name}</span>
+                      {member.is_me && (
+                        <span className="rounded-full bg-pink-soft/70 px-2 py-0.5 text-xs font-semibold">
+                          {t("meLabel")}
+                        </span>
+                      )}
+                      {member.is_host && (
+                        <span className="text-xs font-semibold text-studio-slate">{t("hostLabel")}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </article>
             )}
 
             <div className="mt-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-bold text-studio-charcoal">
-                  {t("membersTitle", { count: group.member_count })}
-                </h2>
-
+              <div className="flex flex-wrap items-center justify-end gap-3">
                 {authLoading ? null : group.is_past ? (
                   <p className="text-sm text-studio-slate">{t("joinPast")}</p>
                 ) : !user ? null : group.is_mine ? (
@@ -344,28 +425,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                   {error}
                 </p>
               )}
-
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {group.members.map((name, index) => (
-                  <li
-                    key={`${name}-${index}`}
-                    className="rounded-full bg-studio-mist px-3 py-1.5 text-sm text-studio-charcoal"
-                  >
-                    {name}
-                    {index === 0 && (
-                      <span className="ml-1.5 text-xs font-semibold text-studio-slate">
-                        · {t("hostLabel")}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              {user && !group.joined && (
-                <p className="mt-4 text-sm text-studio-slate">{t("chatMembersOnly")}</p>
-              )}
             </div>
-
-            {group.joined && <GroupChat groupId={groupId} />}
 
             {group.is_mine && !editing && (
               <div className="mt-4 flex justify-end gap-4">
@@ -387,9 +447,17 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 </button>
               </div>
             )}
+            </>
+            )}
+            {tab === "board" && <GroupBoard groupId={groupId} canWrite={group.joined} />}
+            {tab === "photos" && <GroupPhotos groupId={groupId} canUpload={Boolean(user)} />}
+            {tab === "chat" && (
+              <p className="mt-4 text-sm text-studio-slate">{t("chatMembersOnly")}</p>
+            )}
+            </div>
+            )}
           </>
         )}
-      </div>
     </section>
   );
 }

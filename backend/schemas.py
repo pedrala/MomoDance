@@ -515,11 +515,17 @@ class CommunityGroupSummaryOut(BaseModel):
     is_past: bool
 
 
+class CommunityMemberOut(BaseModel):
+    name: str
+    is_host: bool
+    is_me: bool
+
+
 class CommunityGroupDetailOut(CommunityGroupSummaryOut):
     video_url: str | None
     video_title: str | None
     body: str
-    members: list[str]
+    members: list[CommunityMemberOut]
     created_at: str
 
 
@@ -547,3 +553,35 @@ class CommunityChatOut(BaseModel):
     in_room: bool
     present: list[str]
     messages: list[CommunityChatMessageOut]
+
+
+class CommunityBoardPostIn(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    body: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("title", "body")
+    @classmethod
+    def strip_required(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("필수 항목을 입력해 주세요.")
+        return value
+
+
+class CommunityBoardPostOut(BaseModel):
+    id: int
+    title: str
+    body: str
+    author_name: str
+    created_at: str
+    is_mine: bool
+    can_delete: bool
+
+
+class CommunityPhotoOut(BaseModel):
+    id: int
+    url: str
+    author_name: str
+    created_at: str
+    is_mine: bool
+    can_delete: bool

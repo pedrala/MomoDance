@@ -314,6 +314,12 @@ class CommunityGroup(Base):
         cascade="all, delete-orphan",
         uselist=False,
     )
+    posts: Mapped[list["CommunityBoardPost"]] = relationship(
+        cascade="all, delete-orphan",
+    )
+    photos: Mapped[list["CommunityPhoto"]] = relationship(
+        cascade="all, delete-orphan",
+    )
 
 
 class CommunityMember(Base):
@@ -389,4 +395,37 @@ class CommunityChatPresence(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     room: Mapped["CommunityChatRoom"] = relationship(back_populates="presence")
+    user: Mapped["User"] = relationship()
+
+
+class CommunityBoardPost(Base):
+    """A bulletin-board post inside a community group. Any member may write one."""
+
+    __tablename__ = "community_board_posts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("community_groups.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship()
+
+
+class CommunityPhoto(Base):
+    """A picture in a community group's album."""
+
+    __tablename__ = "community_photos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("community_groups.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
     user: Mapped["User"] = relationship()

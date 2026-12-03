@@ -20,7 +20,7 @@ function TikTokIcon() {
   );
 }
 
-export default async function Footer() {
+export default async function Footer({ className = "hidden lg:block" }: { className?: string }) {
   const t = await getTranslations("footer");
 
   const rows = [
@@ -53,7 +53,7 @@ export default async function Footer() {
   ));
 
   return (
-    <footer className="bg-studio-slate px-5 py-7 text-white/80 md:px-8 md:py-8">
+    <footer className={`bg-studio-slate px-5 py-7 text-white/80 md:px-8 md:py-8 ${className}`}>
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <BrandLogo variant="footer" />

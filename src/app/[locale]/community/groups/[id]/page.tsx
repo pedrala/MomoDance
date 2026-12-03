@@ -12,7 +12,7 @@ export default function CommunityGroupPage({ params }: Props) {
   if (!Number.isInteger(groupId) || groupId < 1) notFound();
 
   return (
-    <main>
+    <main className="lg:flex lg:min-h-screen lg:flex-col">
       <Header />
       <GroupDetail groupId={groupId} />
       <Footer />

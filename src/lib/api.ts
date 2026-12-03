@@ -18,8 +18,10 @@ import type {
   NaverPayReserveResult,
   AdminInquiry,
   AdminInquiryList,
+  CommunityBoardPost,
   CommunityCityStat,
   CommunityChat,
+  CommunityPhoto,
   CommunityGroupDetail,
   CommunityGroupSummary,
   ProductInquiry,
@@ -919,14 +921,6 @@ export function enterGroupChat(groupId: number): Promise<CommunityChat> {
   );
 }
 
-export function leaveGroupChat(groupId: number): Promise<CommunityChat> {
-  return apiFetch<CommunityChat>(
-    `/api/community/groups/${groupId}/chat/enter`,
-    { method: "DELETE" },
-    true,
-  );
-}
-
 export function sendGroupChatMessage(groupId: number, body: string): Promise<CommunityChat> {
   return apiFetch<CommunityChat>(
     `/api/community/groups/${groupId}/chat/messages`,
@@ -954,6 +948,72 @@ export function updateCommunityGroup(
 
 export function deleteCommunityGroup(groupId: number): Promise<void> {
   return apiFetch<void>(`/api/community/groups/${groupId}`, { method: "DELETE" }, true);
+}
+
+export function getGroupPosts(groupId: number): Promise<CommunityBoardPost[]> {
+  return apiFetch<CommunityBoardPost[]>(
+    `/api/community/groups/${groupId}/posts`,
+    {},
+    Boolean(getToken()),
+  );
+}
+
+export function createGroupPost(
+  groupId: number,
+  input: { title: string; body: string },
+): Promise<CommunityBoardPost> {
+  return apiFetch<CommunityBoardPost>(
+    `/api/community/groups/${groupId}/posts`,
+    { method: "POST", body: JSON.stringify(input) },
+    true,
+  );
+}
+
+export function deleteGroupPost(groupId: number, postId: number): Promise<void> {
+  return apiFetch<void>(
+    `/api/community/groups/${groupId}/posts/${postId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function getGroupPhotos(groupId: number): Promise<CommunityPhoto[]> {
+  return apiFetch<CommunityPhoto[]>(
+    `/api/community/groups/${groupId}/photos`,
+    {},
+    Boolean(getToken()),
+  );
+}
+
+export async function uploadGroupPhoto(groupId: number, file: File): Promise<CommunityPhoto> {
+  const token = getToken();
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE}/api/community/groups/${groupId}/photos`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    body: form,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    let message = `요청 실패 (${res.status})`;
+    try {
+      const data = (await res.json()) as { detail?: unknown };
+      if (typeof data.detail === "string") message = data.detail;
+    } catch {
+      /* keep */
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<CommunityPhoto>;
+}
+
+export function deleteGroupPhoto(groupId: number, photoId: number): Promise<void> {
+  return apiFetch<void>(
+    `/api/community/groups/${groupId}/photos/${photoId}`,
+    { method: "DELETE" },
+    true,
+  );
 }
 
 export function formatPrice(price: number): string {

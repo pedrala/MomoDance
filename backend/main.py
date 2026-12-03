@@ -83,6 +83,14 @@ app.mount(
     name="user_photos",
 )
 
+uploads_community = DATA_DIR / "uploads" / "community"
+uploads_community.mkdir(parents=True, exist_ok=True)
+app.mount(
+    "/uploads/community",
+    StaticFiles(directory=str(uploads_community)),
+    name="community_photos",
+)
+
 uploads_tryon = DATA_DIR / "uploads" / "tryon"
 uploads_tryon.mkdir(parents=True, exist_ok=True)
 app.mount(

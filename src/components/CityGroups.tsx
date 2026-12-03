@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useAuth } from "@/context/AuthContext";
+import CornerAction from "./CornerAction";
 import { createCityGroup, getCityGroups } from "@/lib/api";
 import { formatEventDate } from "@/lib/communityCities";
 import type { CommunityGroupSummary } from "@/lib/types";
@@ -170,13 +171,15 @@ export default function CityGroups({ slug }: { slug: string }) {
               </div>
             </div>
           ) : !open ? (
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              {t("createButton")}
-            </button>
+            <CornerAction>
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:opacity-90"
+              >
+                {t("createButton")}
+              </button>
+            </CornerAction>
           ) : (
             <form
               onSubmit={onSubmit}

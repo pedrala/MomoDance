@@ -2,12 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  enterGroupChat,
-  getGroupChat,
-  leaveGroupChat,
-  sendGroupChatMessage,
-} from "@/lib/api";
+import { enterGroupChat, getGroupChat, sendGroupChatMessage } from "@/lib/api";
 import type { CommunityChat } from "@/lib/types";
 
 function formatTime(iso: string, locale: string) {
@@ -26,9 +21,10 @@ export default function GroupChat({ groupId }: { groupId: number }) {
   const listRef = useRef<HTMLDivElement>(null);
   const inRoom = Boolean(chat?.in_room);
 
+  // Opening the chat tab is entering the room, so messages show without another tap.
   useEffect(() => {
     let cancelled = false;
-    getGroupChat(groupId)
+    enterGroupChat(groupId)
       .then((next) => {
         if (!cancelled) setChat(next);
       })
@@ -55,18 +51,6 @@ export default function GroupChat({ groupId }: { groupId: number }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [chat?.messages]);
 
-  async function run(action: () => Promise<CommunityChat>) {
-    setBusy(true);
-    setError("");
-    try {
-      setChat(await action());
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t("actionFail"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function onSend(e: FormEvent) {
     e.preventDefault();
     const body = draft.trim();
@@ -84,40 +68,23 @@ export default function GroupChat({ groupId }: { groupId: number }) {
   }
 
   return (
-    <section className="mt-4 rounded-lg border border-studio-lavender/70 bg-white p-5 md:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-studio-charcoal">{t("chatTitle")}</h2>
-        {inRoom && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => run(() => leaveGroupChat(groupId))}
-            className="rounded-md border border-studio-lavender px-4 py-2 text-sm font-semibold text-studio-charcoal transition hover:bg-studio-mist disabled:opacity-60"
-          >
-            {t("chatLeave")}
-          </button>
+    <section className="flex min-h-0 flex-1 flex-col bg-white">
+      <div className="shrink-0 border-b border-studio-lavender/50 px-4 py-2">
+        <h2 className="text-sm font-bold text-studio-charcoal">{t("chatTitle")}</h2>
+        {chat && chat.present.length > 0 && (
+          <p className="mt-0.5 text-xs text-studio-slate">
+            {t("chatPresent")}: {chat.present.join(", ")}
+          </p>
         )}
       </div>
 
-      {!inRoom ? (
-        <button
-          type="button"
-          disabled={busy || chat === null}
-          onClick={() => run(() => enterGroupChat(groupId))}
-          className="mt-4 rounded-md bg-studio-charcoal px-5 py-3 text-sm font-semibold text-white transition hover:bg-studio-black disabled:opacity-60"
-        >
-          {t("chatEnter")}
-        </button>
+      {chat === null ? (
+        !error && <p className="px-4 py-4 text-sm text-studio-slate">{t("loading")}</p>
       ) : (
         <>
-          {chat && chat.present.length > 0 && (
-            <p className="mt-2 text-xs text-studio-slate">
-              {t("chatPresent")}: {chat.present.join(", ")}
-            </p>
-          )}
           <div
             ref={listRef}
-            className="mt-4 h-72 space-y-3 overflow-y-auto rounded-md bg-studio-mist px-3 py-3"
+            className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-studio-mist px-3 py-3"
           >
             {chat && chat.messages.length === 0 && (
               <p className="text-sm text-studio-slate">{t("chatEmpty")}</p>
@@ -140,7 +107,7 @@ export default function GroupChat({ groupId }: { groupId: number }) {
               </div>
             ))}
           </div>
-          <form onSubmit={onSend} className="mt-3 flex gap-2">
+          <form onSubmit={onSend} className="flex shrink-0 gap-2 border-t border-studio-lavender/50 px-3 py-2">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}

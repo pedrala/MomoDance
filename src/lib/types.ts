@@ -281,7 +281,7 @@ export type CommunityGroupDetail = CommunityGroupSummary & {
   video_url: string | null;
   video_title: string | null;
   body: string;
-  members: string[];
+  members: { name: string; is_host: boolean; is_me: boolean }[];
   created_at: string;
 };
 
@@ -298,4 +298,23 @@ export type CommunityChat = {
   in_room: boolean;
   present: string[];
   messages: CommunityChatMessage[];
+};
+
+export type CommunityBoardPost = {
+  id: number;
+  title: string;
+  body: string;
+  author_name: string;
+  created_at: string;
+  is_mine: boolean;
+  can_delete: boolean;
+};
+
+export type CommunityPhoto = {
+  id: number;
+  url: string;
+  author_name: string;
+  created_at: string;
+  is_mine: boolean;
+  can_delete: boolean;
 };

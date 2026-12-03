@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+import uuid
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -7,18 +10,24 @@ from auth import get_current_user, get_optional_user
 from data.community import COMMUNITY_CITIES, cutoff_date, is_city
 from database import get_db
 from models import (
+    CommunityBoardPost,
     CommunityChatMessage,
     CommunityChatPresence,
     CommunityChatRoom,
     CommunityGroup,
     CommunityMember,
+    CommunityPhoto,
     User,
 )
+from paths import DATA_DIR
 from mv_image import find_mv_image
 from routers.product_feedback_router import mask_name
 from schemas import (
+    CommunityBoardPostIn,
+    CommunityBoardPostOut,
     CommunityChatMessageIn,
     CommunityChatOut,
+    CommunityPhotoOut,
     CommunityCityStatOut,
     CommunityGroupCreate,
     CommunityGroupDetailOut,
@@ -93,7 +102,7 @@ def ensure_chat_rooms(db: Session) -> None:
 
 
 def _room_for(db: Session, group: CommunityGroup) -> CommunityChatRoom:
-    # Drop cached membership so enter, leave, and new messages show up immediately.
+    # Drop cached membership so entering and new messages show up immediately.
     db.expire_all()
     room = (
         db.query(CommunityChatRoom)
@@ -147,6 +156,23 @@ def _chat_out(room: CommunityChatRoom, user: User) -> CommunityChatOut:
     )
 
 
+def _member_list(group: CommunityGroup, viewer: User | None) -> list[dict]:
+    """The viewer first, then everyone else with the newest join on top."""
+    newest_first = sorted(group.members, key=lambda member: (member.created_at, member.id), reverse=True)
+    if viewer is not None:
+        mine = [member for member in newest_first if member.user_id == viewer.id]
+        rest = [member for member in newest_first if member.user_id != viewer.id]
+        newest_first = mine + rest
+    return [
+        {
+            "name": mask_name(member.user.name),
+            "is_host": member.user_id == group.author_id,
+            "is_me": viewer is not None and member.user_id == viewer.id,
+        }
+        for member in newest_first
+    ]
+
+
 def _detail(group: CommunityGroup, viewer: User | None) -> CommunityGroupDetailOut:
     return CommunityGroupDetailOut(
         **_summary(group, viewer),
@@ -156,7 +182,7 @@ def _detail(group: CommunityGroup, viewer: User | None) -> CommunityGroupDetailO
         video_title=group.video_title,
         body=group.body,
         # The author joins first, so the host is listed first.
-        members=[mask_name(m.user.name) for m in group.members],
+        members=_member_list(group, viewer),
         created_at=group.created_at.strftime("%Y.%m.%d"),
     )
 
@@ -345,23 +371,6 @@ def enter_chat(
     return _chat_out(_room_for(db, group), user)
 
 
-@router.delete("/groups/{group_id}/chat/enter", response_model=CommunityChatOut)
-def leave_chat(
-    group_id: int,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-) -> CommunityChatOut:
-    group = _get_group(db, group_id)
-    _require_member(group, user)
-    room = _room_for(db, group)
-    db.query(CommunityChatPresence).filter(
-        CommunityChatPresence.room_id == room.id,
-        CommunityChatPresence.user_id == user.id,
-    ).delete()
-    db.commit()
-    return _chat_out(_room_for(db, group), user)
-
-
 @router.post("/groups/{group_id}/chat/messages", response_model=CommunityChatOut)
 def post_chat_message(
     group_id: int,
@@ -388,6 +397,198 @@ def delete_group(
     group = _get_group(db, group_id)
     if group.author_id != user.id:
         raise HTTPException(status_code=403, detail="모임을 만든 사람만 삭제할 수 있어요.")
+    for photo in db.query(CommunityPhoto).filter(CommunityPhoto.group_id == group.id):
+        _remove_photo_file(photo.filename)
     db.delete(group)
+    db.commit()
+    return Response(status_code=204)
+
+
+COMMUNITY_UPLOAD = DATA_DIR / "uploads" / "community"
+_PHOTO_MAX_BYTES = 8 * 1024 * 1024
+_PHOTO_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+
+
+def _remove_photo_file(filename: str) -> None:
+    path = COMMUNITY_UPLOAD / filename
+    if path.is_file():
+        path.unlink()
+
+
+def _stamp(value) -> str:
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _require_joined(group: CommunityGroup, user: User) -> None:
+    if not _is_member(group, user):
+        raise HTTPException(status_code=403, detail="모임에 참가한 사람만 글을 쓸 수 있어요.")
+
+
+@router.get("/groups/{group_id}/posts", response_model=list[CommunityBoardPostOut])
+def list_posts(
+    group_id: int,
+    viewer: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> list[CommunityBoardPostOut]:
+    group = _get_group(db, group_id)
+    rows = (
+        db.query(CommunityBoardPost)
+        .options(joinedload(CommunityBoardPost.user))
+        .filter(CommunityBoardPost.group_id == group.id)
+        .order_by(CommunityBoardPost.id.desc())
+        .limit(100)
+        .all()
+    )
+    return [
+        CommunityBoardPostOut(
+            id=row.id,
+            title=row.title,
+            body=row.body,
+            author_name=mask_name(row.user.name),
+            created_at=_stamp(row.created_at),
+            is_mine=viewer is not None and row.user_id == viewer.id,
+            can_delete=viewer is not None
+            and (row.user_id == viewer.id or group.author_id == viewer.id),
+        )
+        for row in rows
+    ]
+
+
+@router.post(
+    "/groups/{group_id}/posts",
+    response_model=CommunityBoardPostOut,
+    status_code=201,
+)
+def create_post(
+    group_id: int,
+    body: CommunityBoardPostIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityBoardPostOut:
+    group = _get_group(db, group_id)
+    _require_joined(group, user)
+    row = CommunityBoardPost(
+        group_id=group.id,
+        user_id=user.id,
+        title=body.title,
+        body=body.body,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return CommunityBoardPostOut(
+        id=row.id,
+        title=row.title,
+        body=row.body,
+        author_name=mask_name(user.name),
+        created_at=_stamp(row.created_at),
+        is_mine=True,
+        can_delete=True,
+    )
+
+
+@router.delete("/groups/{group_id}/posts/{post_id}", status_code=204)
+def delete_post(
+    group_id: int,
+    post_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    group = _get_group(db, group_id)
+    row = (
+        db.query(CommunityBoardPost)
+        .filter(CommunityBoardPost.id == post_id, CommunityBoardPost.group_id == group.id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="글을 찾을 수 없습니다.")
+    if row.user_id != user.id and group.author_id != user.id:
+        raise HTTPException(status_code=403, detail="자신이 쓴 글만 지울 수 있어요.")
+    db.delete(row)
+    db.commit()
+    return Response(status_code=204)
+
+
+def _photo_out(row: CommunityPhoto, group: CommunityGroup, viewer: User | None) -> CommunityPhotoOut:
+    return CommunityPhotoOut(
+        id=row.id,
+        url=f"/uploads/community/{row.filename}",
+        author_name=mask_name(row.user.name),
+        created_at=_stamp(row.created_at),
+        is_mine=viewer is not None and row.user_id == viewer.id,
+        can_delete=viewer is not None
+        and (row.user_id == viewer.id or group.author_id == viewer.id),
+    )
+
+
+@router.get("/groups/{group_id}/photos", response_model=list[CommunityPhotoOut])
+def list_photos(
+    group_id: int,
+    viewer: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> list[CommunityPhotoOut]:
+    group = _get_group(db, group_id)
+    rows = (
+        db.query(CommunityPhoto)
+        .options(joinedload(CommunityPhoto.user))
+        .filter(CommunityPhoto.group_id == group.id)
+        .order_by(CommunityPhoto.id.desc())
+        .limit(200)
+        .all()
+    )
+    return [_photo_out(row, group, viewer) for row in rows]
+
+
+@router.post(
+    "/groups/{group_id}/photos",
+    response_model=CommunityPhotoOut,
+    status_code=201,
+)
+async def upload_photo(
+    group_id: int,
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CommunityPhotoOut:
+    """Any signed-in visitor may add a picture; joining is not required."""
+    group = _get_group(db, group_id)
+    ext = _PHOTO_TYPES.get((file.content_type or "").lower())
+    if not ext:
+        raise HTTPException(status_code=400, detail="JPEG, PNG, WebP 이미지만 올릴 수 있어요.")
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="빈 파일입니다.")
+    if len(data) > _PHOTO_MAX_BYTES:
+        raise HTTPException(status_code=400, detail="파일 크기는 8MB 이하여야 해요.")
+    COMMUNITY_UPLOAD.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{ext}"
+    Path(COMMUNITY_UPLOAD / filename).write_bytes(data)
+    row = CommunityPhoto(group_id=group.id, user_id=user.id, filename=filename)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    row.user = user
+    return _photo_out(row, group, user)
+
+
+@router.delete("/groups/{group_id}/photos/{photo_id}", status_code=204)
+def delete_photo(
+    group_id: int,
+    photo_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    group = _get_group(db, group_id)
+    row = (
+        db.query(CommunityPhoto)
+        .filter(CommunityPhoto.id == photo_id, CommunityPhoto.group_id == group.id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="사진을 찾을 수 없습니다.")
+    if row.user_id != user.id and group.author_id != user.id:
+        raise HTTPException(status_code=403, detail="자신이 올린 사진만 지울 수 있어요.")
+    _remove_photo_file(row.filename)
+    db.delete(row)
     db.commit()
     return Response(status_code=204)
