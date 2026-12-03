@@ -798,7 +798,7 @@
     "loading": "Loading…",
     "loadFail": "We couldn't load this. Please try again in a moment.",
     "notFound": "We couldn't find this group.",
-    "groupBack": "← {city} groups",
+    "tabCityHome": "{city} home",
     "dateLabel": "Date",
     "placeLabel": "Place",
     "hostLabel": "Host",

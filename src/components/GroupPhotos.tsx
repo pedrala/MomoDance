@@ -62,7 +62,7 @@ export default function GroupPhotos({
   }
 
   return (
-    <div className="mt-4">
+    <div className="mt-4 flex min-h-0 flex-1 flex-col">
       {!canUpload && <p className="text-sm text-studio-slate">{t("photoNeedLogin")}</p>}
 
       {error && (
@@ -71,13 +71,15 @@ export default function GroupPhotos({
         </p>
       )}
 
-      <div className="mt-4">
+      <div className="mt-4 flex min-h-0 flex-1 flex-col">
         {photos === null ? (
           <p className="text-sm text-studio-slate">{t("loading")}</p>
         ) : photos.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-studio-lavender bg-white/60 px-4 py-10 text-center text-sm text-studio-slate">
-            {t("photoEmpty")}
-          </p>
+          <div className="flex flex-1 items-center justify-center">
+            <p className="w-full rounded-lg border border-dashed border-studio-lavender bg-white/60 px-4 py-10 text-center text-sm text-studio-slate">
+              {t("photoEmpty")}
+            </p>
+          </div>
         ) : (
           <ul className="grid grid-cols-3 gap-1.5">
             {photos.map((photo) => {

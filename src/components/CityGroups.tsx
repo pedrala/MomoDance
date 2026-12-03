@@ -173,13 +173,7 @@ export default function CityGroups({ slug }: { slug: string }) {
   return (
     <section className="bg-studio-mist px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
       <div className="mx-auto max-w-3xl">
-        <Link
-          href="/community"
-          className="text-sm font-medium text-studio-slate transition hover:text-studio-charcoal"
-        >
-          {t("back")}
-        </Link>
-        <h1 className="mt-4 text-2xl font-bold leading-tight text-studio-charcoal md:text-3xl">
+        <h1 className="text-2xl font-bold leading-tight text-studio-charcoal md:text-3xl">
           {t("cityHeading", { city })}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-studio-slate md:text-base">

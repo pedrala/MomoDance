@@ -70,14 +70,13 @@ export default function GroupChat({ groupId }: { groupId: number }) {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
-      <div className="shrink-0 border-b border-studio-lavender/50 px-4 py-2">
-        <h2 className="text-sm font-bold text-studio-charcoal">{t("chatTitle")}</h2>
-        {chat && chat.present.length > 0 && (
-          <p className="mt-0.5 text-xs text-studio-slate">
+      {chat && chat.present.length > 0 && (
+        <div className="shrink-0 border-b border-studio-lavender/50 px-4 py-2">
+          <p className="text-xs text-studio-slate">
             {t("chatPresent")}: {chat.present.join(", ")}
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {chat === null ? (
         !error && <p className="px-4 py-4 text-sm text-studio-slate">{t("loading")}</p>

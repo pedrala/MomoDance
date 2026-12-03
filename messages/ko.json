@@ -798,7 +798,7 @@
     "loading": "불러오는 중…",
     "loadFail": "불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
     "notFound": "모임을 찾을 수 없어요.",
-    "groupBack": "← {city} 모임 목록",
+    "tabCityHome": "{city}홈",
     "dateLabel": "날짜",
     "placeLabel": "장소",
     "hostLabel": "만든 사람",

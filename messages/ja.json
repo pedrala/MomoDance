@@ -798,7 +798,7 @@
     "loading": "読み込み中…",
     "loadFail": "読み込めませんでした。しばらくしてからもう一度お試しください。",
     "notFound": "グループが見つかりません。",
-    "groupBack": "← {city}のグループ一覧",
+    "tabCityHome": "{city}ホーム",
     "dateLabel": "日付",
     "placeLabel": "場所",
     "hostLabel": "主催者",

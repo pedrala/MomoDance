@@ -148,6 +148,8 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const cityName = builtInCity && group ? t(`cities.${group.city}`) : (customCityName ?? "");
   const backHref = group && cityKnown ? `/community/${group.city}` : "/community";
   const chatFill = status === "ready" && tab === "chat" && Boolean(group?.joined);
+  // Photos tab: white page that fills the viewport so the empty state sits centered.
+  const photosFill = status === "ready" && tab === "photos";
 
   useEffect(() => {
     if (!chatFill) return;
@@ -167,7 +169,9 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
       className={
         chatFill
           ? "flex h-[calc(100dvh-5.25rem)] flex-col overflow-hidden bg-white pt-20 lg:h-[100dvh]"
-          : "bg-studio-mist pb-24 pt-20 lg:flex-1"
+          : photosFill
+            ? "flex min-h-[100dvh] flex-col bg-white pb-24 pt-20 lg:flex-1"
+            : "bg-studio-mist pb-24 pt-20 lg:flex-1"
       }
     >
         {status === "loading" && <p className="px-5 pt-6 text-sm text-studio-slate">{t("loading")}</p>}
@@ -193,11 +197,35 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                   : "sticky top-20 z-40 border-b border-studio-lavender/60 bg-white lg:top-[5.3125rem]"
               }
             >
-              <div className="mx-auto grid max-w-3xl grid-cols-4">
+              <div className="mx-auto grid max-w-3xl grid-cols-5">
                 {(
                   [
                     ["about", "tabAbout"],
                     ["board", "tabBoard"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setTab(key)}
+                    aria-current={tab === key ? "page" : undefined}
+                    className={`px-1 py-3 text-center text-sm font-semibold transition md:px-3 md:text-base ${
+                      tab === key
+                        ? "border-b-2 border-studio-charcoal text-studio-charcoal"
+                        : "border-b-2 border-transparent text-studio-slate hover:text-studio-charcoal"
+                    }`}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+                <Link
+                  href={backHref}
+                  className="border-b-2 border-transparent px-1 py-3 text-center text-sm font-semibold leading-tight text-studio-slate transition hover:text-studio-charcoal md:px-3 md:text-base"
+                >
+                  {t("tabCityHome", { city: cityName })}
+                </Link>
+                {(
+                  [
                     ["photos", "tabPhotos"],
                     ["chat", "tabChat"],
                   ] as const
@@ -207,7 +235,7 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                     type="button"
                     onClick={() => setTab(key)}
                     aria-current={tab === key ? "page" : undefined}
-                    className={`px-2 py-3 text-center text-sm font-semibold transition md:px-3 md:text-base ${
+                    className={`px-1 py-3 text-center text-sm font-semibold transition md:px-3 md:text-base ${
                       tab === key
                         ? "border-b-2 border-studio-charcoal text-studio-charcoal"
                         : "border-b-2 border-transparent text-studio-slate hover:text-studio-charcoal"
@@ -224,16 +252,9 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                 <GroupChat groupId={groupId} />
               </div>
             ) : (
-            <div className="mx-auto max-w-3xl px-5 md:px-8">
+            <div className={`mx-auto max-w-3xl px-5 md:px-8 ${photosFill ? "flex min-h-0 flex-1 flex-col" : ""}`}>
             {tab === "about" && (
             <>
-            <Link
-              href={backHref}
-              className="text-sm font-medium text-studio-slate transition hover:text-studio-charcoal"
-            >
-              {t("groupBack", { city: cityName })}
-            </Link>
-
             {editing ? (
               <form
                 onSubmit={onSave}
