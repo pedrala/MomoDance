@@ -120,14 +120,10 @@ export default function VirtualTryOn({ product }: Props) {
           type="button"
           disabled
           aria-disabled="true"
-          title={t("tryonDisabledHint")}
           className="w-full cursor-not-allowed rounded-md border border-studio-charcoal/10 bg-studio-mist/60 px-4 py-3 text-sm font-semibold text-studio-slate/70"
         >
           {t("tryonDisabled")}
         </button>
-        <p className="mt-2 text-center text-xs text-studio-slate">
-          {t("tryonDisabledHint")}
-        </p>
       </div>
     );
   }

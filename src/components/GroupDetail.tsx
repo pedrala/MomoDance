@@ -172,8 +172,8 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
             <div
               className={
                 chatFill
-                  ? "z-40 shrink-0 border-b border-[#5f8f45] bg-[#9bbf6a]"
-                  : "sticky top-20 z-40 border-b border-[#5f8f45] bg-[#9bbf6a]"
+                  ? "z-40 shrink-0 border-b border-pink-deep bg-pink-soft"
+                  : "sticky top-20 z-40 border-b border-pink-deep bg-pink-soft"
               }
             >
               <div className="mx-auto grid max-w-3xl grid-cols-4">
@@ -192,8 +192,8 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
                     aria-current={tab === key ? "page" : undefined}
                     className={`px-1 py-3 text-sm font-semibold transition ${
                       tab === key
-                        ? "border-b-2 border-[#2c4a22] text-[#2c4a22]"
-                        : "border-b-2 border-transparent text-[#3f6b33] hover:text-[#2c4a22]"
+                        ? "border-b-2 border-studio-charcoal text-studio-charcoal"
+                        : "border-b-2 border-transparent text-studio-charcoal/70 hover:text-studio-charcoal"
                     }`}
                   >
                     {t(label)}
