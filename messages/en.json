@@ -994,6 +994,7 @@
     "tiktok": "TikTok",
     "allRights": "ALL RIGHTS RESERVED",
     "terms": "Terms of Use",
+    "refund": "Returns & refunds",
     "privacyPolicy": "Privacy Policy",
     "bulkOrder": "Group orders"
   },
@@ -1003,6 +1004,10 @@
   },
   "privacy": {
     "pageTitle": "Privacy Policy",
+    "back": "Back to home"
+  },
+  "refund": {
+    "pageTitle": "Returns & refunds",
     "back": "Back to home"
   },
   "common": {

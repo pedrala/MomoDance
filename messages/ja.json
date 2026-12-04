@@ -994,6 +994,7 @@
     "tiktok": "TikTok",
     "allRights": "ALL RIGHTS RESERVED",
     "terms": "ショッピングモール利用約款",
+    "refund": "交換・返品・返金",
     "privacyPolicy": "個人情報処理方針",
     "bulkOrder": "団体注文のお問い合わせ"
   },
@@ -1003,6 +1004,10 @@
   },
   "privacy": {
     "pageTitle": "個人情報処理方針",
+    "back": "ホームへ"
+  },
+  "refund": {
+    "pageTitle": "交換・返品・返金",
     "back": "ホームへ"
   },
   "common": {

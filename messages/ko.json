@@ -994,6 +994,7 @@
     "tiktok": "TikTok",
     "allRights": "ALL RIGHTS RESERVED",
     "terms": "쇼핑몰 이용약관",
+    "refund": "교환·반품·환불",
     "privacyPolicy": "개인정보 처리방침",
     "bulkOrder": "단체주문문의"
   },
@@ -1003,6 +1004,10 @@
   },
   "privacy": {
     "pageTitle": "개인정보 처리방침",
+    "back": "홈으로"
+  },
+  "refund": {
+    "pageTitle": "교환·반품·환불",
     "back": "홈으로"
   },
   "common": {

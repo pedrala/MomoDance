@@ -132,6 +132,15 @@ export default async function Footer({ className = "hidden lg:block" }: { classN
             |
           </span>
           <Link
+            href="/refund"
+            className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
+          >
+            {t("refund")}
+          </Link>
+          <span className="text-white/30" aria-hidden>
+            |
+          </span>
+          <Link
             href="/privacy"
             className="text-xs font-medium text-white/70 underline-offset-2 transition hover:text-white hover:underline"
           >
