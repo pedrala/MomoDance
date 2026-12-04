@@ -315,7 +315,7 @@ export default function AdminProducts({ onSessionExpired }: Props) {
             ))}
             {draft.images.length < MAX_IMAGES && (
               <li>
-                <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-studio-slate/50 bg-white text-center text-xs text-studio-slate hover:bg-studio-mist">
+                <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-studio-slate/50 bg-white text-center text-xs text-studio-slate transition hover:border-studio-charcoal hover:text-studio-charcoal">
                   <span className="text-2xl leading-none">＋</span>
                   <span className="mt-1">
                     {uploading ? "올리는 중…" : "이미지 추가"}
@@ -485,7 +485,7 @@ export default function AdminProducts({ onSessionExpired }: Props) {
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                     on
                       ? "border-studio-charcoal bg-studio-charcoal text-white"
-                      : "border-studio-lavender/70 bg-white text-studio-slate hover:bg-studio-mist"
+                      : "border-studio-lavender/70 bg-white text-studio-slate transition hover:border-studio-charcoal hover:text-studio-charcoal"
                   }`}
                 >
                   {tags(tag)}
