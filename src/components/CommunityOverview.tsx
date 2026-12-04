@@ -293,19 +293,19 @@ export default function CommunityOverview() {
               </div>
             ))}
           </div>
-          <div className="mt-14 border-t border-studio-lavender/70 pt-8">
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="text-lg font-bold text-studio-charcoal md:text-xl">
-                {t("groupSummaryTitle")}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setAdding(true)}
-                className="shrink-0 rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-              >
-                {t("cityAddButton")}
-              </button>
-            </div>
+          <div className="mt-14 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="shrink-0 rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              {t("cityAddButton")}
+            </button>
+          </div>
+          <div className="mt-6 border-t border-studio-lavender/70 pt-8">
+            <h2 className="text-lg font-bold text-studio-charcoal md:text-xl">
+              {t("groupSummaryTitle")}
+            </h2>
             {countsReady && (
               <>
                 {openedGroups.cities.length > 0 && (
