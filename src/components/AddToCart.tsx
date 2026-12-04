@@ -158,7 +158,7 @@ export default function AddToCart({ product }: Props) {
             type="button"
             onClick={handleAdd}
             disabled={pending || !canSubmit}
-            className="flex-1 rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60 lg:flex-none"
+            className="flex-1 rounded-md bg-pink-soft px-5 py-3 text-sm font-semibold text-studio-charcoal transition hover:bg-pink-deep disabled:opacity-60 lg:min-w-[14rem] lg:flex-none lg:px-10"
           >
             {pending ? t("adding") : t("addToCart")}
           </button>
