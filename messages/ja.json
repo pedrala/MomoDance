@@ -66,6 +66,11 @@
     "inquirySubmitting": "登録中…",
     "inquiryLoginHint": "問い合わせはログイン後に書けます。",
     "inquiryPending": "回答待ち",
+    "gender": {
+      "female": "レディース",
+      "male": "メンズ",
+      "unisex": "ユニセックス"
+    },
     "moderatorDelete": "削除",
     "moderatorDeleteReviewConfirm": "このレビューを削除しますか？元に戻せません。",
     "moderatorDeleteInquiryConfirm": "この問い合わせを削除しますか？元に戻せません。",

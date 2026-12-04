@@ -26,6 +26,8 @@ type Draft = {
   name: string;
   slug: string;
   category: string;
+  /** Empty until the admin picks one (required to save). */
+  gender: "" | "female" | "male" | "unisex";
   price: string;
   colors: string;
   sizes: string;
@@ -42,12 +44,19 @@ type Draft = {
 
 const MAX_IMAGES = 12;
 
+const GENDERS = [
+  { id: "female", label: "여성" },
+  { id: "male", label: "남성" },
+  { id: "unisex", label: "유니섹스" },
+] as const;
+
 function emptyDraft(category: string): Draft {
   return {
     id: null,
     name: "",
     slug: "",
     category,
+    gender: "",
     price: "",
     colors: "",
     sizes: "S, M, L, XL",
@@ -69,6 +78,7 @@ function draftFromProduct(p: Product): Draft {
     name: p.name,
     slug: p.slug,
     category: p.category,
+    gender: p.gender ?? "",
     price: String(p.price),
     colors: p.colors.join(", "),
     sizes: p.sizes.join(", "),
@@ -197,6 +207,10 @@ export default function AdminProducts({ onSessionExpired }: Props) {
       setFormError("상품 이미지를 한 장 이상 올려 주세요.");
       return;
     }
+    if (!draft.gender) {
+      setFormError("남성·여성·유니섹스 중 하나를 선택해 주세요.");
+      return;
+    }
     const price = Number(draft.price);
     if (!Number.isInteger(price) || price < 0) {
       setFormError("가격은 0 이상의 숫자로 입력해 주세요.");
@@ -206,6 +220,7 @@ export default function AdminProducts({ onSessionExpired }: Props) {
       name: draft.name.trim(),
       slug: draft.slug.trim() || null,
       category: draft.category,
+      gender: draft.gender,
       price,
       colors: splitList(draft.colors),
       sizes: splitList(draft.sizes),
@@ -359,6 +374,32 @@ export default function AdminProducts({ onSessionExpired }: Props) {
               ))}
             </select>
           </label>
+          <div className="text-sm sm:col-span-2">
+            <span className="font-medium text-studio-charcoal">
+              성별 구분 <span className="font-normal text-red-600">필수</span>
+            </span>
+            <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup">
+              {GENDERS.map((g) => {
+                const on = draft.gender === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => patch({ gender: g.id })}
+                    className={`rounded-md border px-5 py-2 text-sm font-semibold transition ${
+                      on
+                        ? "border-studio-charcoal bg-studio-charcoal text-white"
+                        : "border-studio-lavender/70 bg-white text-studio-slate hover:border-studio-charcoal hover:text-studio-charcoal"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <label className="block text-sm">
             <span className="font-medium text-studio-charcoal">가격(원)</span>
             <input
@@ -571,7 +612,9 @@ export default function AdminProducts({ onSessionExpired }: Props) {
                   {p.name}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-studio-slate">
-                  #{p.id} · {p.category} · {formatPrice(p.price)}
+                  #{p.id} · {p.category}
+                  {p.gender ? ` · ${GENDERS.find((g) => g.id === p.gender)?.label ?? ""}` : ""} ·{" "}
+                  {formatPrice(p.price)}
                 </p>
               </div>
               <button

@@ -66,6 +66,11 @@
     "inquirySubmitting": "Submitting…",
     "inquiryLoginHint": "Sign in to ask a question.",
     "inquiryPending": "Awaiting reply",
+    "gender": {
+      "female": "Women",
+      "male": "Men",
+      "unisex": "Unisex"
+    },
     "moderatorDelete": "Delete",
     "moderatorDeleteReviewConfirm": "Delete this review? This can’t be undone.",
     "moderatorDeleteInquiryConfirm": "Delete this question? This can’t be undone.",

@@ -83,8 +83,13 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
 
             <div className="lg:pt-4">
-              <p className="text-sm font-medium text-studio-slate">
+              <p className="flex items-center gap-2 text-sm font-medium text-studio-slate">
                 {localized.category}
+                {localized.gender && (
+                  <span className="rounded-full border border-studio-lavender/70 bg-white px-2.5 py-0.5 text-xs font-semibold text-studio-charcoal">
+                    {t(`gender.${localized.gender}`)}
+                  </span>
+                )}
               </p>
               <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-studio-charcoal md:text-4xl">
                 {localized.name}

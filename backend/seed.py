@@ -32,6 +32,7 @@ def product_to_dict(row: Product) -> dict:
         "style_tags": parse_style_tags(row.style_tags),
         # Edited in the admin page: the shop shows these texts as typed, not the bundled translations.
         "managed": bool(row.admin_managed),
+        "gender": row.gender,
     }
 
 

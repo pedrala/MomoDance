@@ -892,8 +892,9 @@ export function answerAdminInquiry(
 
 export type AdminProductInput = Omit<
   Product,
-  "id" | "slug" | "managed" | "style_tags" | "look_tag"
+  "id" | "slug" | "managed" | "style_tags" | "look_tag" | "gender"
 > & {
+  gender: "female" | "male" | "unisex";
   /** Empty = the server makes one (product-<id>). */
   slug: string | null;
   look_tag: string | null;

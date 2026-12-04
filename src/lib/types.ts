@@ -18,6 +18,8 @@ export type Product = {
   style_tags?: string[];
   /** Edited in the admin page: show its texts as typed instead of the bundled translations. */
   managed?: boolean;
+  /** Who the product is for; null on products that were never given one. */
+  gender?: "female" | "male" | "unisex" | null;
 };
 
 export type UserPhoto = {

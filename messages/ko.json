@@ -66,6 +66,11 @@
     "inquirySubmitting": "등록 중…",
     "inquiryLoginHint": "문의는 로그인 후 작성할 수 있어요.",
     "inquiryPending": "답변 대기 중",
+    "gender": {
+      "female": "여성",
+      "male": "남성",
+      "unisex": "유니섹스"
+    },
     "moderatorDelete": "삭제",
     "moderatorDeleteReviewConfirm": "이 리뷰를 삭제할까요? 되돌릴 수 없어요.",
     "moderatorDeleteInquiryConfirm": "이 문의를 삭제할까요? 되돌릴 수 없어요.",

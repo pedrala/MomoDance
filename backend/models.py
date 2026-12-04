@@ -46,6 +46,8 @@ class Product(Base):
     admin_managed: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false(), nullable=False
     )
+    # female | male | unisex; empty for products created before this was added
+    gender: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
 
 class DeletedProduct(Base):

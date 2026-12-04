@@ -10,6 +10,8 @@ import json
 import re
 import uuid
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func
@@ -75,6 +77,8 @@ class ProductAdminIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     slug: str | None = Field(default=None, max_length=120)
     category: str
+    # Who the product is cut for; shown on the product page.
+    gender: Literal["female", "male", "unisex"]
     price: int = Field(ge=0, le=100_000_000)
     colors: list[str] = Field(max_length=20)
     sizes: list[str] = Field(max_length=20)
@@ -190,6 +194,7 @@ def _all_images(row: Product) -> list[str]:
 def _apply(row: Product, body: ProductAdminIn) -> None:
     row.name = body.name
     row.category = body.category
+    row.gender = body.gender
     row.price = body.price
     row.colors_json = json.dumps(body.colors, ensure_ascii=False)
     row.sizes_json = json.dumps(body.sizes, ensure_ascii=False)
