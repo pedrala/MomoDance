@@ -10,6 +10,8 @@ export default function ChatWidget() {
   // Pages with a fixed bottom action bar on mobile: lift the button above it.
   const hasBottomBar =
     /^\/(products\/|cart|checkout|orders\/\d+\/pay)/.test(pathname || "");
+  // The product page hides the menu bar, so its add-to-cart bar sits at the very bottom.
+  const onProduct = /^\/products\//.test(pathname || "");
   // Group write/upload buttons sit in the same corner. Keep the to-top control above them.
   const aboveGroupFab = /^\/community\/groups\/\d+/.test(pathname || "");
   const [showToTop, setShowToTop] = useState(false);
@@ -40,7 +42,13 @@ export default function ChatWidget() {
   return (
     <div
       className={`fixed right-4 z-[80] lg:hidden ${
-        hasBottomBar ? "bottom-[10.25rem]" : aboveGroupFab ? "bottom-[10.5rem]" : "bottom-[6.25rem]"
+        onProduct
+          ? "bottom-[5rem]"
+          : hasBottomBar
+            ? "bottom-[10.25rem]"
+            : aboveGroupFab
+              ? "bottom-[10.5rem]"
+              : "bottom-[6.25rem]"
       }`}
     >
       <button

@@ -193,6 +193,7 @@ export default function Header() {
   const mobileItemClass =
     "flex flex-col items-center justify-center gap-1 rounded-md px-1 py-1 text-center text-[10px] font-medium leading-none text-white/90";
   const onHome = pathname === "/" && hash !== "#products";
+  const hideBottomNav = /^\/products\//.test(pathname);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-studio-black">
@@ -308,7 +309,10 @@ export default function Header() {
 
       <nav
         aria-label={t("menu")}
-        className="fixed inset-x-0 bottom-0 z-50 grid h-[5.25rem] grid-cols-5 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-50 ${
+          // The product page has its own bottom bar (add to cart), so the menu steps aside.
+          hideBottomNav ? "hidden" : "grid"
+        } h-[5.25rem] grid-cols-5 content-center gap-1 border-t border-white/10 bg-studio-black px-1 lg:hidden`}
       >
         <Link
           href="/#products"

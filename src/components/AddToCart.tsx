@@ -138,7 +138,7 @@ export default function AddToCart({ product }: Props) {
       </div>
 
       {/* Mobile: pinned to the bottom of the screen. Desktop: inline. */}
-      <div className="fixed inset-x-0 bottom-[5.25rem] z-40 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-studio-lavender/60 bg-white px-4 py-3 shadow-[0_-4px_14px_rgba(0,0,0,0.08)] lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none">
         {(message || error) && (
           <div className="mb-2 lg:hidden">
             {message && (
