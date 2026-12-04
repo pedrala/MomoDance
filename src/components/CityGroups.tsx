@@ -311,28 +311,31 @@ export default function CityGroups({ slug }: { slug: string }) {
               {t("empty")}
             </p>
           ) : (
-            <div className="space-y-8">
-              {upcoming.length > 0 && (
-                <div>
-                  <h2 className="text-base font-bold text-studio-charcoal">{t("upcoming")}</h2>
-                  <ul className="mt-3 space-y-3">
-                    {upcoming.map((group) => (
-                      <GroupCard key={group.id} group={group} />
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {past.length > 0 && (
-                <div>
-                  <h2 className="text-base font-bold text-studio-slate">{t("past")}</h2>
-                  <ul className="mt-3 space-y-3">
-                    {past.map((group) => (
-                      <GroupCard key={group.id} group={group} />
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <>
+              <p className="mb-5 text-sm text-studio-slate">{t("listHint")}</p>
+              <div className="space-y-8">
+                {upcoming.length > 0 && (
+                  <div>
+                    <h2 className="text-base font-bold text-studio-charcoal">{t("upcoming")}</h2>
+                    <ul className="mt-3 space-y-3">
+                      {upcoming.map((group) => (
+                        <GroupCard key={group.id} group={group} />
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {past.length > 0 && (
+                  <div>
+                    <h2 className="text-base font-bold text-studio-slate">{t("past")}</h2>
+                    <ul className="mt-3 space-y-3">
+                      {past.map((group) => (
+                        <GroupCard key={group.id} group={group} />
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
