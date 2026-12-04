@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { getCommunityCities } from "@/lib/api";
-import { COMMUNITY_CITIES, type CommunityRegion } from "@/lib/communityCities";
+import { COMMUNITY_CITIES, findCommunityCity, type CommunityRegion } from "@/lib/communityCities";
+import { readMyCity, writeMyCity } from "@/lib/myCity";
 import { detectViewerCity, type ViewerCity } from "@/lib/viewerLocation";
 import type { CommunityCityStat } from "@/lib/types";
 import CityAddDialog from "./CityAddDialog";
@@ -27,12 +28,22 @@ export default function CommunityOverview() {
   const [rows, setRows] = useState<CommunityCityStat[]>([]);
   const [countsReady, setCountsReady] = useState(false);
   const [viewer, setViewer] = useState<ViewerCity | null>(null);
+  // The city the visitor chose themselves (kept in this browser); it wins over the timezone.
+  const [myCity, setMyCity] = useState<string | null>(null);
+  const [myCityNote, setMyCityNote] = useState("");
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<{ slug: string; name: string; onMap: boolean } | null>(null);
 
   useEffect(() => {
     setViewer(detectViewerCity());
+    setMyCity(readMyCity());
   }, []);
+
+  useEffect(() => {
+    if (!myCityNote) return;
+    const timer = window.setTimeout(() => setMyCityNote(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [myCityNote]);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,12 +122,41 @@ export default function CommunityOverview() {
 
   // Built-in cities always exist. A timezone city that is not on the globe counts only
   // when a member has added a city with the same name.
-  const viewerSlug = useMemo(() => {
+  const detectedSlug = useMemo(() => {
     if (!viewer) return null;
     if (viewer.kind === "community") return viewer.slug;
     const name = t(`viewerCities.${viewer.id}`);
     return rows.find((row) => row.name === name)?.city ?? null;
   }, [viewer, rows, t]);
+
+  // The picked city, ignored when it no longer exists in the list.
+  const chosenCity = useMemo(() => {
+    if (!myCity) return null;
+    for (const section of sections) {
+      const found = section.cities.find((city) => city.slug === myCity);
+      if (found) return found;
+    }
+    return null;
+  }, [myCity, sections]);
+  const viewerSlug = chosenCity?.slug ?? detectedSlug;
+
+  const homePoint = useMemo(() => {
+    if (!chosenCity) return null;
+    const builtIn = findCommunityCity(chosenCity.slug);
+    if (builtIn) return { lat: builtIn.lat, lng: builtIn.lng };
+    const custom = customCities.find((city) => city.slug === chosenCity.slug);
+    return custom ? { lat: custom.lat, lng: custom.lng } : null;
+  }, [chosenCity, customCities]);
+
+  function onMyCityChange(value: string) {
+    const next = value || null;
+    setMyCity(next);
+    writeMyCity(next);
+    const name = next
+      ? (sections.flatMap((s) => s.cities).find((city) => city.slug === next)?.name ?? "")
+      : "";
+    setMyCityNote(next ? t("myCitySaved", { city: name }) : t("myCityReset"));
+  }
 
   const onCreated = useCallback((city: CommunityCityStat) => {
     // Show it right away, no reload.
@@ -155,7 +195,40 @@ export default function CommunityOverview() {
             </p>
           </div>
           <div className="mt-6 md:mt-8">
-            <CommunityGlobe stats={stats} customCities={customCities} selectedSlug={viewerSlug} />
+            <CommunityGlobe
+              stats={stats}
+              customCities={customCities}
+              selectedSlug={viewerSlug}
+              viewerName={chosenCity?.name ?? null}
+              homePoint={homePoint}
+              viewerControl={
+                <label className="flex items-center gap-2 text-xs text-white/70">
+                  <span>{t("myCityLabel")}</span>
+                  <select
+                    value={chosenCity?.slug ?? ""}
+                    onChange={(e) => onMyCityChange(e.target.value)}
+                    className="max-w-[11rem] rounded-md border border-white/25 bg-studio-black px-2 py-1.5 text-xs text-white [color-scheme:dark]"
+                  >
+                    <option value="">{t("myCityAuto")}</option>
+                    {sections.map(({ key, label, cities }) => (
+                      <optgroup key={key} label={label}>
+                        {cities.map((city) => (
+                          <option key={city.slug} value={city.slug}>
+                            {city.name}
+                            {city.country ? ` · ${city.country}` : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+              }
+            />
+            {myCityNote && (
+              <p role="status" className="mt-2 text-center text-xs text-pink-soft">
+                {myCityNote}
+              </p>
+            )}
           </div>
         </div>
       </section>

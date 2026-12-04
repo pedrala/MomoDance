@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
@@ -62,13 +62,26 @@ type Props = {
   customCities?: GlobeCustomCity[];
   /** Slug of the visitor's city when that city exists on the globe. */
   selectedSlug?: string | null;
+  /** The city the visitor picked themselves. It wins over the timezone guess. */
+  viewerName?: string | null;
+  /** Where to face when the visitor picked a city; null falls back to the timezone. */
+  homePoint?: GeoPoint | null;
+  /** Shown next to the city name, e.g. the picker. */
+  viewerControl?: ReactNode;
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export default function CommunityGlobe({ stats, customCities = [], selectedSlug = null }: Props) {
+export default function CommunityGlobe({
+  stats,
+  customCities = [],
+  selectedSlug = null,
+  viewerName = null,
+  homePoint = null,
+  viewerControl,
+}: Props) {
   const t = useTranslations("community");
   const router = useRouter();
   const uid = useId().replace(/:/g, "");
@@ -129,15 +142,21 @@ export default function CommunityGlobe({ stats, customCities = [], selectedSlug 
 
   // Face the visitor's own part of the world. Done after mount because the server cannot
   // know the visitor's timezone, and the page is rendered there first.
+  const pickedLat = homePoint?.lat;
+  const pickedLng = homePoint?.lng;
   useEffect(() => {
-    const point = detectViewerPoint();
+    // A city the visitor picked beats the timezone guess.
+    const point =
+      pickedLat != null && pickedLng != null
+        ? { lat: pickedLat, lng: pickedLng }
+        : detectViewerPoint();
     if (point) {
       const target = rotationFor(point);
       setHome(target);
       spinTo(target);
     }
     return stopSpin;
-  }, [spinTo, stopSpin]);
+  }, [pickedLat, pickedLng, spinTo, stopSpin]);
 
   useEffect(() => {
     const city = detectViewerCity();
@@ -146,6 +165,7 @@ export default function CommunityGlobe({ stats, customCities = [], selectedSlug 
       city.kind === "community" ? t(`cities.${city.slug}`) : t(`viewerCities.${city.id}`),
     );
   }, [t]);
+  const shownCity = viewerName ?? viewerCity;
 
   const projection = geoOrthographic()
     .scale(RADIUS * scale)
@@ -410,10 +430,15 @@ export default function CommunityGlobe({ stats, customCities = [], selectedSlug 
         })}
       </svg>
 
-      {viewerCity && (
-        <p className="mt-3 text-center text-sm font-semibold text-white md:text-base">
-          {t("viewerCity", { city: viewerCity })}
-        </p>
+      {(shownCity || viewerControl) && (
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center">
+          {shownCity && (
+            <p className="text-sm font-semibold text-white md:text-base">
+              {t("viewerCity", { city: shownCity })}
+            </p>
+          )}
+          {viewerControl}
+        </div>
       )}
 
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-white/55">
