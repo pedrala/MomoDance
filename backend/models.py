@@ -41,6 +41,19 @@ class Product(Base):
     look_tag: Mapped[str | None] = mapped_column(String(100), nullable=True)
     # 스타일 태그 (콤마로 구분한 id, 예: "street,cargo"; style_tags.py 참고)
     style_tags: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # True once the admin created or edited this product in the admin page. The startup
+    # seed then leaves it alone instead of resetting it to the values in data/products.py.
+    admin_managed: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+
+
+class DeletedProduct(Base):
+    """Ids of catalog products the admin deleted, so the startup seed does not re-add them."""
+
+    __tablename__ = "deleted_products"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
 
 
 class User(Base):

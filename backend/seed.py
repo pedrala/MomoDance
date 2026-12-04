@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from data.product_styles import styles_for
 from data.products import PRODUCTS
-from models import Product
+from models import DeletedProduct, Product
 from style_tags import parse_style_tags, serialize_style_tags
 
 
@@ -30,13 +30,25 @@ def product_to_dict(row: Product) -> dict:
         "gallery": json.loads(row.gallery_json or "[]"),
         "look_tag": row.look_tag,
         "style_tags": parse_style_tags(row.style_tags),
+        # Edited in the admin page: the shop shows these texts as typed, not the bundled translations.
+        "managed": bool(row.admin_managed),
     }
 
 
 def seed_products(db: Session) -> int:
+    """Add or refresh the bundled catalog, but never touch what the admin took over.
+
+    Products the admin edited (admin_managed) keep their values, and ids the admin
+    deleted stay deleted.
+    """
     count = 0
+    deleted_ids = {row.id for row in db.query(DeletedProduct).all()}
     for item in PRODUCTS:
+        if item["id"] in deleted_ids:
+            continue
         row = db.query(Product).filter(Product.id == item["id"]).first()
+        if row is not None and row.admin_managed:
+            continue
         payload = {
             "slug": item["slug"],
             "name": item["name"],

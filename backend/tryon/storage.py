@@ -24,8 +24,13 @@ def tryon_public_url(filename: str) -> str:
 
 
 def resolve_product_image_path(image_path: str) -> Path:
-    """Map product image URL path (/products/foo.jpg) to Next.js public file."""
+    """Map product image URL path (/products/foo.jpg) to Next.js public file, or an admin upload."""
     relative = image_path.lstrip("/")
+    if relative.startswith("uploads/products/"):
+        # Pictures uploaded in the admin page live on the data volume, not in Next.js public/.
+        uploaded = DATA_DIR / relative
+        if uploaded.is_file():
+            return uploaded
     candidates = [
         PROJECT_ROOT / "public" / relative,
         BACKEND_ROOT / "public" / relative,

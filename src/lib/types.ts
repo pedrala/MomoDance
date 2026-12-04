@@ -16,6 +16,8 @@ export type Product = {
   look_tag: string | null;
   /** Style tag ids this product fits (see src/lib/styleTags.ts). */
   style_tags?: string[];
+  /** Edited in the admin page: show its texts as typed instead of the bundled translations. */
+  managed?: boolean;
 };
 
 export type UserPhoto = {

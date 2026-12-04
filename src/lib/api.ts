@@ -825,7 +825,11 @@ async function adminFetch<T>(
   auth = false,
 ): Promise<T> {
   const headers = new Headers(options.headers || {});
-  if (!headers.has("Content-Type") && options.body) {
+  if (
+    !headers.has("Content-Type") &&
+    options.body &&
+    !(options.body instanceof FormData)
+  ) {
     headers.set("Content-Type", "application/json");
   }
   if (auth) {
@@ -841,7 +845,11 @@ async function adminFetch<T>(
     let detail = `요청 실패 (${res.status})`;
     try {
       const data = await res.json();
-      if (typeof data?.detail === "string") detail = data.detail;
+      if (typeof data?.detail === "string") {
+        detail = data.detail;
+      } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
+        detail = String(data.detail[0].msg).replace(/^Value error, /, "");
+      }
     } catch {
       /* ignore */
     }
@@ -880,6 +888,58 @@ export function answerAdminInquiry(
     },
     true,
   );
+}
+
+export type AdminProductInput = Omit<
+  Product,
+  "id" | "slug" | "managed" | "style_tags" | "look_tag"
+> & {
+  /** Empty = the server makes one (product-<id>). */
+  slug: string | null;
+  look_tag: string | null;
+  style_tags: string[];
+};
+
+export function getAdminProducts(): Promise<{
+  items: Product[];
+  categories: string[];
+}> {
+  return adminFetch("/api/admin/products", {}, true);
+}
+
+export function createAdminProduct(input: AdminProductInput): Promise<Product> {
+  return adminFetch<Product>(
+    "/api/admin/products",
+    { method: "POST", body: JSON.stringify(input) },
+    true,
+  );
+}
+
+export function updateAdminProduct(
+  id: number,
+  input: AdminProductInput,
+): Promise<Product> {
+  return adminFetch<Product>(
+    `/api/admin/products/${id}`,
+    { method: "PUT", body: JSON.stringify(input) },
+    true,
+  );
+}
+
+export function deleteAdminProduct(id: number): Promise<void> {
+  return adminFetch<void>(`/api/admin/products/${id}`, { method: "DELETE" }, true);
+}
+
+/** Uploads one picture and returns the path to store on the product. */
+export async function uploadAdminProductImage(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const data = await adminFetch<{ url: string }>(
+    "/api/admin/products/images",
+    { method: "POST", body: form },
+    true,
+  );
+  return data.url;
 }
 
 export function getAdminUsers(params: {

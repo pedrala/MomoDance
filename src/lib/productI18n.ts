@@ -7,8 +7,10 @@ type TranslateFn = {
 
 export function localizeProduct(product: Product, t: TranslateFn): Product {
   const base = `items.${product.id}`;
+  // Products the admin wrote or edited carry their own text, so the translation files
+  // (written for the original catalog) must not replace it.
   const pick = (field: string, fallback: string) =>
-    t.has(`${base}.${field}`) ? t(`${base}.${field}`) : fallback;
+    !product.managed && t.has(`${base}.${field}`) ? t(`${base}.${field}`) : fallback;
 
   return {
     ...product,

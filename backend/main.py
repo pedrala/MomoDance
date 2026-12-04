@@ -10,6 +10,7 @@ from paths import DATA_DIR
 from database import Base, SessionLocal, engine, ensure_schema
 from photos import ensure_upload_dir
 from routers import (
+    admin_products_router,
     admin_router,
     auth_router,
     bulk_order_router,
@@ -91,6 +92,14 @@ app.mount(
     name="community_photos",
 )
 
+uploads_products = DATA_DIR / "uploads" / "products"
+uploads_products.mkdir(parents=True, exist_ok=True)
+app.mount(
+    "/uploads/products",
+    StaticFiles(directory=str(uploads_products)),
+    name="product_images",
+)
+
 uploads_tryon = DATA_DIR / "uploads" / "tryon"
 uploads_tryon.mkdir(parents=True, exist_ok=True)
 app.mount(
@@ -106,6 +115,7 @@ app.include_router(orders_router.router)
 app.include_router(tryon_router.router)
 app.include_router(product_feedback_router.router)
 app.include_router(admin_router.router)
+app.include_router(admin_products_router.router)
 app.include_router(bulk_order_router.router)
 app.include_router(community_router.router)
 

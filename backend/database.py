@@ -70,6 +70,12 @@ def ensure_schema() -> None:
             conn.execute(
                 text("ALTER TABLE products ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
             )
+            conn.execute(
+                text(
+                    "ALTER TABLE products "
+                    "ADD COLUMN IF NOT EXISTS admin_managed BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
             return
         # SQLite path below
         rows = conn.execute(text("PRAGMA table_info(users)")).fetchall()
@@ -94,6 +100,13 @@ def ensure_schema() -> None:
         product_rows = conn.execute(text("PRAGMA table_info(products)")).fetchall()
         if product_rows and "style_tags" not in {row[1] for row in product_rows}:
             conn.execute(text("ALTER TABLE products ADD COLUMN style_tags VARCHAR(255)"))
+        if product_rows and "admin_managed" not in {row[1] for row in product_rows}:
+            conn.execute(
+                text(
+                    "ALTER TABLE products "
+                    "ADD COLUMN admin_managed BOOLEAN NOT NULL DEFAULT 0"
+                )
+            )
         conn.execute(
             text(
                 "UPDATE users SET auth_provider = 'email' "

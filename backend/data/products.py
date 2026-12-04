@@ -373,15 +373,52 @@ def _with_styles(product: dict[str, Any]) -> dict[str, Any]:
     return {**product, "style_tags": styles_for(product["id"])}
 
 
+# The database is the source of truth (the admin page edits it). The list above only
+# seeds it at startup, and answers when the database cannot be read at all.
+
+
 def get_all() -> list[dict[str, Any]]:
+    try:
+        from database import SessionLocal
+        from seed import list_products_from_db
+
+        db = SessionLocal()
+        try:
+            rows = list_products_from_db(db)
+        finally:
+            db.close()
+        if rows:
+            return rows
+    except Exception:
+        pass
     return [_with_styles(product) for product in PRODUCTS]
 
 
 def get_by_id(product_id: int) -> dict[str, Any] | None:
-    product = next((p for p in PRODUCTS if p["id"] == product_id), None)
-    return _with_styles(product) if product else None
+    try:
+        from database import SessionLocal
+        from seed import get_product_from_db
+
+        db = SessionLocal()
+        try:
+            return get_product_from_db(db, product_id)
+        finally:
+            db.close()
+    except Exception:
+        product = next((p for p in PRODUCTS if p["id"] == product_id), None)
+        return _with_styles(product) if product else None
 
 
 def get_by_slug(slug: str) -> dict[str, Any] | None:
-    product = next((p for p in PRODUCTS if p["slug"] == slug), None)
-    return _with_styles(product) if product else None
+    try:
+        from database import SessionLocal
+        from seed import get_product_by_slug_from_db
+
+        db = SessionLocal()
+        try:
+            return get_product_by_slug_from_db(db, slug)
+        finally:
+            db.close()
+    except Exception:
+        product = next((p for p in PRODUCTS if p["slug"] == slug), None)
+        return _with_styles(product) if product else None

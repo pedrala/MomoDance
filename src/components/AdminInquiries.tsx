@@ -9,6 +9,7 @@ import {
   setAdminToken,
 } from "@/lib/api";
 import AdminModerators from "@/components/AdminModerators";
+import AdminProducts from "@/components/AdminProducts";
 import type { AdminInquiry } from "@/lib/types";
 
 export default function AdminInquiries() {
@@ -18,7 +19,7 @@ export default function AdminInquiries() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
-  const [tab, setTab] = useState<"inquiries" | "moderators">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "products" | "moderators">("inquiries");
   const [items, setItems] = useState<AdminInquiry[]>([]);
   const [listError, setListError] = useState("");
   const [listLoading, setListLoading] = useState(false);
@@ -176,13 +177,20 @@ export default function AdminInquiries() {
         </button>
         <button
           type="button"
+          onClick={() => setTab("products")}
+          className={tabClass(tab === "products")}
+        >
+          상품 관리
+        </button>
+        <button
+          type="button"
           onClick={() => setTab("moderators")}
           className={tabClass(tab === "moderators")}
         >
           글 관리 권한
         </button>
       </div>
-      {tab === "moderators" && (
+      {tab !== "inquiries" && (
         <button
           type="button"
           onClick={onLogout}
@@ -194,16 +202,25 @@ export default function AdminInquiries() {
     </div>
   );
 
+  const onSessionExpired = () => {
+    setAuthed(false);
+    setTab("inquiries");
+  };
+
+  if (tab === "products") {
+    return (
+      <div>
+        {tabs}
+        <AdminProducts onSessionExpired={onSessionExpired} />
+      </div>
+    );
+  }
+
   if (tab === "moderators") {
     return (
       <div>
         {tabs}
-        <AdminModerators
-          onSessionExpired={() => {
-            setAuthed(false);
-            setTab("inquiries");
-          }}
-        />
+        <AdminModerators onSessionExpired={onSessionExpired} />
       </div>
     );
   }
