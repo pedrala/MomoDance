@@ -70,14 +70,6 @@ export default function GroupChat({ groupId }: { groupId: number }) {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
-      {chat && chat.present.length > 0 && (
-        <div className="shrink-0 border-b border-studio-lavender/50 px-4 py-2">
-          <p className="text-xs text-studio-slate">
-            {t("chatPresent")}: {chat.present.join(", ")}
-          </p>
-        </div>
-      )}
-
       {chat === null ? (
         !error && <p className="px-4 py-4 text-sm text-studio-slate">{t("loading")}</p>
       ) : (
@@ -86,6 +78,12 @@ export default function GroupChat({ groupId }: { groupId: number }) {
             ref={listRef}
             className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-studio-mist px-3 py-3"
           >
+            {chat && chat.present.length > 0 && (
+              // Pinned to the top of the message box so it stays visible while scrolling.
+              <p className="sticky top-0 z-10 -mx-3 -mt-3 bg-studio-mist/95 px-3 pb-2 pt-3 text-xs text-studio-slate backdrop-blur-sm">
+                {t("chatPresent")}: {chat.present.join(", ")}
+              </p>
+            )}
             {chat && chat.messages.length === 0 && (
               <p className="text-sm text-studio-slate">{t("chatEmpty")}</p>
             )}

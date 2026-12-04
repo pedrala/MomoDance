@@ -152,8 +152,8 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const photosFill = status === "ready" && tab === "photos";
 
   useEffect(() => {
-    // Only lock page scroll on small screens. On desktop the chat panel is one viewport tall,
-    // so the page must still scroll to reach the footer below it.
+    // Only lock page scroll on small screens. On desktop the footer sits below the chat, and
+    // a short window may need to scroll to show all of it.
     if (!chatFill || window.matchMedia("(min-width: 1024px)").matches) return;
     const html = document.documentElement;
     const previousHtml = html.style.overflow;
@@ -168,9 +168,10 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
 
   return (
     <section
+      data-chat-fill={chatFill ? "" : undefined}
       className={
         chatFill
-          ? "flex h-[calc(100dvh-5.25rem)] flex-col overflow-hidden bg-white pt-20 lg:h-[100dvh]"
+          ? "flex h-[calc(100dvh-5.25rem)] flex-col overflow-hidden bg-white pt-20 lg:h-auto lg:min-h-[28rem] lg:flex-1"
           : photosFill
             ? "flex min-h-[100dvh] flex-col bg-white pb-24 pt-20 lg:flex-1"
             : "bg-studio-mist pb-24 pt-20 lg:flex-1"
