@@ -152,7 +152,9 @@ export default function GroupDetail({ groupId }: { groupId: number }) {
   const photosFill = status === "ready" && tab === "photos";
 
   useEffect(() => {
-    if (!chatFill) return;
+    // Only lock page scroll on small screens. On desktop the chat panel is one viewport tall,
+    // so the page must still scroll to reach the footer below it.
+    if (!chatFill || window.matchMedia("(min-width: 1024px)").matches) return;
     const html = document.documentElement;
     const previousHtml = html.style.overflow;
     const previousBody = document.body.style.overflow;
