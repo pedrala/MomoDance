@@ -12,9 +12,7 @@ export default function CommunityGroupPage({ params }: Props) {
   if (!Number.isInteger(groupId) || groupId < 1) notFound();
 
   return (
-    // While the chat is open (data-chat-fill) the page is exactly one window tall on desktop,
-    // so the chat fills what the footer leaves and the footer stays visible below it.
-    <main className="lg:flex lg:min-h-screen lg:flex-col lg:has-[[data-chat-fill]]:h-[100dvh]">
+    <main className="lg:flex lg:min-h-screen lg:flex-col">
       <Header />
       <GroupDetail groupId={groupId} />
       <Footer />
