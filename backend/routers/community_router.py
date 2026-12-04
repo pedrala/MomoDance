@@ -342,7 +342,9 @@ def create_city(
     ):
         raise HTTPException(status_code=409, detail="city_exists")
     city = CommunityCustomCity(
-        slug=f"tmp-{uuid.uuid4().hex}",
+        # Placeholder until the id is known. The column is VARCHAR(32), which Postgres enforces
+        # (SQLite does not), so a full 32-character uuid hex plus the prefix did not fit.
+        slug=f"tmp-{uuid.uuid4().hex[:24]}",
         name=body.name,
         country=body.country,
         continent=continent,
