@@ -53,6 +53,8 @@ export type User = {
   profile_photo_id?: number | null;
   /** Background color of the default avatar (used when there is no profile photo) */
   avatar_color?: string | null;
+  /** True when the admin allowed this account to delete reviews and inquiries */
+  can_moderate?: boolean;
 };
 
 export type AuthProvider = {
@@ -251,6 +253,14 @@ export type AdminInquiry = {
   answer: string | null;
   answered_at: string | null;
   created_at: string;
+};
+
+export type AdminUser = {
+  id: number;
+  email: string;
+  name: string;
+  auth_provider: string;
+  can_moderate: boolean;
 };
 
 export type AdminInquiryList = {

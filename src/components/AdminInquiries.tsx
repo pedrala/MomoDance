@@ -8,6 +8,7 @@ import {
   getAdminToken,
   setAdminToken,
 } from "@/lib/api";
+import AdminModerators from "@/components/AdminModerators";
 import type { AdminInquiry } from "@/lib/types";
 
 export default function AdminInquiries() {
@@ -17,6 +18,7 @@ export default function AdminInquiries() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+  const [tab, setTab] = useState<"inquiries" | "moderators">("inquiries");
   const [items, setItems] = useState<AdminInquiry[]>([]);
   const [listError, setListError] = useState("");
   const [listLoading, setListLoading] = useState(false);
@@ -155,8 +157,60 @@ export default function AdminInquiries() {
     );
   }
 
+  const tabClass = (on: boolean) =>
+    `px-4 py-2.5 text-sm font-semibold transition ${
+      on
+        ? "border-b-2 border-studio-charcoal text-studio-charcoal"
+        : "text-studio-slate hover:text-studio-charcoal"
+    }`;
+
+  const tabs = (
+    <div className="mb-8 flex items-center justify-between gap-3 border-b border-studio-lavender/40">
+      <div className="flex">
+        <button
+          type="button"
+          onClick={() => setTab("inquiries")}
+          className={tabClass(tab === "inquiries")}
+        >
+          문의 답변
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("moderators")}
+          className={tabClass(tab === "moderators")}
+        >
+          글 관리 권한
+        </button>
+      </div>
+      {tab === "moderators" && (
+        <button
+          type="button"
+          onClick={onLogout}
+          className="px-2 py-2 text-sm font-semibold text-studio-slate underline"
+        >
+          로그아웃
+        </button>
+      )}
+    </div>
+  );
+
+  if (tab === "moderators") {
+    return (
+      <div>
+        {tabs}
+        <AdminModerators
+          onSessionExpired={() => {
+            setAuthed(false);
+            setTab("inquiries");
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
+      {tabs}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-studio-charcoal md:text-3xl">

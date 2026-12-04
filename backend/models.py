@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -64,6 +65,10 @@ class User(Base):
     card_expiry: Mapped[str | None] = mapped_column(String(7), nullable=True)
     # 가상 피팅용 개인 사진 중 프로필로 선택한 사진
     profile_photo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # 리뷰·문의 글을 지울 수 있는 운영 권한 (관리자 페이지에서 계정별로 부여)
+    can_moderate: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     cart_items: Mapped[list["CartItem"]] = relationship(

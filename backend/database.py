@@ -62,6 +62,12 @@ def ensure_schema() -> None:
                 text("ALTER TABLE users ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
             )
             conn.execute(
+                text(
+                    "ALTER TABLE users "
+                    "ADD COLUMN IF NOT EXISTS can_moderate BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
+            conn.execute(
                 text("ALTER TABLE products ADD COLUMN IF NOT EXISTS style_tags VARCHAR(255)")
             )
             return
@@ -79,6 +85,7 @@ def ensure_schema() -> None:
             "auth_provider": "VARCHAR(20) DEFAULT 'email'",
             "provider_id": "VARCHAR(128)",
             "profile_photo_id": "INTEGER",
+            "can_moderate": "BOOLEAN NOT NULL DEFAULT 0",
         }
         for name, col_type in alterations.items():
             if name not in columns:

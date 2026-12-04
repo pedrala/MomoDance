@@ -99,6 +99,8 @@ class UserOut(BaseModel):
     profile_photo_url: str | None = None
     profile_photo_id: int | None = None
     avatar_color: str | None = None
+    # True for accounts the admin allowed to delete reviews and inquiries.
+    can_moderate: bool = False
 
     model_config = {"from_attributes": True}
 

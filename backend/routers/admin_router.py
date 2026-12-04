@@ -2,6 +2,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from admin_auth import (
@@ -11,7 +12,7 @@ from admin_auth import (
 )
 from data.products import get_by_id
 from database import get_db
-from models import ProductInquiry
+from models import ProductInquiry, User
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -95,6 +96,70 @@ def list_admin_inquiries(
     rows = query.all()
     items = [_serialize(row) for row in rows]
     return AdminInquiryListOut(items=items, total_count=len(items))
+
+
+class AdminUserOut(BaseModel):
+    id: int
+    email: str
+    name: str
+    auth_provider: str = "email"
+    can_moderate: bool = False
+
+
+class AdminModeratorRequest(BaseModel):
+    can_moderate: bool
+
+
+def _user_out(user: User) -> AdminUserOut:
+    return AdminUserOut(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        auth_provider=user.auth_provider or "email",
+        can_moderate=bool(user.can_moderate),
+    )
+
+
+@router.get("/users", response_model=list[AdminUserOut])
+def list_admin_users(
+    q: str = "",
+    moderators_only: bool = False,
+    _admin: str = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+) -> list[AdminUserOut]:
+    """Accounts to give or take away the review/inquiry delete permission.
+
+    `moderators_only` lists who has it now; otherwise `q` searches by email or name.
+    """
+    query = db.query(User)
+    if moderators_only:
+        query = query.filter(User.can_moderate.is_(True))
+    else:
+        needle = q.strip().lower()
+        if not needle:
+            return []
+        query = query.filter(
+            func.lower(User.email).contains(needle, autoescape=True)
+            | func.lower(User.name).contains(needle, autoescape=True)
+        )
+    rows = query.order_by(User.id.asc()).limit(50).all()
+    return [_user_out(row) for row in rows]
+
+
+@router.put("/users/{user_id}/moderator", response_model=AdminUserOut)
+def set_moderator(
+    user_id: int,
+    body: AdminModeratorRequest,
+    _admin: str = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+) -> AdminUserOut:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="계정을 찾을 수 없습니다.")
+    user.can_moderate = body.can_moderate
+    db.commit()
+    db.refresh(user)
+    return _user_out(user)
 
 
 @router.post("/inquiries/{inquiry_id}/answer", response_model=AdminInquiryOut)

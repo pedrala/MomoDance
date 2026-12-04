@@ -92,6 +92,16 @@ def _assert_product(product_id: int) -> None:
         raise HTTPException(status_code=404, detail="상품을 찾을 수 없습니다.")
 
 
+def require_moderator(user: User = Depends(get_current_user)) -> User:
+    """Accounts the admin allowed (admin page > 글 관리 권한) may delete any review or inquiry.
+
+    Checked against the database on every call, so taking the permission away works at once.
+    """
+    if not user.can_moderate:
+        raise HTTPException(status_code=403, detail="글을 삭제할 권한이 없습니다.")
+    return user
+
+
 def _serialize_review(row: ProductReview, *, viewer: User | None = None) -> ProductReviewOut:
     return ProductReviewOut(
         id=row.id,
@@ -236,6 +246,44 @@ async def create_review(
     db.commit()
     row = _review_query(db).filter(ProductReview.id == row.id).one()
     return _serialize_review(row, viewer=user)
+
+
+@router.delete("/{product_id}/reviews/{review_id}", status_code=204)
+def delete_review(
+    product_id: int,
+    review_id: int,
+    _moderator: User = Depends(require_moderator),
+    db: Session = Depends(get_db),
+) -> Response:
+    row = (
+        db.query(ProductReview)
+        .filter(ProductReview.id == review_id, ProductReview.product_id == product_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="리뷰를 찾을 수 없습니다.")
+    db.delete(row)  # the photos go with it
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.delete("/{product_id}/inquiries/{inquiry_id}", status_code=204)
+def delete_inquiry(
+    product_id: int,
+    inquiry_id: int,
+    _moderator: User = Depends(require_moderator),
+    db: Session = Depends(get_db),
+) -> Response:
+    row = (
+        db.query(ProductInquiry)
+        .filter(ProductInquiry.id == inquiry_id, ProductInquiry.product_id == product_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="문의를 찾을 수 없습니다.")
+    db.delete(row)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.get("/{product_id}/inquiries", response_model=ProductInquiryListOut)

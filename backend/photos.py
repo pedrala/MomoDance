@@ -88,6 +88,7 @@ def user_to_out(user: User) -> UserOut:
         profile_photo_url=profile_url,
         profile_photo_id=user.profile_photo_id,
         avatar_color=default_avatar_color(user.id),
+        can_moderate=bool(user.can_moderate),
     )
 
 

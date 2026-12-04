@@ -9,6 +9,8 @@ import { Link } from "@/i18n/routing";
 import {
   createProductInquiry,
   createProductReview,
+  deleteProductInquiry,
+  deleteProductReview,
   getProductInquiries,
   getProductReviews,
   getReviewEligibility,
@@ -290,6 +292,29 @@ export default function ProductDetailTabs({
     }
   }
 
+  // Only accounts the admin allowed see the delete buttons (the server checks again).
+  const canModerate = Boolean(user?.can_moderate);
+
+  async function onDeleteReview(id: number) {
+    if (!window.confirm(t("moderatorDeleteReviewConfirm"))) return;
+    try {
+      await deleteProductReview(productId, id);
+      setReviews((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : t("moderatorDeleteFail"));
+    }
+  }
+
+  async function onDeleteInquiry(id: number) {
+    if (!window.confirm(t("moderatorDeleteInquiryConfirm"))) return;
+    try {
+      await deleteProductInquiry(productId, id);
+      setInquiries((prev) => prev.filter((q) => q.id !== id));
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : t("moderatorDeleteFail"));
+    }
+  }
+
   const alreadyReviewed = Boolean(user) && reviews.some((r) => r.is_mine);
 
   return (
@@ -545,6 +570,15 @@ export default function ProductDetailTabs({
                   <p className="text-xs text-studio-slate">
                     {review.created_at}
                   </p>
+                  {canModerate && (
+                    <button
+                      type="button"
+                      onClick={() => void onDeleteReview(review.id)}
+                      className="text-xs font-semibold text-red-600 underline"
+                    >
+                      {t("moderatorDelete")}
+                    </button>
+                  )}
                 </div>
                 <p className="mt-1 text-xs tracking-wide text-pink-deep">
                   {"★".repeat(review.rating)}
@@ -728,7 +762,18 @@ export default function ProductDetailTabs({
                     <p className="text-sm font-semibold text-studio-charcoal">
                       {t("inquirySecretTitle")}
                     </p>
-                    <p className="text-xs text-studio-slate">{item.created_at}</p>
+                    <p className="text-xs text-studio-slate">
+                      {item.created_at}
+                      {canModerate && (
+                        <button
+                          type="button"
+                          onClick={() => void onDeleteInquiry(item.id)}
+                          className="ml-3 font-semibold text-red-600 underline"
+                        >
+                          {t("moderatorDelete")}
+                        </button>
+                      )}
+                    </p>
                   </div>
                 ) : (
                   <>
@@ -743,6 +788,15 @@ export default function ProductDetailTabs({
                       </p>
                       <p className="text-xs text-studio-slate">
                         {item.created_at}
+                        {canModerate && (
+                          <button
+                            type="button"
+                            onClick={() => void onDeleteInquiry(item.id)}
+                            className="ml-3 font-semibold text-red-600 underline"
+                          >
+                            {t("moderatorDelete")}
+                          </button>
+                        )}
                       </p>
                     </div>
                     <p className="mt-2 text-sm text-studio-slate">

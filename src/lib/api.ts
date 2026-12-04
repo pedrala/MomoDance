@@ -18,6 +18,7 @@ import type {
   NaverPayReserveResult,
   AdminInquiry,
   AdminInquiryList,
+  AdminUser,
   CommunityBoardPost,
   CommunityCityStat,
   CommunityChat,
@@ -782,6 +783,29 @@ export function createProductInquiry(
   );
 }
 
+/** Moderators only: the server refuses everyone else (403). */
+export function deleteProductReview(
+  productId: number,
+  reviewId: number,
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/products/${productId}/reviews/${reviewId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
+export function deleteProductInquiry(
+  productId: number,
+  inquiryId: number,
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/products/${productId}/inquiries/${inquiryId}`,
+    { method: "DELETE" },
+    true,
+  );
+}
+
 const ADMIN_TOKEN_KEY = "momodance_admin_token";
 
 export function getAdminToken(): string | null {
@@ -853,6 +877,30 @@ export function answerAdminInquiry(
     {
       method: "POST",
       body: JSON.stringify({ answer }),
+    },
+    true,
+  );
+}
+
+export function getAdminUsers(params: {
+  q?: string;
+  moderatorsOnly?: boolean;
+}): Promise<AdminUser[]> {
+  const search = new URLSearchParams();
+  if (params.moderatorsOnly) search.set("moderators_only", "true");
+  else search.set("q", params.q ?? "");
+  return adminFetch<AdminUser[]>(`/api/admin/users?${search}`, {}, true);
+}
+
+export function setAdminModerator(
+  userId: number,
+  canModerate: boolean,
+): Promise<AdminUser> {
+  return adminFetch<AdminUser>(
+    `/api/admin/users/${userId}/moderator`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ can_moderate: canModerate }),
     },
     true,
   );
