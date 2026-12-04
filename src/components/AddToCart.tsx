@@ -7,12 +7,14 @@ import { useAuth } from "@/context/AuthContext";
 import { recommendProductSize } from "@/lib/size";
 import type { Product } from "@/lib/types";
 import WishlistHeart from "@/components/WishlistHeart";
+import { useColorLabel } from "@/lib/useColorLabel";
 
 type Props = {
   product: Product;
 };
 
 export default function AddToCart({ product }: Props) {
+  const colorLabel = useColorLabel();
   const t = useTranslations("products");
   const { user, addCartLine } = useAuth();
   const recommended = useMemo(
@@ -80,7 +82,7 @@ export default function AddToCart({ product }: Props) {
                   : "bg-studio-mist text-studio-slate hover:bg-studio-lavender/40"
               }`}
             >
-              {option}
+              {colorLabel(option)}
             </button>
           ))}
         </div>

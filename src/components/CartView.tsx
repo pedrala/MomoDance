@@ -2,15 +2,18 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { formatPrice, getOrders } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import PurchaseLimitModal from "./PurchaseLimitModal";
 import { orderedUnits, overPurchaseLimit } from "@/lib/purchaseLimit";
 import type { Cart } from "@/lib/types";
+import { useColorLabel } from "@/lib/useColorLabel";
 
 export default function CartView() {
+  const colorLabel = useColorLabel();
+  const locale = useLocale();
   const t = useTranslations("cart");
   const tp = useTranslations("products");
   const router = useRouter();
@@ -136,10 +139,10 @@ export default function CartView() {
                     {itemName(item.product_id, item.name)}
                   </Link>
                   <p className="mt-1 text-sm text-studio-slate">
-                    {item.color} · {item.size}
+                    {colorLabel(item.color)} · {item.size}
                   </p>
                   <p className="mt-2 text-sm font-semibold">
-                    {formatPrice(item.line_total)}
+                    {formatPrice(item.line_total, locale)}
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-3 pt-3">
                     <div className="flex items-center gap-2">
@@ -183,7 +186,7 @@ export default function CartView() {
                 {t("totalCount", { count: view.total_quantity })}
               </p>
               <p className="font-display text-lg font-bold text-studio-charcoal lg:mt-2 lg:text-2xl">
-                {formatPrice(view.total_price)}
+                {formatPrice(view.total_price, locale)}
               </p>
             </div>
             <button

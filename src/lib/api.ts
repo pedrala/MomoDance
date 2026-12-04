@@ -1172,8 +1172,10 @@ export function deleteGroupPhoto(groupId: number, photoId: number): Promise<void
   );
 }
 
-export function formatPrice(price: number): string {
-  return new Intl.NumberFormat("ko-KR").format(price) + "원";
+/** Prices are in Korean won: "47,000원" in Korean, "₩47,000" in the other languages. */
+export function formatPrice(price: number, locale = "ko"): string {
+  const amount = new Intl.NumberFormat("en-US").format(price);
+  return locale === "ko" ? `${amount}원` : `₩${amount}`;
 }
 
 export function formatOrderStatus(status: string): string {

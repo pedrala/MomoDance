@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import {
   createGuestPayPalOrder,
@@ -30,12 +30,15 @@ import {
 } from "@/lib/purchaseLimit";
 import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
 import type { Order } from "@/lib/types";
+import { useColorLabel } from "@/lib/useColorLabel";
 
 type Props = {
   orderId: number;
 };
 
 export default function PaymentForm({ orderId }: Props) {
+  const colorLabel = useColorLabel();
+  const locale = useLocale();
   const t = useTranslations("payment");
   const to = useTranslations("orders");
   const tp = useTranslations("products");
@@ -142,7 +145,7 @@ export default function PaymentForm({ orderId }: Props) {
         <p className="mt-3 text-sm text-studio-slate">
           {t("alreadyPaidBody", {
             id: order.id,
-            price: formatPrice(order.total_price),
+            price: formatPrice(order.total_price, locale),
           })}
         </p>
         <Link
@@ -476,7 +479,7 @@ export default function PaymentForm({ orderId }: Props) {
                     {itemName(item.product_id, item.name)}
                   </p>
                   <p className="text-studio-slate">
-                    {item.color} · {item.size} · {item.quantity}
+                    {colorLabel(item.color)} · {item.size} · {item.quantity}
                   </p>
                 </div>
               </li>
@@ -488,7 +491,7 @@ export default function PaymentForm({ orderId }: Props) {
                 {t("amount")}
               </span>
               <span className="font-display text-lg font-bold lg:text-xl">
-                {formatPrice(order.total_price)}
+                {formatPrice(order.total_price, locale)}
               </span>
             </div>
             <button
@@ -510,21 +513,21 @@ export default function PaymentForm({ orderId }: Props) {
                 ? t("processing")
                 : method === "kakaopay"
                   ? t("kakaoPayAmount", {
-                      price: formatPrice(order.total_price),
+                      price: formatPrice(order.total_price, locale),
                     })
                   : method === "paypal"
                     ? t("paypalPayAmount", {
-                        price: formatPrice(order.total_price),
+                        price: formatPrice(order.total_price, locale),
                       })
                     : method === "tosspay"
                       ? t("tossPayAmount", {
-                          price: formatPrice(order.total_price),
+                          price: formatPrice(order.total_price, locale),
                         })
                       : method === "naverpay"
                         ? t("naverPayAmount", {
-                            price: formatPrice(order.total_price),
+                            price: formatPrice(order.total_price, locale),
                           })
-                        : t("payAmount", { price: formatPrice(order.total_price) })}
+                        : t("payAmount", { price: formatPrice(order.total_price, locale) })}
             </button>
           </div>
         </aside>

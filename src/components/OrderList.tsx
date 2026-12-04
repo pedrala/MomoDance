@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { formatPrice, getOrders } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { Order } from "@/lib/types";
 
 export default function OrderList() {
+  const locale = useLocale();
   const t = useTranslations("orders");
   const router = useRouter();
   const { user, loading } = useAuth();
@@ -94,7 +95,7 @@ export default function OrderList() {
                   </p>
                 </div>
                 <p className="text-sm font-semibold">
-                  {formatPrice(order.total_price)}
+                  {formatPrice(order.total_price, locale)}
                 </p>
               </Link>
               {order.status === "pending_payment" && (

@@ -1010,6 +1010,24 @@
     "pageTitle": "Returns & refunds",
     "back": "Back to home"
   },
+  "colors": {
+    "블랙": "Black",
+    "화이트": "White",
+    "핑크": "Pink",
+    "카키": "Khaki",
+    "실버": "Silver",
+    "그레이": "Gray",
+    "라벤더": "Lavender",
+    "퍼플": "Purple",
+    "레오파드": "Leopard",
+    "브라운": "Brown",
+    "오트밀": "Oatmeal",
+    "슬레이트": "Slate",
+    "블루그레이": "Blue gray",
+    "화이트·블랙": "White·Black",
+    "베이지": "Beige",
+    "카모": "Camo"
+  },
   "common": {
     "loading": "…"
   },

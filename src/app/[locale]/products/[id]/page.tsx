@@ -95,7 +95,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 {localized.name}
               </h1>
               <p className="mt-3 text-lg font-semibold text-studio-charcoal">
-                {formatPrice(localized.price)}
+                {formatPrice(localized.price, params.locale)}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-studio-slate md:text-base">
                 {localized.summary}

@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { formatPrice } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { Wishlist } from "@/lib/types";
 
 export default function WishlistView() {
+  const locale = useLocale();
   const t = useTranslations("wishlist");
   const tp = useTranslations("products");
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function WishlistView() {
                     {itemName(item.product_id, item.name)}
                   </p>
                   <p className="text-sm font-semibold text-studio-charcoal">
-                    {formatPrice(item.price)}
+                    {formatPrice(item.price, locale)}
                   </p>
                 </div>
               </Link>

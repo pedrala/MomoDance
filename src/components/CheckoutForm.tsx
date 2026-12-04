@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { createGuestOrder, createOrder, formatPrice, getOrders } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -12,8 +12,11 @@ import { saveGuestOrderToken } from "@/lib/guestCart";
 import { formatPhoneInput } from "@/lib/phone";
 import { USUAL_SIZES } from "@/lib/size";
 import AddressSearchFields from "@/components/AddressSearchFields";
+import { useColorLabel } from "@/lib/useColorLabel";
 
 export default function CheckoutForm() {
+  const colorLabel = useColorLabel();
+  const locale = useLocale();
   const t = useTranslations("checkout");
   const tp = useTranslations("products");
   const router = useRouter();
@@ -308,9 +311,9 @@ export default function CheckoutForm() {
                     {itemName(item.product_id, item.name)}
                   </p>
                   <p className="text-studio-slate">
-                    {item.color} · {item.size} · {item.quantity}
+                    {colorLabel(item.color)} · {item.size} · {item.quantity}
                   </p>
-                  <p className="font-semibold">{formatPrice(item.line_total)}</p>
+                  <p className="font-semibold">{formatPrice(item.line_total, locale)}</p>
                 </div>
               </li>
             ))}
@@ -321,7 +324,7 @@ export default function CheckoutForm() {
                 {t("totalDue")}
               </span>
               <span className="font-display text-lg font-bold lg:text-xl">
-                {formatPrice(activeCart.total_price)}
+                {formatPrice(activeCart.total_price, locale)}
               </span>
             </div>
             <button

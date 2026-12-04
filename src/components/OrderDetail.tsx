@@ -3,18 +3,21 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { cancelOrder, formatPrice, getGuestOrder, getOrder } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { getGuestOrderToken, saveGuestOrderToken } from "@/lib/guestCart";
 import type { Order } from "@/lib/types";
+import { useColorLabel } from "@/lib/useColorLabel";
 
 type Props = {
   orderId: number;
 };
 
 export default function OrderDetail({ orderId }: Props) {
+  const colorLabel = useColorLabel();
+  const locale = useLocale();
   const t = useTranslations("orders");
   const tp = useTranslations("products");
   const router = useRouter();
@@ -159,17 +162,17 @@ export default function OrderDetail({ orderId }: Props) {
                     {itemName(item.product_id, item.name)}
                   </p>
                   <p className="mt-1 text-studio-slate">
-                    {item.color} · {item.size} · {item.quantity}
+                    {colorLabel(item.color)} · {item.size} · {item.quantity}
                   </p>
                   <p className="mt-2 font-medium">
-                    {formatPrice(item.line_total)}
+                    {formatPrice(item.line_total, locale)}
                   </p>
                 </div>
               </li>
             ))}
           </ul>
           <p className="mt-4 font-display text-2xl font-bold">
-            {formatPrice(order.total_price)}
+            {formatPrice(order.total_price, locale)}
           </p>
         </section>
 

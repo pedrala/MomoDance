@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import type { Product } from "@/lib/types";
 import { formatPrice } from "@/lib/api";
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export default function ProductCard({ product, showWish = false }: Props) {
+  const locale = useLocale();
   return (
     <article className="group">
       <div className="relative aspect-[4/5] overflow-hidden bg-studio-mist">
@@ -36,7 +38,7 @@ export default function ProductCard({ product, showWish = false }: Props) {
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
           <p className="text-sm font-semibold text-studio-charcoal">
-            {formatPrice(product.price)}
+            {formatPrice(product.price, locale)}
           </p>
           <p className="text-[11px] font-medium text-pink-deep sm:text-xs">
             {product.size_tip}
