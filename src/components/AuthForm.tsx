@@ -17,6 +17,9 @@ type Props = {
 
 const SOCIAL_ORDER = ["google", "apple", "kakao"] as const;
 
+/** Providers whose login button is hidden. Their code stays in place; remove an id here to show it again. */
+const HIDDEN_SOCIAL: readonly string[] = ["apple"];
+
 export default function AuthForm({ mode }: Props) {
   const t = useTranslations("auth");
   const locale = useLocale();
@@ -108,12 +111,13 @@ export default function AuthForm({ mode }: Props) {
     return "bg-[#FEE500] text-[#191919] hover:brightness-95";
   }
 
-  const orderedProviders =
+  const orderedProviders = (
     providers.length > 0
       ? SOCIAL_ORDER.map(
           (id) => providers.find((p) => p.id === id) || { id, mode: "demo", start_url: "" },
         )
-      : SOCIAL_ORDER.map((id) => ({ id, mode: "demo", start_url: "" }));
+      : SOCIAL_ORDER.map((id) => ({ id, mode: "demo", start_url: "" }))
+  ).filter((p) => !HIDDEN_SOCIAL.includes(p.id));
 
   const anyDemo = orderedProviders.some((p) => p.mode === "demo");
 
