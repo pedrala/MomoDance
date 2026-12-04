@@ -10,8 +10,6 @@ import { detectViewerCity, type ViewerCity } from "@/lib/viewerLocation";
 import type { CommunityCityStat } from "@/lib/types";
 import CityAddDialog from "./CityAddDialog";
 import CommunityGlobe, { type GlobeCityStat } from "./CommunityGlobe";
-import CornerAction from "./CornerAction";
-
 // Display order of the city list: Asia first, then the rest.
 const REGIONS: { region: CommunityRegion; labelKey: "regionUs" | "regionEu" | "regionAsia" | "regionOceania" }[] = [
   { region: "asia", labelKey: "regionAsia" },
@@ -295,43 +293,45 @@ export default function CommunityOverview() {
               </div>
             ))}
           </div>
-          {countsReady && (
-            <div className="mt-14 border-t border-studio-lavender/70 pt-8">
+          <div className="mt-14 border-t border-studio-lavender/70 pt-8">
+            <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg font-bold text-studio-charcoal md:text-xl">
                 {t("groupSummaryTitle")}
               </h2>
-              {openedGroups.cities.length > 0 && (
-                <ul className="mt-4 divide-y divide-studio-lavender/50 border-y border-studio-lavender/50">
-                  {openedGroups.cities.map((city) => (
-                    <li
-                      key={city.slug}
-                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
-                    >
-                      <span className="font-medium text-studio-charcoal">{city.name}</span>
-                      <span className="shrink-0 text-studio-slate">
-                        {t("groupCount", { count: city.count })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-4 text-base font-bold text-studio-charcoal">
-                {t("groupSummaryTotal", { count: openedGroups.total })}
-              </p>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="shrink-0 rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+              >
+                {t("cityAddButton")}
+              </button>
             </div>
-          )}
+            {countsReady && (
+              <>
+                {openedGroups.cities.length > 0 && (
+                  <ul className="mt-4 divide-y divide-studio-lavender/50 border-y border-studio-lavender/50">
+                    {openedGroups.cities.map((city) => (
+                      <li
+                        key={city.slug}
+                        className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                      >
+                        <span className="font-medium text-studio-charcoal">{city.name}</span>
+                        <span className="shrink-0 text-studio-slate">
+                          {t("groupCount", { count: city.count })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-4 text-base font-bold text-studio-charcoal">
+                  {t("groupSummaryTotal", { count: openedGroups.total })}
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
-      <CornerAction>
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="rounded-md bg-pink-deep px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(14,14,14,0.28)] transition hover:opacity-90"
-        >
-          {t("cityAddButton")}
-        </button>
-      </CornerAction>
       {adding && (
         <CityAddDialog
           continents={continents}
