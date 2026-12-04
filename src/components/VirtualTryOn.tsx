@@ -113,20 +113,8 @@ export default function VirtualTryOn({ product }: Props) {
     setJob(null);
   }
 
-  if (!TRYON_ENABLED) {
-    return (
-      <div className="mt-4">
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className="w-full cursor-not-allowed rounded-md border border-studio-charcoal/10 bg-studio-mist/60 px-4 py-3 text-sm font-semibold text-studio-slate/70"
-        >
-          {t("tryonDisabled")}
-        </button>
-      </div>
-    );
-  }
+  // Until the try-on API is connected, the button is not shown at all.
+  if (!TRYON_ENABLED) return null;
 
   if (!user) {
     return (
