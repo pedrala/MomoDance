@@ -181,7 +181,15 @@ export default function Header() {
     if (matchedMenu) setMenuKey(matchedMenu);
   }, [matchedMenu]);
 
+  // Which bottom-bar item is selected. Set at once on tap, then follows the page.
+  const [activeNav, setActiveNav] = useState<string | null>(matchedMenu);
+  useEffect(() => {
+    setActiveNav(matchedMenu);
+  }, [matchedMenu]);
+
   const mobileIconClass = "h-[1.7rem] w-[1.7rem]";
+  const navIconClass = (key: string) =>
+    activeNav === key ? `${mobileIconClass} text-pink-soft` : mobileIconClass;
   const mobileItemClass =
     "flex flex-col items-center justify-center gap-1 rounded-md px-1 py-1 text-center text-[10px] font-medium leading-none text-white/90";
   const onHome = pathname === "/" && hash !== "#products";
@@ -304,45 +312,65 @@ export default function Header() {
       >
         <Link
           href="/#products"
-          onClick={() => setMenuKey("categories")}
+          onClick={() => {
+            setMenuKey("categories");
+            setActiveNav("categories");
+          }}
+          aria-current={activeNav === "categories" ? "page" : undefined}
           className={mobileItemClass}
         >
-          <MenuIcon className={mobileIconClass} />
+          <MenuIcon className={navIconClass("categories")} />
           <span>{t("categories")}</span>
         </Link>
         <Link
           href="/community"
-          onClick={() => setMenuKey("community")}
+          onClick={() => {
+            setMenuKey("community");
+            setActiveNav("community");
+          }}
+          aria-current={activeNav === "community" ? "page" : undefined}
           className={mobileItemClass}
         >
-          <GlobeIcon className={mobileIconClass} />
+          <GlobeIcon className={navIconClass("community")} />
           <span>{t("community")}</span>
         </Link>
         <Link
           href="/"
-          onClick={() => setMenuKey("home")}
+          onClick={() => {
+            setMenuKey("home");
+            setActiveNav("home");
+          }}
+          aria-current={activeNav === "home" ? "page" : undefined}
           className={mobileItemClass}
         >
-          <HomeIcon className={mobileIconClass} />
+          <HomeIcon className={navIconClass("home")} />
           <span>{t("home")}</span>
         </Link>
         <Link
           href="/wishlist"
-          onClick={() => setMenuKey("wishlist")}
+          onClick={() => {
+            setMenuKey("wishlist");
+            setActiveNav("wishlist");
+          }}
+          aria-current={activeNav === "wishlist" ? "page" : undefined}
           className={mobileItemClass}
         >
           <span className="relative">
-            <HeartIcon className={mobileIconClass} />
+            <HeartIcon className={navIconClass("wishlist")} />
             {!loading && <CountBadge count={user ? wishCount : 0} />}
           </span>
           <span>{t("wishlist")}</span>
         </Link>
         <Link
           href="/profile"
-          onClick={() => setMenuKey("profile")}
+          onClick={() => {
+            setMenuKey("profile");
+            setActiveNav("profile");
+          }}
+          aria-current={activeNav === "profile" ? "page" : undefined}
           className={mobileItemClass}
         >
-          <PersonIcon className={mobileIconClass} />
+          <PersonIcon className={navIconClass("profile")} />
           <span>{t("profile")}</span>
         </Link>
       </nav>
