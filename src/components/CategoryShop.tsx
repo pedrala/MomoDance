@@ -9,13 +9,13 @@ import ProductCard from "./ProductCard";
 
 const CATEGORY_ORDER = [
   "오버핏",
-  "K팝 댄스웨어",
   "상의",
   "하의",
   "세트",
   "잡화",
   "트레이닝룩",
   "남성",
+  "K팝 댄스웨어",
 ] as const;
 
 type CategoryKey = (typeof CATEGORY_ORDER)[number];

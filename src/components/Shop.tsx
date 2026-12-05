@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-const keys = ["오버핏", "K팝 댄스웨어", "상의", "하의", "세트", "잡화", "트레이닝룩", "남성"] as const;
+const keys = ["오버핏", "상의", "하의", "세트", "잡화", "트레이닝룩", "남성", "K팝 댄스웨어"] as const;
 
 export default async function Shop() {
   const t = await getTranslations("shop");

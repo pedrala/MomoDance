@@ -43,7 +43,7 @@ IMAGE_MAX_BYTES = 8 * 1024 * 1024
 IMAGE_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 # Same list the shop menus use; a category outside it would never appear in the shop.
-CATEGORIES = ("상의", "하의", "세트", "잡화", "오버핏", "트레이닝룩", "K팝 댄스웨어", "남성")
+CATEGORIES = ("상의", "하의", "세트", "잡화", "오버핏", "트레이닝룩", "남성", "K팝 댄스웨어")
 # Products created in the admin page start here, clear of the ids used by the bundled catalog.
 NEW_PRODUCT_MIN_ID = 1000
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
