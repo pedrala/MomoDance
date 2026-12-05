@@ -369,18 +369,31 @@ export default function ProductDetailTabs({
 
         {detailImages.length > 0 ? (
           <div className="mt-10 space-y-6">
-            {detailImages.map((src) => (
-              <div key={src} className="overflow-hidden bg-studio-mist/30">
-                <Image
-                  src={src}
-                  alt={`${productName} ${t("tabInfo")}`}
-                  width={1200}
-                  height={2400}
-                  className="h-auto w-full object-contain"
-                  sizes="(max-width: 1152px) 100vw, 1152px"
-                />
-              </div>
-            ))}
+            {detailImages.map((src) => {
+              // Size-chart shots are usually wider tables; keep them smaller than look photos.
+              const sizeChart = /size/i.test(src);
+              return (
+                <div
+                  key={src}
+                  className={`overflow-hidden bg-studio-mist/30 ${
+                    sizeChart ? "mx-auto w-[70%]" : ""
+                  }`}
+                >
+                  <Image
+                    src={src}
+                    alt={`${productName} ${t("tabInfo")}`}
+                    width={1200}
+                    height={2400}
+                    className="h-auto w-full object-contain"
+                    sizes={
+                      sizeChart
+                        ? "(max-width: 1152px) 70vw, 806px"
+                        : "(max-width: 1152px) 100vw, 1152px"
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         ) : (
           <p className="mt-8 text-sm text-studio-slate">{t("infoEmpty")}</p>

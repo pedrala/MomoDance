@@ -66,6 +66,7 @@ def seed_products(db: Session) -> int:
             "gallery_json": json.dumps(item.get("gallery") or [], ensure_ascii=False),
             "look_tag": item.get("look_tag"),
             "style_tags": serialize_style_tags(styles_for(item["id"])),
+            "gender": item.get("gender"),
         }
         if row is None:
             db.add(Product(id=item["id"], **payload))
@@ -78,7 +79,8 @@ def seed_products(db: Session) -> int:
 
 
 def list_products_from_db(db: Session, category: str | None = None) -> list[dict]:
-    query = db.query(Product).order_by(Product.id.asc())
+    # Newest catalog ids first so freshly added products land at the top of each tab.
+    query = db.query(Product).order_by(Product.id.desc())
     if category:
         query = query.filter(Product.category == category)
     return [product_to_dict(row) for row in query.all()]

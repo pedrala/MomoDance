@@ -134,7 +134,8 @@
       "잡화": "Accessories",
       "오버핏": "Oversized",
       "트레이닝룩": "Training look",
-      "K팝 댄스웨어": "K-pop Dancewear"
+      "K팝 댄스웨어": "K-pop Dancewear",
+      "남성": "Men"
     },
     "items": {
       "1": {
@@ -352,7 +353,9 @@
     "잡화Desc": "Socks · bands · bags",
     "오버핏Desc": "Box · drop shoulder · loose",
     "트레이닝룩Desc": "Track jackets · pants · sets",
-    "K팝 댄스웨어Desc": "A20-NEON · stage concept looks"
+    "K팝 댄스웨어Desc": "A20-NEON · stage concept looks",
+    "남성": "Men",
+    "남성Desc": "Men's dancewear · street"
   },
   "sizeGuide": {
     "title": "Pick your dance size",

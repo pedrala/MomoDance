@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -30,7 +31,9 @@ export default async function Home({ params }: Props) {
         <Hero />
         <StageCarousel />
       </div>
-      <CategoryShop id="products" products={products} />
+      <Suspense fallback={null}>
+        <CategoryShop id="products" products={products} />
+      </Suspense>
       <SizeGuide />
       <HomeFooter>
         <Footer className="" />

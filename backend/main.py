@@ -129,7 +129,7 @@ def health() -> dict[str, str]:
 def list_products(
     category: str | None = Query(
         default=None,
-        description="상의|하의|세트|잡화|오버핏|트레이닝룩",
+        description="남성|상의|하의|세트|잡화|오버핏|트레이닝룩|K팝 댄스웨어",
     ),
 ) -> list[dict]:
     db = SessionLocal()

@@ -20,6 +20,10 @@ PRODUCT_STYLES: dict[int, tuple[str, ...]] = {
     26: ("cargo", "street", "hiphop"),
     27: ("sporty", "hiphop", "y2k", "street"),
     28: ("cargo", "girly", "lovely", "kpop"),
+    29: ("street", "hiphop", "kpop", "overfit", "cargo"),
+    30: ("street", "hiphop", "kpop", "overfit"),
+    31: ("street", "hiphop", "kpop", "overfit", "cargo"),
+    32: ("street", "hiphop", "kpop", "cargo", "overfit"),
 }
 
 

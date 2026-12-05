@@ -364,6 +364,148 @@ PRODUCTS: list[dict[str, Any]] = [
         "gallery": [IMG_PINK_CARGO, IMG_PINK_CARGO_DETAIL, IMG_PINK_CARGO_SIZE],
         "look_tag": "자수 카고",
     },
+    {
+        "id": 29,
+        "slug": "basrak-overfit-wide-dance-set",
+        "name": "바스락 오버핏 와이드 댄스 세트",
+        "category": "남성",
+        "price": 49000,
+        "colors": ["브라운", "블랙", "화이트"],
+        "sizes": ["XS", "S", "S+", "M", "M+", "L", "L+", "XL"],
+        "size_tip": "모델 185cm / 67kg · 상의 XL 착용. S+/M+/L+는 기장 추가 사이즈예요.",
+        "size_up": True,
+        "summary": "바스락 소재 오버핏 티 + 와이드 팬츠. 스트릿·방송댄스용 사계절 세트",
+        "description": (
+            "바스락 소재라 가벼운 소리와 실루엣이 살아 있는 오버핏 티셔츠와 와이드 팬츠 세트예요.\n"
+            "스트릿댄스·방송댄스·힙합 연습과 무대에 맞춰 사계절 모두 입을 수 있어요.\n\n"
+            "· 상의: 오버핏 반팔 티\n"
+            "· 하의: 와이드/파라슈트 실루엣 팬츠 (사이드 스트랩 디테일)\n"
+            "· 소재: 바스락 소재\n"
+            "· 시즌: 사계절\n\n"
+            "사이즈표(단위 cm, 평측정 기준 ±1~3cm 오차 있을 수 있음)\n"
+            "XS  총장 95 / 허리 62 / 엉덩이 124 / 허벅지 77\n"
+            "S   총장 98 / 허리 65 / 엉덩이 128 / 허벅지 79\n"
+            "S+  총장 101 / 허리 65 / 엉덩이 128 / 허벅지 79 (기장 추가)\n"
+            "M   총장 101 / 허리 68 / 엉덩이 132 / 허벅지 81\n"
+            "M+  총장 104 / 허리 68 / 엉덩이 132 / 허벅지 81 (기장 추가)\n"
+            "L   총장 104 / 허리 71 / 엉덩이 136 / 허벅지 83\n"
+            "L+  총장 107 / 허리 71 / 엉덩이 136 / 허벅지 83 (기장 추가)\n"
+            "XL  총장 107 / 허리 74 / 엉덩이 140 / 허벅지 85\n\n"
+            "#스트릿댄스 #방송댄스복 #남자댄스옷 #힙합 #댄스복"
+        ),
+        "fabric": "바스락 소재",
+        "image": "/products/basrak-overfit-wide-main.jpg",
+        "gallery": [
+            "/products/basrak-overfit-wide-main.jpg",
+            "/products/basrak-overfit-wide-black.jpg",
+            "/products/basrak-overfit-wide-white.jpg",
+            "/products/basrak-overfit-wide-size.jpg",
+        ],
+        "look_tag": "스트릿댄스",
+        "gender": "male",
+    },
+    {
+        "id": 30,
+        "slug": "painting-pants",
+        "name": "페인팅 팬츠",
+        "category": "남성",
+        "price": 52000,
+        "colors": ["그레이"],
+        "sizes": ["XS", "S", "S+", "M", "M+", "L", "L+", "XL"],
+        "size_tip": "와이드 실루엣이라 평소 사이즈 또는 한 치수 업 추천. S+/M+/L+는 기장 추가예요.",
+        "size_up": True,
+        "summary": "잉크 스플래터 페인팅 디테일의 와이드 스트릿 댄스 팬츠",
+        "description": (
+            "연그레이 베이스에 다크 잉크 스플래터·드립 페인팅이 들어간 와이드 팬츠예요.\n"
+            "백포켓 스터드 디테일과 오버사이즈 실루엣으로 스트릿·힙합·방송댄스 무드에 맞춰요.\n\n"
+            "· 하의: 와이드/오버사이즈 페인팅 팬츠\n"
+            "· 컬러: 그레이 (페인팅 프린트)\n"
+            "· 시즌: 사계절\n\n"
+            "사이즈는 사이즈표를 참고해 주세요. S+/M+/L+는 기장 추가 옵션이에요.\n\n"
+            "#스트릿댄스 #방송댄스복 #남자댄스옷 #힙합 #댄스복"
+        ),
+        "fabric": "코튼 혼방",
+        "image": "/products/painting-pants-back.jpg",
+        "gallery": [
+            "/products/painting-pants-back.jpg",
+            "/products/painting-pants-front.jpg",
+        ],
+        "look_tag": "스트릿댄스",
+        "gender": "male",
+    },
+    {
+        "id": 31,
+        "slug": "star-camo-street-pants",
+        "name": "스타 카모 스트릿 팬츠",
+        "category": "남성",
+        "price": 49000,
+        "colors": ["카모"],
+        "sizes": ["XS", "S", "S+", "M", "M+", "L", "L+", "XL"],
+        "size_tip": "와이드 실루엣 — 평소 사이즈 또는 +1. S+/M+/L+는 기장 추가예요.",
+        "size_up": True,
+        "summary": "스타 패턴 카모 와이드 스트릿 댄스 팬츠",
+        "description": (
+            "다크 카모 워시 위에 스타 패턴이 반복되는 와이드 스트릿 팬츠예요.\n"
+            "드로스트링 웨이스트와 오버사이즈 실루엣으로 스트릿·힙합·방송댄스 연습에 맞춰요.\n\n"
+            "· 하의: 와이드 스타 카모 스트릿 팬츠\n"
+            "· 컬러: 카모 (스타 프린트)\n"
+            "· 시즌: 사계절\n\n"
+            "사이즈표(단위 cm, 평측정 기준 ±1~3cm 오차 있을 수 있음)\n"
+            "XS  총장 95 / 허리 61 / 엉덩이 134\n"
+            "S   총장 98 / 허리 64 / 엉덩이 138\n"
+            "S+  총장 101 / 허리 64 / 엉덩이 138 (기장 추가)\n"
+            "M   총장 101 / 허리 67 / 엉덩이 142\n"
+            "M+  총장 104 / 허리 67 / 엉덩이 142 (기장 추가)\n"
+            "L   총장 107 / 허리 70 / 엉덩이 146\n"
+            "L+  총장 110 / 허리 70 / 엉덩이 146 (기장 추가)\n"
+            "XL  총장 113 / 허리 73 / 엉덩이 150\n\n"
+            "#스트릿댄스 #방송댄스복 #남자댄스옷 #힙합 #댄스복"
+        ),
+        "fabric": "코튼 혼방",
+        "image": "/products/star-camo-street-pants-main.jpg",
+        "gallery": [
+            "/products/star-camo-street-pants-main.jpg",
+            "/products/star-camo-street-pants-size.jpg",
+        ],
+        "look_tag": "스트릿댄스",
+        "gender": "male",
+    },
+    {
+        "id": 32,
+        "slug": "camo-pocket-pants",
+        "name": "카모 포켓 팬츠",
+        "category": "남성",
+        "price": 52000,
+        "colors": ["카모"],
+        "sizes": ["S", "M", "L", "XL", "XXL"],
+        "size_tip": "와이드 카고 실루엣 — 평소 사이즈 또는 +1 추천",
+        "size_up": True,
+        "summary": "문·별 그래픽 포인트의 와이드 카모 포켓 팬츠",
+        "description": (
+            "포레스트 카모 패턴의 와이드 포켓 팬츠예요. 허벅지 문·별 그래픽과 오버사이즈 실루엣으로 "
+            "스트릿·힙합·방송댄스 무드에 맞춰요.\n\n"
+            "· 하의: 와이드 카모 포켓 팬츠\n"
+            "· 컬러: 카모\n"
+            "· 시즌: 사계절\n\n"
+            "사이즈표(단위 cm, 평측정 기준 ±1~3cm 오차 있을 수 있음)\n"
+            "S    총장 99 / 허리 65 / 엉덩이 127\n"
+            "M    총장 102 / 허리 70 / 엉덩이 132\n"
+            "L    총장 105 / 허리 75 / 엉덩이 137\n"
+            "XL   총장 109 / 허리 80 / 엉덩이 142\n"
+            "XXL  총장 114 / 허리 85 / 엉덩이 147\n\n"
+            "#스트릿댄스 #방송댄스복 #남자댄스옷 #힙합 #댄스복"
+        ),
+        "fabric": "코튼 혼방",
+        "image": "/products/camo-pocket-pants-front.jpg",
+        "gallery": [
+            "/products/camo-pocket-pants-front.jpg",
+            "/products/camo-pocket-pants-back.jpg",
+            "/products/camo-pocket-pants-size.jpg",
+        ],
+        "look_tag": "스트릿댄스",
+        "gender": "male",
+    },
+
 ]
 
 

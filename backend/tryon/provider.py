@@ -15,6 +15,7 @@ FASHN_RUN_URL = "https://api.fashn.ai/v1/run"
 FASHN_STATUS_URL = "https://api.fashn.ai/v1/status/{prediction_id}"
 
 CATEGORY_MAP = {
+    "남성": "bottoms",
     "상의": "tops",
     "하의": "bottoms",
     "세트": "one-pieces",

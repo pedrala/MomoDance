@@ -65,6 +65,13 @@ export default async function ProductDetailPage({ params }: Props) {
               {t("title")}
             </Link>
             <span className="mx-2">/</span>
+            <Link
+              href={`/?category=${encodeURIComponent(categoryKey)}#products`}
+              className="transition hover:text-studio-charcoal"
+            >
+              {localized.category}
+            </Link>
+            <span className="mx-2">/</span>
             <span className="text-studio-charcoal">{localized.name}</span>
           </nav>
 

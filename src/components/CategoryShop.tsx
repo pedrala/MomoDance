@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Product } from "@/lib/types";
 import { localizeProduct } from "@/lib/productI18n";
@@ -14,7 +15,10 @@ const CATEGORY_ORDER = [
   "세트",
   "잡화",
   "트레이닝룩",
+  "남성",
 ] as const;
+
+type CategoryKey = (typeof CATEGORY_ORDER)[number];
 
 type Props = {
   products: Product[];
@@ -24,6 +28,8 @@ type Props = {
 export default function CategoryShop({ products, id = "products" }: Props) {
   const t = useTranslations("products");
   const tShop = useTranslations("shop");
+  const searchParams = useSearchParams();
+  const categoryFromUrl = searchParams.get("category");
 
   const categories = useMemo(() => {
     const present = new Set(products.map((p) => p.category));
@@ -32,13 +38,25 @@ export default function CategoryShop({ products, id = "products" }: Props) {
 
   const [active, setActive] = useState<string>(categories[0] ?? "");
 
-  const selected = categories.includes(active as (typeof CATEGORY_ORDER)[number])
+  // Breadcrumb links use ?category=…#products — open that tab instead of the first one.
+  useEffect(() => {
+    if (
+      categoryFromUrl &&
+      categories.includes(categoryFromUrl as CategoryKey)
+    ) {
+      setActive(categoryFromUrl);
+    }
+  }, [categoryFromUrl, categories]);
+
+  const selected = categories.includes(active as CategoryKey)
     ? active
     : categories[0] ?? "";
 
   const visible = useMemo(() => {
     return products
       .filter((p) => p.category === selected)
+      .slice()
+      .sort((a, b) => b.id - a.id)
       .map((p) => localizeProduct(p, t));
   }, [products, selected, t]);
 
