@@ -367,7 +367,7 @@ PRODUCTS: list[dict[str, Any]] = [
     {
         "id": 29,
         "slug": "basrak-overfit-wide-dance-pants",
-        "name": "바스락 오버핏 와이드 댄스 팬츠",
+        "name": "오버핏 와이드 댄스 팬츠",
         "category": "남성",
         "price": 49000,
         "colors": ["브라운", "블랙", "화이트"],
