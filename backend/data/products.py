@@ -366,19 +366,18 @@ PRODUCTS: list[dict[str, Any]] = [
     },
     {
         "id": 29,
-        "slug": "basrak-overfit-wide-dance-set",
-        "name": "바스락 오버핏 와이드 댄스 세트",
+        "slug": "basrak-overfit-wide-dance-pants",
+        "name": "바스락 오버핏 와이드 댄스 팬츠",
         "category": "남성",
         "price": 49000,
         "colors": ["브라운", "블랙", "화이트"],
         "sizes": ["XS", "S", "S+", "M", "M+", "L", "L+", "XL"],
         "size_tip": "모델 185cm / 67kg · 상의 XL 착용. S+/M+/L+는 기장 추가 사이즈예요.",
         "size_up": True,
-        "summary": "바스락 소재 오버핏 티 + 와이드 팬츠. 스트릿·방송댄스용 사계절 세트",
+        "summary": "바스락 소재 오버핏 와이드 댄스 팬츠. 스트릿·방송댄스용 사계절",
         "description": (
-            "바스락 소재라 가벼운 소리와 실루엣이 살아 있는 오버핏 티셔츠와 와이드 팬츠 세트예요.\n"
+            "바스락 소재라 가벼운 소리와 실루엣이 살아 있는 오버핏 와이드 댄스 팬츠예요.\n"
             "스트릿댄스·방송댄스·힙합 연습과 무대에 맞춰 사계절 모두 입을 수 있어요.\n\n"
-            "· 상의: 오버핏 반팔 티\n"
             "· 하의: 와이드/파라슈트 실루엣 팬츠 (사이드 스트랩 디테일)\n"
             "· 소재: 바스락 소재\n"
             "· 시즌: 사계절\n\n"
@@ -394,10 +393,10 @@ PRODUCTS: list[dict[str, Any]] = [
             "#스트릿댄스 #방송댄스복 #남자댄스옷 #힙합 #댄스복"
         ),
         "fabric": "바스락 소재",
-        "image": "/products/basrak-overfit-wide-main.jpg",
+        "image": "/products/basrak-overfit-wide-black.jpg",
         "gallery": [
-            "/products/basrak-overfit-wide-main.jpg",
             "/products/basrak-overfit-wide-black.jpg",
+            "/products/basrak-overfit-wide-main.jpg",
             "/products/basrak-overfit-wide-white.jpg",
             "/products/basrak-overfit-wide-size.jpg",
         ],
